@@ -61,11 +61,11 @@ async function newPerDayOf(id: string) {
 }
 
 describe("updateNewPerDay", () => {
-  it("stores the value for the signed-in active account and refreshes Today", async () => {
+  it("stores the value for the signed-in active account and refreshes the pages", async () => {
     const id = await signedIn("active");
     expect(await updateNewPerDay(7)).toEqual({ ok: true });
     expect(await newPerDayOf(id)).toBe(7);
-    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/(app)/today", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/(app)", "layout");
   });
 
   it("refuses without a session", async () => {

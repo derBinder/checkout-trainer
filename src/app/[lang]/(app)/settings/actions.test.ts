@@ -31,6 +31,10 @@ describe("setNewPerDay", () => {
     },
   );
 
+  it("reports a failure for an account that does not exist", async () => {
+    expect(await setNewPerDay(db, "unbekannt", 10)).toEqual({ ok: false });
+  });
+
   it("changes only the given user", async () => {
     await db.insert(user).values({ id: "u2", name: "u2", email: "u2@x.test", status: "active", newPerDay: 3 });
     await setNewPerDay(db, "u1", 20);

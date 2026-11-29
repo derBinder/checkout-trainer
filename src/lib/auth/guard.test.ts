@@ -44,6 +44,12 @@ describe("requireActiveUser", () => {
       await expect(requireActiveUser()).rejects.toThrow("NEXT_REDIRECT /pending");
     }
   });
+
+  it("liest die Sitzung auch für ein nicht aktives Konto nur einmal", async () => {
+    getSession.mockResolvedValue(sessionOf("pending", "user"));
+    await expect(requireActiveUser()).rejects.toThrow("NEXT_REDIRECT /pending");
+    expect(getSession).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("getActiveUser", () => {

@@ -10,8 +10,9 @@ type Result = { ok: boolean };
 
 /*
  * Kerne ohne Sitzung und ohne "use server": Die Server Actions in actions.ts
- * liefern den Akteur aus der Sitzung. Alle übrigen Argumente sind untrusted.
- * Die Adminprüfung hier ist eine zweite Absicherung.
+ * liefern den Akteur aus der Sitzung und prüfen ihn mit requireAdmin(). Alle
+ * übrigen Argumente sind untrusted. Das isActiveOperator() am Anfang jedes
+ * schreibenden Kerns ist eine zweite Absicherung.
  */
 
 export async function listUsers(db: Db) {

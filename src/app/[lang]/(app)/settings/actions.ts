@@ -16,7 +16,8 @@ export async function updateNewPerDay(
   if (!u) return { ok: false };
 
   const result = await setNewPerDay(db, u.id, value);
-  if (result.ok) revalidatePath("/[lang]/(app)/today", "page");
+  // Heute, Lernplan und Statistik hängen an der Zahl neuer Karten.
+  if (result.ok) revalidatePath("/[lang]/(app)", "layout");
   return result;
 }
 

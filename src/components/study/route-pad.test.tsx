@@ -34,10 +34,11 @@ function footer(id: string, state?: InputState) {
 describe("RoutePad", () => {
   it("has 23 keys and a ring switch with the active ring checked", () => {
     const html = pad(initInput(checkFor(cardById("r-121")!)));
-    expect(count(html, /<button/g)).toBe(26);
+    expect(count(html, /<button/g)).toBe(23);
     expect(html).toContain('role="radiogroup" aria-label="Ring"');
-    expect(count(html, /role="radio"/g)).toBe(3);
-    expect(html).toMatch(/aria-checked="true"[^>]*>S</);
+    expect(count(html, /type="radio"/g)).toBe(3);
+    expect(count(html, /checked=""/g)).toBe(1);
+    expect(html).toMatch(/aria-label="Single"[^>]*checked=""[^>]*\/>S</);
     expect(html).toContain('aria-label="Letzten Dart löschen"');
     expect(html).toContain(">25<");
     expect(html).toContain(">Bull<");
