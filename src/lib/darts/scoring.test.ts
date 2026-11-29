@@ -7,7 +7,9 @@ import {
   compareSetups,
   halvings,
   leaveTier,
+  oneDartFinisher,
   rankCheckouts,
+  triples,
   tripleMisses,
   unsavedTriples,
   type Setup,
@@ -23,6 +25,26 @@ describe('halvings', () => {
     for (const f of ['D2', 'D6', 'D10', 'D14', 'D18']) expect(halvings(parseDart(f))).toBe(1)
     expect(halvings(parseDart('D1'))).toBe(0)
     expect(halvings(parseDart('Bull'))).toBe(0)
+  })
+})
+
+describe('oneDartFinisher', () => {
+  it('nennt das Doppel oder Bull, mit dem ein Rest in einem Dart fällt', () => {
+    expect(oneDartFinisher(32)).toEqual(parseDart('D16'))
+    expect(oneDartFinisher(2)).toEqual(parseDart('D1'))
+    expect(oneDartFinisher(40)).toEqual(parseDart('D20'))
+    expect(oneDartFinisher(50)).toEqual(parseDart('Bull'))
+  })
+
+  it('gibt null ohne Ein-Dart-Finish', () => {
+    for (const leave of [0, 1, 3, 41, 42, 48, 49, 51, 60]) expect(oneDartFinisher(leave)).toBeNull()
+  })
+})
+
+describe('triples', () => {
+  it('zählt die Triples eines Wegs', () => {
+    expect(triples(parseRoute('T20 T19 D12'))).toBe(2)
+    expect(triples(parseRoute('S20 D20'))).toBe(0)
   })
 })
 
