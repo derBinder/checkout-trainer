@@ -1,20 +1,18 @@
 import { asc, desc, eq, sql } from "drizzle-orm";
 import type { Auth } from "@/lib/auth";
 import type { SessionUser } from "@/lib/auth/guard";
+import { isActiveOperator } from "@/lib/auth/operator";
 import type { Db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
 import { newPasswordSchema, validateField } from "@/lib/validation/schemas";
 
 type Result = { ok: boolean };
 
-/**
+/*
  * Kerne ohne Sitzung und ohne "use server": Die Server Actions in actions.ts
  * liefern den Akteur aus der Sitzung. Alle übrigen Argumente sind untrusted.
  * Die Adminprüfung hier ist eine zweite Absicherung.
  */
-function isActiveAdmin(actor: SessionUser): boolean {
-  return actor.role === "admin" && actor.status === "active";
-}
 
 export async function listUsers(db: Db) {
   return db
@@ -41,7 +39,7 @@ export async function setUserStatus(
   userId: string,
   status: "active" | "blocked",
 ): Promise<Result> {
-  if (!isActiveAdmin(actor)) return { ok: false };
+  if (!isActiveOperator(actor)) return { ok: false };
   if (typeof userId !== "string" || userId === "") return { ok: false };
   if (status !== "active" && status !== "blocked") return { ok: false };
   // Der Betreiber sperrt sich nicht selbst aus.
@@ -68,7 +66,7 @@ export async function setUserPassword(
   userId: string,
   password: string,
 ): Promise<Result> {
-  if (!isActiveAdmin(actor)) return { ok: false };
+  if (!isActiveOperator(actor)) return { ok: false };
   if (typeof userId !== "string" || userId === "") return { ok: false };
   if (
     typeof password !== "string" ||
