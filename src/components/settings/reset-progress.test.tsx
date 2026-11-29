@@ -45,7 +45,7 @@ describe("ResetProgress", () => {
     resetLearningProgress.mockResolvedValue({ ok: true });
     const user = await openDialog();
     await user.click(screen.getByRole("button", { name: "Endgültig zurücksetzen" }));
-    expect((await screen.findByRole("status")).textContent).toBe("Lernstand zurückgesetzt.");
+    expect((await screen.findByText("Lernstand zurückgesetzt.")).getAttribute("role")).toBe("status");
     expect(resetLearningProgress).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
@@ -55,7 +55,7 @@ describe("ResetProgress", () => {
     const user = await openDialog();
     await user.click(screen.getByRole("button", { name: "Endgültig zurücksetzen" }));
     expect((await screen.findByRole("alert")).textContent).toBeTruthy();
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("");
   });
 
   it("zeigt einen Fehler, wenn keine Verbindung besteht", async () => {

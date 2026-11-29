@@ -1,7 +1,7 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useLayoutEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,15 +12,16 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { FormMessage, type Message } from "@/components/form/form-message";
 import { type FieldSpec } from "@/components/form/form-values";
-import { PasswordInput } from "@/components/form/password-input";
-import { PasswordStrength } from "@/components/form/password-strength";
+import { NewPasswordField } from "@/components/form/new-password-field";
 import { useFieldErrors } from "@/components/form/use-field-errors";
+import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { USER_ACTIONS_ROW } from "@/components/admin/admin-parts";
 import { useDictionary } from "@/i18n/client";
-import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth/constants";
+import { MAX_PASSWORD_LENGTH } from "@/lib/auth/constants";
 import { newPasswordSchema } from "@/lib/validation/schemas";
 import {
   changeUserPassword,
@@ -35,29 +36,21 @@ export function UserActions({ userId, name, status }: Props) {
   const t = useDictionary();
   const text = t.admin;
   const [pending, startTransition] = useTransition();
-  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  const [message, setMessage] = useState<Message>(null);
   const [open, setOpen] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
-  const [password, setPassword] = useState("");
-  const [dialogKey, setDialogKey] = useState(0);
   const { errors, fieldProps, errorId, validateForm, reset } =
     useFieldErrors(FIELDS);
   const passwordId = `pw-${userId}`;
-  const passwordProps = fieldProps("password", `${passwordId}-hint`);
-
   // Next.js hält die Seite beim Verlassen mit ihrem Zustand vor (Activity). Ein
   // eingetipptes Passwort soll beim Zurückkehren weder im Feld stehen noch sichtbar
-  // geschaltet sein: Rückfrage schließen und neu einhängen, alte Hinweise weg.
-  useLayoutEffect(() => {
-    return () => {
-      setOpen(false);
-      setDialogError(null);
-      setPassword("");
-      reset();
-      setDialogKey((key) => key + 1);
-      setMessage(null);
-    };
-  }, [reset]);
+  // geschaltet sein: Rückfrage schließen und mit neuem Schlüssel einhängen.
+  // Das Passwortfeld selbst hängt beim Schließen der Rückfrage aus und startet leer.
+  const { fieldsKey: dialogKey } = useResetOnHide(reset, () => {
+    setOpen(false);
+    setDialogError(null);
+    setMessage(null);
+  });
 
   function changeStatus(next: "active" | "blocked") {
     setMessage(null);
@@ -78,7 +71,6 @@ export function UserActions({ userId, name, status }: Props) {
     setOpen(next);
     if (!next) {
       setDialogError(null);
-      setPassword("");
       reset();
     }
   }
@@ -96,7 +88,6 @@ export function UserActions({ userId, name, status }: Props) {
           return;
         }
         setOpen(false);
-        setPassword("");
         reset();
         setMessage({ text: text.passwordSet, ok: true });
       } catch (error) {
@@ -140,20 +131,12 @@ export function UserActions({ userId, name, status }: Props) {
               </AlertDialogHeader>
               <Field>
                 <FieldLabel htmlFor={passwordId}>{text.newPassword}</FieldLabel>
-                <PasswordInput
+                <NewPasswordField
                   id={passwordId}
                   name="password"
-                  autoComplete="new-password"
-                  minLength={MIN_PASSWORD_LENGTH}
                   maxLength={MAX_PASSWORD_LENGTH}
-                  required
-                  {...passwordProps}
-                  onChange={(event) => {
-                    passwordProps.onChange(event);
-                    setPassword(event.currentTarget.value);
-                  }}
+                  {...fieldProps("password", `${passwordId}-hint`)}
                 />
-                <PasswordStrength id={`${passwordId}-hint`} value={password} />
                 <FieldError id={errorId("password")}>{errors.password}</FieldError>
               </Field>
               {dialogError ? (
@@ -171,14 +154,7 @@ export function UserActions({ userId, name, status }: Props) {
           </AlertDialogContent>
         </AlertDialog>
       </div>
-      {message ? (
-        <p
-          role={message.ok ? "status" : "alert"}
-          className={message.ok ? "text-sm text-muted-foreground" : "text-sm text-destructive"}
-        >
-          {message.text}
-        </p>
-      ) : null}
+      <FormMessage message={message} />
     </div>
   );
 }
