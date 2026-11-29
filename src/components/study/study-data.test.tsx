@@ -20,6 +20,14 @@ const user = vi.hoisted(() => ({
 }));
 const loadQueue = vi.hoisted(() => vi.fn());
 const loadReviewedToday = vi.hoisted(() => vi.fn());
+// Sprache der Adresse; ein Test hält sie an, um die Reihenfolge der Abfragen zu sehen.
+const language = vi.hoisted(() => ({ hold: null as Promise<void> | null }));
+vi.mock("next/root-params", () => ({
+  lang: async () => {
+    await language.hold;
+    return "de";
+  },
+}));
 vi.mock("@/lib/auth/guard", () => ({ requireActiveUser: async () => user }));
 vi.mock("@/lib/review/queries", () => ({ loadQueue, loadReviewedToday }));
 vi.mock("@/lib/review/actions", () => ({ submitReview: vi.fn() }));
@@ -31,6 +39,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
 const { StudySessionData } = await import("./study-data");
 
 beforeEach(() => {
+  language.hold = null;
   loadQueue.mockReset();
   loadReviewedToday.mockReset();
   loadReviewedToday.mockResolvedValue([]);
@@ -65,6 +74,19 @@ describe("StudySessionData", () => {
 
     expect(loadReviewedToday).toHaveBeenCalledWith(db, "u1", expect.any(Date));
     expect(screen.getByText("3 / 4")).toBeTruthy();
+  });
+
+  it("lädt die Warteschlange, ohne auf das Wörterbuch zu warten", async () => {
+    let release = () => {};
+    language.hold = new Promise((resolve) => {
+      release = resolve;
+    });
+    loadQueue.mockResolvedValue({ cardIds: ["r-5"], states: {} });
+    const pending = StudySessionData();
+    await vi.waitFor(() => expect(loadQueue).toHaveBeenCalled());
+    release();
+    render(await pending, { wrapper });
+    expect(screen.getByText("1 / 1")).toBeTruthy();
   });
 
   it("leitet zur Übersicht um, wenn heute nichts zu lernen ist", async () => {

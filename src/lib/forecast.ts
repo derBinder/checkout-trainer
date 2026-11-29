@@ -1,4 +1,3 @@
-import { INTL_LOCALE, type Locale } from "@/i18n/locales";
 import { dayKey, dayStart } from "./time";
 
 /**
@@ -31,25 +30,4 @@ export function forecast({ unseen, newLeftToday, newPerDay, now }: ForecastInput
   if (afterToday <= 0) return { kind: "date", day: dayKey(now) };
   if (newPerDay <= 0) return { kind: "none" };
   return { kind: "date", day: dayAfter(now, Math.ceil(afterToday / newPerDay)) };
-}
-
-/** Ein Berliner Tag als „14. Januar“ bzw. „14 January“, mit Jahr nur außerhalb des laufenden Jahres. */
-export function formatDay(day: string, locale: Locale, now: Date): string {
-  const withYear = day.slice(0, 4) !== dayKey(now).slice(0, 4);
-  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
-    day: "numeric",
-    month: "long",
-    ...(withYear ? { year: "numeric" } : {}),
-    timeZone: "UTC",
-  }).format(new Date(`${day}T12:00:00Z`));
-}
-
-/** Ein Berliner Tag numerisch mit Jahr, als „05.01.2026“ bzw. „05/01/2026“. */
-export function formatDate(day: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${day}T12:00:00Z`));
 }

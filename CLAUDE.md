@@ -66,7 +66,7 @@ Lokal bleibt `DATABASE_URL` leer. Die App nutzt dann PGlite unter `.data/pglite`
   - `providers/de.tsx` und `providers/en.tsx` laden je nur ihr Wörterbuch
   - `locale-provider.tsx` mit `LocaleProviderFor`. Das Sprach-Layout wählt damit den Provider der Sprache, per `next/dynamic`, damit jede Seite nur eine Sprache lädt.
   - `i18n-provider.tsx` mit `I18nProvider`, über `client.tsx` erreichbar. Er lädt beide Wörterbücher und ist nur für Tests da. App-Code nutzt `useDictionary()`, das Layout `LocaleProviderFor`. Der Test `bundle-split.test.ts` schlägt an, wenn Client-Code beide Wörterbücher lädt.
-  - Seiten liefern in `generateMetadata` nur `{ title: t.x.metaTitle }`. Den Zusatz ` · Checkout-Trainer` setzt das Titel-Template im Sprach-Layout. `not-found.tsx` hängt ihn von Hand an.
+  - Seiten liefern in `generateMetadata` nur `{ title: t.x.metaTitle }`. Den Zusatz ` · Checkout-Trainer` setzt das Titel-Template im Sprach-Layout. Das gilt auch für `not-found.tsx`, weil das Sprach-Layout das Root-Layout ist.
   - Der Test `no-hardcoded-text.test.ts` schlägt bei harten Texten in der Oberfläche an.
 - Umleitungen in Server Actions und Zugriffsprüfungen laufen nur über `localeRedirectPath()`. Ein nacktes `redirect('/today')` wechselt ohne Hinweis die Sprache.
 

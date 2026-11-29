@@ -5,7 +5,6 @@ import {
   type FocusEventHandler,
   useCallback,
   useId,
-  useMemo,
   useReducer,
 } from "react";
 import { useDictionary } from "@/i18n/client";
@@ -39,26 +38,18 @@ export function useFieldErrors(fields: FieldSpec[]) {
   const prefix = useId();
   const t = useDictionary();
   // Der Zustand hält Schlüssel; die Formulare zeigen den Text der aktuellen Sprache.
-  const errors = useMemo(() => {
-    const texts: Record<string, string | null> = {};
-    for (const [name, key] of Object.entries(state.errors)) {
-      texts[name] = key === null ? null : t.validation[key as ValidationKey];
-    }
-    return texts;
-  }, [state.errors, t]);
+  const errors: Record<string, string | null> = {};
+  for (const [name, key] of Object.entries(state.errors)) {
+    errors[name] = key === null ? null : t.validation[key as ValidationKey];
+  }
 
-  const errorId = useCallback(
-    (name: string) => `${prefix}-${name}-error`,
-    [prefix],
-  );
+  // Ohne useCallback: fieldProps baut die Handler ohnehin bei jedem Render neu.
+  const errorId = (name: string) => `${prefix}-${name}-error`;
 
-  const validate = useCallback(
-    (name: string, value: string) => {
-      const spec = fields.find((field) => field.name === name);
-      return spec ? validateField(spec.schema, value) : null;
-    },
-    [fields],
-  );
+  function validate(name: string, value: string) {
+    const spec = fields.find((field) => field.name === name);
+    return spec ? validateField(spec.schema, value) : null;
+  }
 
   /** `descriptionId`: eine vorhandene Beschreibung, die zusätzlich verknüpft wird. */
   function fieldProps(name: string, descriptionId?: string): FieldProps {
@@ -100,6 +91,7 @@ export function useFieldErrors(fields: FieldSpec[]) {
     return false;
   }
 
+  // Stabil: useResetOnHide führt es als Abhängigkeit seines Layout-Effekts.
   const reset = useCallback(() => dispatch({ type: "reset" }), []);
 
   return { errors, fieldProps, errorId, validateForm, reset };
