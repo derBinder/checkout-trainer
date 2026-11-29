@@ -25,8 +25,8 @@ export type Stats = {
 export type StatsInput = {
   states: { cardId: string; state: number; scheduledDays: number }[];
   logs: { cardId: string; rating: number; reviewedAt: Date }[];
-  /** Berliner Tage mit Übung; sie zählen nur für die Serie. */
-  practiceDays?: string[];
+  /** Berliner Tage aus loadStreakDays, mit Bewertung oder Übung. Nur sie bestimmen die Serie, nicht `logs`. */
+  streakDays: string[];
   now: Date;
 };
 
@@ -76,7 +76,7 @@ export function levelsOf(states: StatsInput["states"]): Pick<Stats, "levels" | "
   return { levels, counts };
 }
 
-export function summarize({ states, logs, practiceDays = [], now }: StatsInput): Stats {
+export function summarize({ states, logs, streakDays, now }: StatsInput): Stats {
   const { levels, counts } = levelsOf(states);
 
   const againByRest = new Map<number, number>();
@@ -91,7 +91,6 @@ export function summarize({ states, logs, practiceDays = [], now }: StatsInput):
     .sort((a, b) => b.again - a.again || a.rest - b.rest)
     .slice(0, HARDEST_LIMIT);
 
-  // Die Serie zählt jeden Tag mit Bewertung, auch einer inzwischen unbekannten Karte, und jeden Übungstag, wie loadStreakDays.
-  const days = new Set([...logs.map((l) => dayKey(l.reviewedAt)), ...practiceDays]);
-  return { counts, levels, streak: streakOf(days, now), hardest };
+  // Dieselbe Quelle wie die Heute-Seite, damit beide Seiten dieselbe Serie zeigen.
+  return { counts, levels, streak: streakOf(new Set(streakDays), now), hardest };
 }
