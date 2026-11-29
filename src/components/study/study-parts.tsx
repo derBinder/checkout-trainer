@@ -35,3 +35,13 @@ export function StudySurface({
     </div>
   );
 }
+
+/** Endbildschirm ohne Karte: Inhalt oben, Knöpfe und Hinweise unten. */
+export function EndScreen({ children, actions }: { children?: React.ReactNode; actions: React.ReactNode }) {
+  return (
+    <StudySurface className="px-page pt-screen-top pb-inset-bottom">
+      <div className="flex flex-1 flex-col gap-5">{children}</div>
+      <div className="flex flex-col gap-3">{actions}</div>
+    </StudySurface>
+  );
+}
