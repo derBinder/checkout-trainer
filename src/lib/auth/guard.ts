@@ -50,10 +50,10 @@ export async function getActiveUser(): Promise<SessionUser | null> {
 }
 
 export async function requireActiveUser(): Promise<SessionUser> {
-  const u = await getActiveUser();
+  const u = await getSessionUser();
+  if (u?.status === "active") return u;
   // Ohne aktives Konto entscheidet die Sitzung das Ziel: keine zur Anmeldung, sonst nach /pending.
-  if (!u) redirect(await localeRedirectPath((await getSessionUser()) ? ROUTES.pending : ROUTES.signIn));
-  return u;
+  redirect(await localeRedirectPath(u ? ROUTES.pending : ROUTES.signIn));
 }
 
 /**
