@@ -74,13 +74,16 @@ describe("Grund für einen nicht empfohlenen Weg", () => {
     "smallField",
     "reference",
   ];
-  const route = (reason: RouteReason): Extract<VerdictDetail, { kind: "notRecommended" }> => ({
-    kind: "notRecommended",
-    reason,
-    darts: 2,
-    double: "D20",
-    bestDouble: "D16",
-  });
+  type RouteDetail = Extract<VerdictDetail, { kind: "notRecommended" }>;
+  const base = { kind: "notRecommended", darts: 2, double: "D20", bestDouble: "D16" } as const;
+  const miss = { single: "S16", best: { single: "S14", left: 50, double: "Bull" } };
+  const cover = { triple: "T16", afterTriple: "D4", afterSingle: "D20" };
+  const route = (reason: RouteReason): RouteDetail => {
+    if (reason === "unsaved") return { ...base, reason, miss };
+    if (reason === "smallField") return { ...base, reason, field: "D3" };
+    if (reason === "covered") return { ...base, reason, cover };
+    return { ...base, reason };
+  };
 
   it.each([
     ["de", de],
@@ -97,24 +100,25 @@ describe("Grund für einen nicht empfohlenen Weg", () => {
       title: "Geht, aber nicht empfohlen",
       note: "Geht auch mit 2 Darts",
     });
-    expect(verdictCopy({ code: "notRecommended", detail: { ...route("darts"), darts: 1 } }, en.study).note).toBe(
+    expect(verdictCopy({ code: "notRecommended", detail: { ...base, reason: "darts", darts: 1 } }, en.study).note).toBe(
       "Also works with 1 dart",
     );
   });
 
   it("nennt die Zahlen der Karte", () => {
-    const detail = (extra: Partial<ReturnType<typeof route>>) => ({ ...route("unsaved"), ...extra });
-    const miss = { single: "S16", bestSingle: "S14", bestLeft: 50, bestLeftDouble: "Bull" };
-    expect(de.study.verdict.detail(detail({ miss }))).toBe("Nach S14 bleibt Bull, nach S16 kein Finish");
-    expect(en.study.verdict.detail(detail({ miss }))).toBe("S14 still leaves Bull, S16 leaves no finish");
-    expect(de.study.verdict.detail(detail({ miss: { ...miss, bestLeft: 80, bestLeftDouble: null } }))).toBe(
+    const unsaved = (m: Extract<RouteDetail, { reason: "unsaved" }>["miss"]): RouteDetail => ({
+      ...base,
+      reason: "unsaved",
+      miss: m,
+    });
+    expect(de.study.verdict.detail(unsaved(miss))).toBe("Nach S14 bleibt Bull, nach S16 kein Finish");
+    expect(en.study.verdict.detail(unsaved(miss))).toBe("S14 still leaves Bull, S16 leaves no finish");
+    expect(de.study.verdict.detail(unsaved({ ...miss, best: { single: "S14", left: 80, double: null } }))).toBe(
       "Nach S14 bleibt Rest 80, nach S16 kein Finish",
     );
-    expect(de.study.verdict.detail(detail({ miss: { single: "S5" } }))).toBe("Nach S5 bleibt kein Finish");
-    expect(de.study.verdict.detail({ ...route("smallField"), field: "D3" })).toBe("D3 ist als Stelldart schwer zu treffen");
-    expect(
-      de.study.verdict.detail({ ...route("covered"), cover: { triple: "T16", afterTriple: "D4", afterSingle: "D20" } }),
-    ).toBe("T16 lässt D4, das Single lässt D20");
+    expect(de.study.verdict.detail(unsaved({ single: "S5" }))).toBe("Nach S5 bleibt kein Finish");
+    expect(de.study.verdict.detail(route("smallField"))).toBe("D3 ist als Stelldart schwer zu treffen");
+    expect(de.study.verdict.detail(route("covered"))).toBe("T16 lässt D4, das Single lässt D20");
   });
 
   it("nennt den Weg ohne Nachteil nicht schlechter", () => {
