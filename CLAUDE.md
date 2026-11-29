@@ -18,7 +18,7 @@ Zweisprachige Web-App auf Deutsch und Englisch. Dartspieler lernen damit Checkou
 
 - Next.js 16 mit App Router, TypeScript und `src/`
 - shadcn/ui und lucide-react
-- Better Auth mit E-Mail und Passwort und dem Admin-Plugin
+- Better Auth mit E-Mail und Passwort, ohne Admin-Plugin. Die Rolle ist ein eigenes Feld in `additionalFields`.
 - Drizzle ORM mit Postgres. Lokal und in Tests läuft PGlite, produktiv Neon über `pg`.
 - ts-fsrs und Vitest
 - Vercel Web Analytics und Speed Insights, eingebunden im Root-Layout
