@@ -13,6 +13,15 @@ import { PracticeHost, type PracticeCard } from "./practice-host";
  * Prüft zuerst den Zugriff, dann gibt er die Karten fertig für die Anzeige an den
  * Browser, der filtert und zieht. Freies Üben umfasst auch Karten, die im Lernplan
  * noch nicht freigeschaltet sind, aber nur Zusatzkarten eingeschalteter Arten.
+ *
+ * Ansicht und Prüfung gehen bewusst vollständig mit. Gemessen (29.11.2026): 160 KB
+ * JSON bei 402 Karten bis 266 KB bei 683, komprimiert aber nur 12,7–18,6 KB gzip
+ * bzw. 7,7–11,3 KB Brotli. Streichen ließe sich wenig: `answer.label`/`answer.big`
+ * gleich der Frage spart rund 6 KB roh und wenige hundert Bytes komprimiert, kostet
+ * aber optionale Felder in der Ansicht, die auch die Lernseite nutzt. `check.best`
+ * und `answer.slots` sind keine Dopplung: Die Prüfung hält ausgeschriebene Wege (bei
+ * geteiltem Ziel zwei), die Felder die Tabellenschreibweise samt geworfener oder
+ * verbrauchter Darts davor.
  */
 export async function PracticeData() {
   const user = await requireActiveUser();
