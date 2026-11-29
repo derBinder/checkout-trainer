@@ -1,6 +1,6 @@
 import { and, eq, gte, lte, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
-import { cardState, streakDay, reviewLog, user } from "@/lib/db/schema";
+import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
 import { cardById, cardOrderFor } from "@/lib/cards";
 import { EXTRA_SELECT, extraCardsOf } from "@/lib/extra-cards-db";
 import { isCardOn, NO_EXTRA_CARDS, type ExtraCards } from "@/lib/extra-cards";

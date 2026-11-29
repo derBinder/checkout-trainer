@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { State } from "ts-fsrs";
 import { createTestDb } from "@/lib/db/test-db";
-import { cardState, streakDay, reviewLog, user } from "@/lib/db/schema";
+import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
 import { loadStreakDays, loadStatsData } from "@/lib/review/queries";
 import { levelsOf, streakOf, summarize } from "./stats";
 import { dayKey } from "./time";
@@ -34,7 +34,7 @@ describe("levelsOf", () => {
 
 describe("summarize", () => {
   it("counts every rest as new without data", () => {
-    const s = summarize({ states: [], logs: [], now });
+    const s = summarize({ states: [], logs: [], streakDays: [], now });
     expect(s.counts).toEqual({ new: 169, learning: 0, known: 0 });
     expect(Object.keys(s.levels)).toHaveLength(169);
     expect(s.levels[2]).toBe("new");
@@ -53,6 +53,7 @@ describe("summarize", () => {
         review("b-169", 21),
       ],
       logs: [],
+      streakDays: [],
       now,
     });
     expect(s.levels[40]).toBe("known");
@@ -71,6 +72,7 @@ describe("summarize", () => {
         review("t-130", 30),
       ],
       logs: [],
+      streakDays: [],
       now,
     });
     expect(s.levels[125]).toBe("learning");
@@ -78,26 +80,26 @@ describe("summarize", () => {
   });
 
   it("counts Again on a two-dart card towards its rest", () => {
-    expect(summarize({ states: [], logs: [again("t-125")], now }).hardest).toEqual([{ rest: 125, again: 1 }]);
+    expect(summarize({ states: [], logs: [again("t-125")], streakDays: [], now }).hardest).toEqual([{ rest: 125, again: 1 }]);
   });
 
   it("counts Again on extra cards towards the rest the card starts from", () => {
     const logs = [again("n-170-0-S1"), again("d-16")];
-    expect(summarize({ states: [], logs, now }).hardest).toEqual([
+    expect(summarize({ states: [], logs, streakDays: [], now }).hardest).toEqual([
       { rest: 32, again: 1 },
       { rest: 170, again: 1 },
     ]);
   });
 
   it("leaves rests above 170 out of the hardest rests and the grid", () => {
-    const s = summarize({ states: [review("o-199", 40)], logs: [again("o-199")], now });
+    const s = summarize({ states: [review("o-199", 40)], logs: [again("o-199")], streakDays: [], now });
     expect(s.hardest).toEqual([]);
     expect(Object.keys(s.levels)).toHaveLength(169);
   });
 
   it("ignores state and log of an unknown card", () => {
-    const s = summarize({ states: [review("r-9999", 30)], logs: [again("r-9999")], now });
-    expect(s).toEqual(summarize({ states: [], logs: [], now }));
+    const s = summarize({ states: [review("r-9999", 30)], logs: [again("r-9999")], streakDays: [], now });
+    expect(s).toEqual(summarize({ states: [], logs: [], streakDays: [], now }));
   });
 
   it("takes the streak from the streak days only, like the today page", () => {
@@ -117,7 +119,7 @@ describe("summarize", () => {
       again("r-99"),
       { cardId: "r-50", rating: 3, reviewedAt: now },
     ];
-    expect(summarize({ states: [], logs, now }).hardest).toEqual([
+    expect(summarize({ states: [], logs, streakDays: [], now }).hardest).toEqual([
       { rest: 121, again: 4 },
       { rest: 99, again: 2 },
     ]);
@@ -126,7 +128,7 @@ describe("summarize", () => {
   it("keeps at most five hardest rests", () => {
     const logs = [10, 11, 12, 13, 14, 15].map((rest) => again(`r-${rest}`));
     logs.push(again("r-15"));
-    const { hardest } = summarize({ states: [], logs, now });
+    const { hardest } = summarize({ states: [], logs, streakDays: [], now });
     expect(hardest).toHaveLength(5);
     expect(hardest[0]).toEqual({ rest: 15, again: 2 });
   });

@@ -26,7 +26,7 @@ export type StatsInput = {
   states: { cardId: string; state: number; scheduledDays: number }[];
   logs: { cardId: string; rating: number; reviewedAt: Date }[];
   /** Berliner Tage aus loadStreakDays, mit Bewertung oder Übung. Nur sie bestimmen die Serie, nicht `logs`. */
-  streakDays?: string[];
+  streakDays: string[];
   now: Date;
 };
 
@@ -76,7 +76,7 @@ export function levelsOf(states: StatsInput["states"]): Pick<Stats, "levels" | "
   return { levels, counts };
 }
 
-export function summarize({ states, logs, streakDays = [], now }: StatsInput): Stats {
+export function summarize({ states, logs, streakDays, now }: StatsInput): Stats {
   const { levels, counts } = levelsOf(states);
 
   const againByRest = new Map<number, number>();

@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
-import { cardState, streakDay, reviewLog, user } from "@/lib/db/schema";
+import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
 
 /**
- * Setzt den Lernstand eines Kontos zurück: Kartenstände, Verlauf und Übungstage (damit auch
+ * Setzt den Lernstand eines Kontos zurück: Kartenstände, Verlauf und Tage der Serie (damit auch
  * die Statistik und die Serie) und die heute schon geholten Zusatzkarten. Einstellungen
  * bleiben. Kern ohne Sitzung: Die Server Action liefert die Nutzer-ID aus der Sitzung.
  */
