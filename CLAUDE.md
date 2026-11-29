@@ -58,9 +58,15 @@ Lokal bleibt `DATABASE_URL` leer. Die App nutzt dann PGlite unter `.data/pglite`
 - `src/i18n/` enthält die Mehrsprachigkeit:
   - `locales.ts` mit den Sprachen und `paths.ts` mit den Sprachpfaden
   - `dictionaries/` mit `de.ts` und `en.ts`. `de.ts` ist die Quelle des Typs `Dictionary`.
-  - `dictionaries/index.ts` mit `DICTIONARIES`
+  - `dictionaries/errors-de.ts` und `errors-en.ts` mit `errors` und `titleSuffix`. `de.ts` und `en.ts` übernehmen sie, `global-error.tsx` lädt nur diese.
+  - `dictionaries/index.ts` mit `DICTIONARIES`, nur für den Server und für Tests
   - `server.ts` mit `getDictionary()`, `getLocale()`, `requestLocale()` und `localeRedirectPath()`
   - `client.tsx` mit `useDictionary()`, `useLocale()` und `useLocalePath()`
+  - `context.tsx` mit dem Context für Sprache und Wörterbuch, ohne Wörterbuch-Import
+  - `providers/de.tsx` und `providers/en.tsx` laden je nur ihr Wörterbuch
+  - `locale-provider.tsx` mit `LocaleProviderFor`. Das Sprach-Layout wählt damit den Provider der Sprache, per `next/dynamic`, damit jede Seite nur eine Sprache lädt.
+  - `i18n-provider.tsx` mit `I18nProvider`, über `client.tsx` erreichbar. Er lädt beide Wörterbücher und ist nur für Tests da. App-Code nutzt `useDictionary()`, das Layout `LocaleProviderFor`. Der Test `bundle-split.test.ts` schlägt an, wenn Client-Code beide Wörterbücher lädt.
+  - Seiten liefern in `generateMetadata` nur `{ title: t.x.metaTitle }`. Den Zusatz ` · Checkout-Trainer` setzt das Titel-Template im Sprach-Layout. `not-found.tsx` hängt ihn von Hand an.
   - Der Test `no-hardcoded-text.test.ts` schlägt bei harten Texten in der Oberfläche an.
 - Umleitungen in Server Actions und Zugriffsprüfungen laufen nur über `localeRedirectPath()`. Ein nacktes `redirect('/today')` wechselt ohne Hinweis die Sprache.
 
