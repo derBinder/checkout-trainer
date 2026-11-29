@@ -3,7 +3,7 @@ import { State } from "ts-fsrs";
 import { createTestDb } from "@/lib/db/test-db";
 import { cardState, practiceDay, reviewLog, user } from "@/lib/db/schema";
 import { loadStreakDays, loadStatsData } from "@/lib/review/queries";
-import { streakOf, summarize } from "./stats";
+import { levelsOf, streakOf, summarize } from "./stats";
 import { dayKey } from "./time";
 
 const now = new Date("2026-11-11T10:00:00Z");
@@ -17,6 +17,19 @@ const review = (cardId: string, scheduledDays: number) => ({
 });
 const logsOn = (...ns: number[]) => ns.map((n) => ({ cardId: "r-2", rating: 3, reviewedAt: daysAgo(n) }));
 const again = (cardId: string, reviewedAt = now) => ({ cardId, rating: 1, reviewedAt });
+
+describe("levelsOf", () => {
+  it("gives every rest a level from its rest card and counts the levels", () => {
+    const { levels, counts } = levelsOf([
+      { cardId: "r-40", state: State.Review, scheduledDays: 30 },
+      { cardId: "r-41", state: State.Learning, scheduledDays: 0 },
+    ]);
+    expect(levels[40]).toBe("known");
+    expect(levels[41]).toBe("learning");
+    expect(levels[2]).toBe("new");
+    expect(counts).toEqual({ new: 167, learning: 1, known: 1 });
+  });
+});
 
 describe("summarize", () => {
   it("counts every rest as new without data", () => {
