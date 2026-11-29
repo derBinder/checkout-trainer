@@ -184,8 +184,18 @@ export const en: Dictionary = {
                 return `The bull cannot be halved, ${d.bestDouble} can`;
               case "finisher":
                 return `${d.bestDouble} ranks above ${d.double}`;
-              case "unsaved":
-                return "A single instead of the treble leaves no finish";
+              case "unsaved": {
+                if (!d.miss) return "A single instead of the treble leaves no finish";
+                const { single, bestSingle, bestLeft, bestLeftDouble } = d.miss;
+                if (!bestSingle) return `${single} leaves no finish`;
+                return `${bestSingle} still leaves ${bestLeftDouble ?? bestLeft}, ${single} leaves no finish`;
+              }
+              case "covered":
+                return d.cover
+                  ? `${d.cover.triple} leaves ${d.cover.afterTriple}, its single leaves ${d.cover.afterSingle}`
+                  : "The treble and its single both leave a finish";
+              case "smallField":
+                return `${d.field ?? "A double"} is a small target for a setup dart`;
               case "triples":
                 return "Needs more trebles";
               case "order":

@@ -513,7 +513,7 @@ describe("StudySession", () => {
       fireEvent.click(screen.getByRole("radio", { name: "Doppel" }));
       press("Doppel 8");
       tap("Prüfen");
-      expect(screen.getByRole("status").textContent).toBe("Geht, aber nicht empfohlenDer Checkout stimmt, empfohlen ist ein anderer Weg");
+      expect(screen.getByRole("status").textContent).toBe("Geht, aber nicht empfohlenNach S11 bleibt Bull, nach S15 kein Finish");
       expect(row("Bester Weg")).toEqual(["–verbraucht", "T11", "D14"]);
     });
 
