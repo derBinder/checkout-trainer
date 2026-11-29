@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { EndHeading } from "@/components/study/end-heading";
-import { StudySurface } from "@/components/study/study-parts";
+import { EndScreen } from "@/components/study/study-parts";
 import { TAP_GUARD_MS } from "@/components/study/study-state";
 import { useDictionary } from "@/i18n/client";
 
@@ -31,19 +31,20 @@ export function PracticeEnd({
     action();
   };
   return (
-    <StudySurface className="px-page pt-screen-top pb-inset-bottom">
-      <div className="flex flex-1 flex-col gap-5">
-        <EndHeading>{title}</EndHeading>
-        <p className="text-lg font-medium text-muted-foreground">{result}</p>
-      </div>
-      <div className="flex flex-col gap-3">
-        <Button size="xl" className="w-full" onClick={guarded(onRestart)}>
-          {t.anotherRound}
-        </Button>
-        <Button variant="secondary" size="xl" className="w-full" onClick={guarded(onClose)}>
-          {t.finish}
-        </Button>
-      </div>
-    </StudySurface>
+    <EndScreen
+      actions={
+        <>
+          <Button size="xl" className="w-full" onClick={guarded(onRestart)}>
+            {t.anotherRound}
+          </Button>
+          <Button variant="secondary" size="xl" className="w-full" onClick={guarded(onClose)}>
+            {t.finish}
+          </Button>
+        </>
+      }
+    >
+      <EndHeading>{title}</EndHeading>
+      <p className="text-lg font-medium text-muted-foreground">{result}</p>
+    </EndScreen>
   );
 }
