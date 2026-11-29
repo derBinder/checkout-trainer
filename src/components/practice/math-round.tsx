@@ -11,12 +11,10 @@ import { ResultLine } from "@/components/study/verdict";
 import { Button } from "@/components/ui/button";
 import { useDictionary } from "@/i18n/client";
 import type { MathSolution, MathTask } from "@/lib/practice/math";
-import { initMath, mathReducer } from "./math-state";
+import { canDigit, initMath, mathReducer } from "./math-state";
 import { MathPad } from "./math-pad";
 import { PracticeEnd } from "./practice-end";
 import { usePracticeDay } from "./use-practice-day";
-
-const MAX_DIGITS = 3;
 
 /**
  * Übungsrunde „Rechnen“: Rest vor der Aufnahme und drei Würfe, der Nutzer tippt den
@@ -124,8 +122,8 @@ export function MathRound({
           </Button>
         ) : (
           <MathPad
-            digitsDisabled={state.input.length >= MAX_DIGITS}
-            zeroDisabled={state.input === "" || state.input.length >= MAX_DIGITS}
+            digitsDisabled={!canDigit(state, 1)}
+            zeroDisabled={!canDigit(state, 0)}
             deleteDisabled={state.input === ""}
             checkDisabled={state.input === ""}
             onDigit={(d) => dispatch({ type: "digit", d })}
