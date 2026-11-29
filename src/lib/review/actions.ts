@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth/guard";
+import { getActiveUser } from "@/lib/auth/guard";
 import { applyReview, type ReviewResult } from "./queries";
 
 export async function submitReview(input: {
@@ -9,8 +9,8 @@ export async function submitReview(input: {
   rating: number;
   reps: number;
 }): Promise<ReviewResult | { ok: false; reason: "auth" }> {
-  const u = await getSessionUser();
-  if (!u || u.status !== "active") return { ok: false, reason: "auth" };
+  const u = await getActiveUser();
+  if (!u) return { ok: false, reason: "auth" };
 
   // Client input is untrusted: check the shape before it reaches the core.
   if (

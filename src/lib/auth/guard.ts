@@ -4,6 +4,7 @@ import { cache } from "react";
 import { ROUTES } from "@/i18n/paths";
 import { localeRedirectPath } from "@/i18n/server";
 import { auth } from "./index";
+import { isActiveOperator } from "./operator";
 
 export type SessionUser = {
   id: string;
@@ -42,10 +43,16 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   };
 });
 
-export async function requireActiveUser(): Promise<SessionUser> {
+/** Das aktive Konto der Sitzung oder null, ohne Umleitung: für Server Actions. */
+export async function getActiveUser(): Promise<SessionUser | null> {
   const u = await getSessionUser();
-  if (!u) redirect(await localeRedirectPath(ROUTES.signIn));
-  if (u.status !== "active") redirect(await localeRedirectPath(ROUTES.pending));
+  return u?.status === "active" ? u : null;
+}
+
+export async function requireActiveUser(): Promise<SessionUser> {
+  const u = await getActiveUser();
+  // Ohne aktives Konto entscheidet die Sitzung das Ziel: keine zur Anmeldung, sonst nach /pending.
+  if (!u) redirect(await localeRedirectPath((await getSessionUser()) ? ROUTES.pending : ROUTES.signIn));
   return u;
 }
 
@@ -56,6 +63,6 @@ export async function requireActiveUser(): Promise<SessionUser> {
  */
 export async function requireAdmin(): Promise<SessionUser> {
   const u = await requireActiveUser();
-  if (u.role !== "admin") redirect(await localeRedirectPath(ROUTES.today));
+  if (!isActiveOperator(u)) redirect(await localeRedirectPath(ROUTES.today));
   return u;
 }

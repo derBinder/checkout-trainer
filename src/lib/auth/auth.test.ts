@@ -216,16 +216,12 @@ describe("Selbstbedienung durch angemeldete Nutzer", () => {
   it("kann keine Rollen oder Fremdpasswörter setzen", async () => {
     const { user: victim } = await signUp("h@example.test");
     await signUp("i@example.test");
-    const headers = await sessionHeaders("i@example.test");
-    await expect(
-      auth.api.setRole({ body: { userId: victim.id, role: "admin" }, headers }),
-    ).rejects.toThrow();
-    await expect(
-      auth.api.setUserPassword({
-        body: { userId: victim.id, newPassword: "ueberschrieben-123" },
-        headers,
-      }),
-    ).rejects.toThrow();
+    const cookie = (await sessionHeaders("i@example.test")).get("cookie") ?? "";
+    expect((await post("/admin/set-role", { userId: victim.id, role: "admin" }, cookie)).status).toBe(404);
+    expect(
+      (await post("/admin/set-user-password", { userId: victim.id, newPassword: "ueberschrieben-123" }, cookie)).status,
+    ).toBe(404);
+    expect((await userRow("h@example.test")).role).toBe("user");
     await expect(
       auth.api.signInEmail({ body: { email: "h@example.test", password: PASSWORD } }),
     ).resolves.toBeDefined();
@@ -277,25 +273,30 @@ describe("seedAdmin", () => {
     expect(await db.select().from(account)).toHaveLength(1);
   });
 
+  it("die Sitzung trägt die Rolle: admin für den Betreiber, user für eine Registrierung", async () => {
+    await seedAdmin(auth, OPERATOR, "startpasswort-123");
+    await signUp("rolle@example.test");
+    const operator = await auth.api.getSession({ headers: await sessionHeaders(OPERATOR, "startpasswort-123") });
+    const member = await auth.api.getSession({ headers: await sessionHeaders("rolle@example.test") });
+    expect((operator?.user as { role?: string }).role).toBe("admin");
+    expect((member?.user as { role?: string }).role).toBe("user");
+    expect((await userRow("rolle@example.test")).role).toBe("user");
+  });
+
   it("verweigert zu kurze Startpasswörter", async () => {
     await expect(seedAdmin(auth, OPERATOR, "kurz")).rejects.toThrow();
     expect(await userRow(OPERATOR)).toBeUndefined();
   });
 
-  it("auch der Admin kann Rollen und Passwörter nicht über das Admin-Plugin setzen", async () => {
-    // Die Verwaltung nutzt eigene Kerne (admin-users.ts), nicht die Plugin-Endpunkte.
+  it("auch der Admin kann Rollen und Passwörter nicht über Better Auth setzen", async () => {
+    // Die Verwaltung nutzt eigene Kerne (admin-users.ts), es gibt keine Admin-Endpunkte.
     await seedAdmin(auth, OPERATOR, "startpasswort-123");
     const { user: other } = await signUp("k@example.test");
-    const headers = await sessionHeaders(OPERATOR, "startpasswort-123");
-    await expect(
-      auth.api.setUserPassword({
-        body: { userId: other.id, newPassword: "neues-passwort-123" },
-        headers,
-      }),
-    ).rejects.toThrow();
-    await expect(
-      auth.api.setRole({ body: { userId: other.id, role: "admin" }, headers }),
-    ).rejects.toThrow();
+    const cookie = (await sessionHeaders(OPERATOR, "startpasswort-123")).get("cookie") ?? "";
+    expect(
+      (await post("/admin/set-user-password", { userId: other.id, newPassword: "neues-passwort-123" }, cookie)).status,
+    ).toBe(404);
+    expect((await post("/admin/set-role", { userId: other.id, role: "admin" }, cookie)).status).toBe(404);
     await expect(
       auth.api.signInEmail({ body: { email: "k@example.test", password: PASSWORD } }),
     ).resolves.toBeDefined();
@@ -367,7 +368,7 @@ describe("gesperrte Nutzer", () => {
   });
 });
 
-describe("Admin-Plugin-Endpunkte", () => {
+describe("Admin-Endpunkte", () => {
   const ADMIN_PATHS: [string, Record<string, unknown>][] = [
     ["/admin/update-user", { userId: "", data: { status: "active", newPerDay: 9999 } }],
     ["/admin/create-user", { email: "neu@example.test", password: "kurz1", name: "Neu", role: "admin" }],
@@ -379,14 +380,14 @@ describe("Admin-Plugin-Endpunkte", () => {
     ["/admin/list-users", {}],
   ];
 
-  it("sind für den Betreiber über HTTP gesperrt und ändern nichts", async () => {
+  it("gibt es für den Betreiber über HTTP nicht, sie ändern nichts", async () => {
     await seedAdmin(auth, OPERATOR, "startpasswort-123");
     const { user: other } = await signUp("q@example.test");
     const cookie = (await sessionHeaders(OPERATOR, "startpasswort-123")).get("cookie") ?? "";
     for (const [path, body] of ADMIN_PATHS) {
       const withUser = "userId" in body ? { ...body, userId: other.id } : body;
       const res = await post(path, withUser, cookie);
-      expect([403, 404], path).toContain(res.status);
+      expect(res.status, path).toBe(404);
     }
     const row = await userRow("q@example.test");
     expect(row).toBeDefined();
@@ -399,31 +400,24 @@ describe("Admin-Plugin-Endpunkte", () => {
     ).resolves.toBeDefined();
   });
 
-  it("sind auch als GET und für Unangemeldete gesperrt", async () => {
+  it("gibt es auch als GET und für Unangemeldete nicht", async () => {
     const res = await auth.handler(
       new Request("http://localhost:3000/api/auth/admin/list-users", { method: "GET" }),
     );
-    expect([403, 404]).toContain(res.status);
+    expect(res.status).toBe(404);
     const anon = await post("/admin/create-user", {
       email: "anon@example.test",
       password: PASSWORD,
       name: "Anon",
     });
-    expect([401, 403, 404]).toContain(anon.status);
+    expect(anon.status).toBe(404);
     expect(await userRow("anon@example.test")).toBeUndefined();
   });
 
-  it("sind auch über auth.api für den Betreiber gesperrt", async () => {
-    await seedAdmin(auth, OPERATOR, "startpasswort-123");
-    const headers = await sessionHeaders(OPERATOR, "startpasswort-123");
-    await expect(
-      auth.api.createUser({
-        body: { email: "api@example.test", password: "kurz1", name: "Api" },
-        headers,
-      }),
-    ).rejects.toThrow();
-    await expect(auth.api.listUsers({ query: {}, headers })).rejects.toThrow();
-    expect(await userRow("api@example.test")).toBeUndefined();
+  it("gibt es auch nicht über auth.api", () => {
+    for (const name of ["createUser", "listUsers", "setRole", "setUserPassword", "banUser", "impersonateUser"]) {
+      expect(auth.api, name).not.toHaveProperty(name);
+    }
   });
 });
 

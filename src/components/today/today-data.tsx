@@ -9,7 +9,7 @@ import { requireActiveUser } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
 import { progressView } from "@/lib/progress";
 import { loadQueue, loadStreakDays } from "@/lib/review/queries";
-import { streakOf, summarize } from "@/lib/stats";
+import { levelsOf, streakOf } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { Count, Counts, LEARN_ACTIONS, LEARN_BUTTON_LAYOUT, ProgressLine, TODAY_BODY } from "./today-parts";
 
@@ -26,7 +26,7 @@ const loadToday = cache(async () => {
     loadQueue(db, user, now),
     loadStreakDays(db, user.id),
   ]);
-  const { counts } = summarize({ states: Object.values(states), logs: [], now });
+  const { counts } = levelsOf(Object.values(states));
   return { dueCount, freshCount, unseenCount, streak: streakOf(new Set(days), now), progress: progressView(counts) };
 });
 
