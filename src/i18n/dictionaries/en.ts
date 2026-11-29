@@ -10,11 +10,12 @@ import {
   MIN_PASSWORD_LENGTH,
 } from "@/lib/auth/constants";
 import { MAX_NEW_PER_DAY } from "@/lib/settings";
+import { enErrorTexts } from "./errors-en";
 
 export const en: Dictionary = {
   common: {
     appName: "Checkout-Trainer",
-    titleSuffix: " · Checkout-Trainer",
+    titleSuffix: enErrorTexts.titleSuffix,
     description: "Learn darts checkout routes with flashcards.",
     cancel: "Cancel",
     close: "Close",
@@ -303,18 +304,7 @@ export const en: Dictionary = {
     placeholder: "The administrator will add this text.",
     toHome: "Back to the home page",
   },
-  errors: {
-    title: "That did not work.",
-    description: "The page could not be loaded. Please try again in a moment.",
-    retry: "Try again",
-    toOverview: "Back to overview",
-    metaTitle: "Error",
-    notFound: {
-      title: "Page not found",
-      description: "There is no page at this address.",
-      toHome: "Back to the home page",
-    },
-  },
+  errors: enErrorTexts.errors,
   today: {
     due: "due",
     new: "new",

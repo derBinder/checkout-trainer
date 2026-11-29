@@ -54,6 +54,6 @@ describe("Warten auf Freischaltung", () => {
 
   it("bleibt beim Seitenwechsel blockierend", async () => {
     expect(instant).toBe(false);
-    expect((await generateMetadata()).title).toBe("Freischaltung · Checkout-Trainer");
+    expect((await generateMetadata()).title).toBe("Freischaltung");
   });
 });

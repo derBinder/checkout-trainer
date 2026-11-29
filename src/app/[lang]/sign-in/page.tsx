@@ -7,7 +7,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.signIn.metaTitle}${t.common.titleSuffix}` };
+  return { title: t.signIn.metaTitle };
 }
 
 export default async function LoginPage() {
