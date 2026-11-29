@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSessionUser } from "@/lib/auth/guard";
+import { getActiveUser } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
 import type { ExtraKind } from "@/lib/extra-cards";
 import { setExtraCards } from "./set-extra-cards";
@@ -12,8 +12,8 @@ export async function updateNewPerDay(
   value: number,
 ): Promise<{ ok: true } | { ok: false }> {
   // Nutzer-ID nur aus der Sitzung, nie aus dem Aufruf.
-  const u = await getSessionUser();
-  if (!u || u.status !== "active") return { ok: false };
+  const u = await getActiveUser();
+  if (!u) return { ok: false };
 
   const result = await setNewPerDay(db, u.id, value);
   if (result.ok) revalidatePath("/[lang]/(app)/today", "page");
@@ -25,8 +25,8 @@ export async function updateExtraCards(
   on: boolean,
 ): Promise<{ ok: true } | { ok: false }> {
   // Nutzer-ID nur aus der Sitzung; Schalter und Wert prüft der Kern.
-  const u = await getSessionUser();
-  if (!u || u.status !== "active") return { ok: false };
+  const u = await getActiveUser();
+  if (!u) return { ok: false };
 
   const result = await setExtraCards(db, u.id, kind, on);
   // Lernplan, Heute, Statistik und Üben hängen an den Schaltern.
@@ -36,8 +36,8 @@ export async function updateExtraCards(
 
 export async function resetLearningProgress(): Promise<{ ok: true } | { ok: false }> {
   // Nutzer-ID nur aus der Sitzung, nie aus dem Aufruf.
-  const u = await getSessionUser();
-  if (!u || u.status !== "active") return { ok: false };
+  const u = await getActiveUser();
+  if (!u) return { ok: false };
 
   const result = await resetProgress(db, u.id);
   // Heute, Lernplan, Statistik und Üben hängen am Lernstand.

@@ -21,7 +21,7 @@ export type DbTarget =
   | { driver: "pg"; url: string }
   | { driver: "pglite"; location: string | undefined };
 
-export const PGLITE_DIRECTORY = ".data/pglite";
+const PGLITE_DIRECTORY = ".data/pglite";
 
 /**
  * Wählt Treiber und Speicherort. Ohne DATABASE_URL läuft PGlite; während

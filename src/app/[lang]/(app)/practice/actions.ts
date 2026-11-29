@@ -1,6 +1,6 @@
 "use server";
 
-import { getSessionUser } from "@/lib/auth/guard";
+import { getActiveUser } from "@/lib/auth/guard";
 import { db } from "@/lib/db";
 import { recordPracticeDay } from "@/lib/practice/practice-day";
 
@@ -9,7 +9,7 @@ import { recordPracticeDay } from "@/lib/practice/practice-day";
  * nicht: die Nutzer-ID kommt nur aus der Sitzung. Ohne aktives Konto passiert nichts.
  */
 export async function recordPractice(): Promise<void> {
-  const u = await getSessionUser();
-  if (!u || u.status !== "active") return;
+  const u = await getActiveUser();
+  if (!u) return;
   await recordPracticeDay(db, u.id, new Date());
 }

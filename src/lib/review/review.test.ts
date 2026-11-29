@@ -10,8 +10,8 @@ import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
 const CARD_ORDER = cardOrderFor(NO_EXTRA_CARDS);
 import type { SessionUser } from "@/lib/auth/guard";
 
-const getSessionUser = vi.fn<() => Promise<SessionUser | null>>();
-vi.mock("@/lib/auth/guard", () => ({ getSessionUser: () => getSessionUser() }));
+const getActiveUser = vi.fn<() => Promise<SessionUser | null>>();
+vi.mock("@/lib/auth/guard", () => ({ getActiveUser: () => getActiveUser() }));
 
 import { applyReview, loadQueue } from "./queries";
 import { submitReview } from "./actions";
@@ -323,20 +323,13 @@ describe("submitReview", () => {
     id: "u1", email: "u1@x.test", name: "u1", status, role: "user", newPerDay: 10,
   });
 
-  it("rejects without session", async () => {
-    getSessionUser.mockResolvedValue(null);
-    expect(await submitReview(input)).toEqual({ ok: false, reason: "auth" });
-  });
-
-  it("rejects blocked and pending users", async () => {
-    getSessionUser.mockResolvedValue(sessionUser("blocked"));
-    expect(await submitReview(input)).toEqual({ ok: false, reason: "auth" });
-    getSessionUser.mockResolvedValue(sessionUser("pending"));
+  it("rejects without an active account", async () => {
+    getActiveUser.mockResolvedValue(null);
     expect(await submitReview(input)).toEqual({ ok: false, reason: "auth" });
   });
 
   it("rejects malformed input for an active user", async () => {
-    getSessionUser.mockResolvedValue(sessionUser("active"));
+    getActiveUser.mockResolvedValue(sessionUser("active"));
     for (const bad of [null, undefined, "x", {}, { cardId: 1, rating: 3, reps: 0 }, { cardId: "r-2", rating: "3", reps: 0 }, { cardId: "r-2", rating: 3, reps: "0" }, { cardId: "r-2", rating: 9, reps: 0 }]) {
       expect(await submitReview(bad as never)).toEqual({ ok: false, reason: "invalid" });
     }

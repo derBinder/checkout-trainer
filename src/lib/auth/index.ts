@@ -15,8 +15,6 @@ import {
   MIN_PASSWORD_LENGTH,
 } from "./constants";
 
-export { MIN_PASSWORD_LENGTH } from "./constants";
-
 function operatorEmail(): string | undefined {
   return process.env.ADMIN_EMAIL?.trim().toLowerCase() || undefined;
 }
