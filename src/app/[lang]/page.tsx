@@ -28,7 +28,7 @@ export default async function Home() {
           </Link>
         </div>
       </main>
-      <PublicFooter />
+      <PublicFooter t={t.legal} locale={locale} />
     </div>
   );
 }

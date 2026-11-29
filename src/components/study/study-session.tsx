@@ -12,7 +12,7 @@ import type { IntervalLabel, Rating } from "@/lib/srs/fsrs";
 import { cn } from "@/lib/utils";
 import { EndHeading } from "./end-heading";
 import { SessionScreen, type SessionCard } from "./session-screen";
-import { StudySurface as Surface } from "./study-parts";
+import { EndScreen } from "./study-parts";
 import { StudyCloseLink } from "./study-close-link";
 import {
   drainDetached,
@@ -126,55 +126,56 @@ export function StudySession({ items, doneToday = 0 }: { items: StudyItem[]; don
   // offen, es gibt hier also immer mindestens eine nicht gespeicherte.
   if (state.signedOut) {
     return (
-      <Surface className="px-page pt-screen-top pb-inset-bottom">
-        <div className="flex-1" />
-        <div className="flex flex-col gap-4">
-          <p role="alert" className="text-center text-sm font-medium text-destructive">
-            {t.session.signedOut} {t.session.notSaved(unsyncedCount)}
-          </p>
-          <Button size="xl" className="w-full" onClick={() => router.replace(localePath(ROUTES.signIn))}>
-            {t.session.toSignIn}
-          </Button>
-        </div>
-      </Surface>
+      <EndScreen
+        actions={
+          // Hinweis und Knopf mit etwas mehr Abstand als die Knöpfe der anderen Endbildschirme.
+          <div className="flex flex-col gap-4">
+            <p role="alert" className="text-center text-sm font-medium text-destructive">
+              {t.session.signedOut} {t.session.notSaved(unsyncedCount)}
+            </p>
+            <Button size="xl" className="w-full" onClick={() => router.replace(localePath(ROUTES.signIn))}>
+              {t.session.toSignIn}
+            </Button>
+          </div>
+        }
+      />
     );
   }
 
   if (!current) {
     const saved = isFinished(state);
     return (
-      <Surface className="px-page pt-screen-top pb-inset-bottom">
-        <div className="flex flex-1 flex-col gap-5">
-          <EndHeading>{t.session.finished}</EndHeading>
-          <p className="text-lg font-medium text-muted-foreground">
-            {t.session.cardsStudied(session.done)}
-          </p>
-        </div>
-        <div className="flex flex-col gap-3">
-          {skippedHint}
-          {failedHint}
-          {saved ? (
-            <Link href={localePath(ROUTES.today)} className={cn(buttonVariants({ size: "xl" }), "w-full")}>
-              {t.session.toOverview}
-            </Link>
-          ) : (
-            <>
-              {state.failed ? (
-                <Button variant="secondary" size="xl" className="w-full" onClick={() => dispatch({ type: "retry" })}>
-                  {t.session.retry}
-                </Button>
-              ) : (
-                <p role="status" className="text-center text-sm text-muted-foreground">
-                  {t.session.saving}
-                </p>
-              )}
-              <Button size="xl" className="w-full" disabled>
+      <EndScreen
+        actions={
+          <>
+            {skippedHint}
+            {failedHint}
+            {saved ? (
+              <Link href={localePath(ROUTES.today)} className={cn(buttonVariants({ size: "xl" }), "w-full")}>
                 {t.session.toOverview}
-              </Button>
-            </>
-          )}
-        </div>
-      </Surface>
+              </Link>
+            ) : (
+              <>
+                {state.failed ? (
+                  <Button variant="secondary" size="xl" className="w-full" onClick={() => dispatch({ type: "retry" })}>
+                    {t.session.retry}
+                  </Button>
+                ) : (
+                  <p role="status" className="text-center text-sm text-muted-foreground">
+                    {t.session.saving}
+                  </p>
+                )}
+                <Button size="xl" className="w-full" disabled>
+                  {t.session.toOverview}
+                </Button>
+              </>
+            )}
+          </>
+        }
+      >
+        <EndHeading>{t.session.finished}</EndHeading>
+        <p className="text-lg font-medium text-muted-foreground">{t.session.cardsStudied(session.done)}</p>
+      </EndScreen>
     );
   }
 

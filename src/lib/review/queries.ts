@@ -14,14 +14,14 @@ export type ReviewResult =
   | { ok: true }
   | { ok: false; reason: "unknown-card" | "off" | "stale" | "limit" | "invalid" };
 
-type StateRow = typeof cardState.$inferSelect;
+type QueueRow = Pick<typeof cardState.$inferSelect, "cardId" | "due" | "introducedAt">;
 
 /**
  * Heutige Warteschlange aus den Lernständen eines Nutzers, seinem Tageslimit und seinen
  * Zusatzkarten: Ausgeschaltete Karten werden weder neu eingeführt noch als fällig gezeigt,
  * ihr Lernstand bleibt. Heute eingeführt zählt jede Karte, wie beim Tageslimit in applyReview.
  */
-export function queueFromRows(rows: StateRow[], allowance: NewCardAllowance, now: Date, extras: ExtraCards) {
+export function queueFromRows(rows: QueueRow[], allowance: NewCardAllowance, now: Date, extras: ExtraCards) {
   const order = cardOrderFor(extras);
   const start = dayStart(now);
   const end = dayEnd(now);
@@ -45,44 +45,43 @@ export function queueFromRows(rows: StateRow[], allowance: NewCardAllowance, now
   };
 }
 
-export async function loadQueue(db: Db, u: QueueUser, now: Date) {
-  const [rows, [extra], reviewedToday] = await Promise.all([
-    db.select().from(cardState).where(eq(cardState.userId, u.id)),
-    // Extrakarten und Zusatzkarten stehen nicht in der Sitzung, sondern nur in der Datenbank.
-    db
-      .select({ extraNewDay: user.extraNewDay, extraNewCount: user.extraNewCount, ...EXTRA_SELECT })
-      .from(user)
-      .where(eq(user.id, u.id)),
-    db
-      .selectDistinct({ cardId: reviewLog.cardId })
-      .from(reviewLog)
-      .where(
-        and(
-          eq(reviewLog.userId, u.id),
-          gte(reviewLog.reviewedAt, dayStart(now)),
-          lte(reviewLog.reviewedAt, dayEnd(now)),
-        ),
-      ),
-  ]);
-  const { due, fresh, unseenCount, newLeftToday } = queueFromRows(
-    rows,
-    { newPerDay: u.newPerDay, extraNewDay: extra?.extraNewDay ?? null, extraNewCount: extra?.extraNewCount ?? 0 },
-    now,
-    extra ? extraCardsOf(extra) : NO_EXTRA_CARDS,
-  );
-  const cardIds = [...due, ...fresh];
-  const open = new Set(cardIds);
+/** Tageslimit und Zusatzkarten für queueFromRows: Extrakarten und Schalter stehen nicht in der Sitzung, nur in der Datenbank. */
+async function loadQueueSettings(db: Db, u: QueueUser) {
+  const [extra] = await db
+    .select({ extraNewDay: user.extraNewDay, extraNewCount: user.extraNewCount, ...EXTRA_SELECT })
+    .from(user)
+    .where(eq(user.id, u.id));
   return {
-    cardIds,
-    /** Heute bewertete Karten, die nicht mehr anstehen: der schon erledigte Teil des Tages. */
-    doneToday: reviewedToday.filter((r) => !open.has(r.cardId)).length,
+    allowance: { newPerDay: u.newPerDay, extraNewDay: extra?.extraNewDay ?? null, extraNewCount: extra?.extraNewCount ?? 0 },
+    extras: extra ? extraCardsOf(extra) : NO_EXTRA_CARDS,
+  };
+}
+
+export async function loadQueue(db: Db, u: QueueUser, now: Date) {
+  const [rows, settings] = await Promise.all([
+    db.select().from(cardState).where(eq(cardState.userId, u.id)),
+    loadQueueSettings(db, u),
+  ]);
+  const { due, fresh, unseenCount, newLeftToday } = queueFromRows(rows, settings.allowance, now, settings.extras);
+  return {
+    cardIds: [...due, ...fresh],
     dueCount: due.length,
     freshCount: fresh.length,
     unseenCount,
     newLeftToday,
-    reps: Object.fromEntries(rows.map((r) => [r.cardId, r.reps])),
     states: Object.fromEntries(rows.map((r) => [r.cardId, r])),
   };
+}
+
+/** Karten, die der Nutzer an diesem Berliner Tag bewertet hat, je einmal. Nur die Lernseite braucht sie. */
+export async function loadReviewedToday(db: Db, userId: string, now: Date): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ cardId: reviewLog.cardId })
+    .from(reviewLog)
+    .where(
+      and(eq(reviewLog.userId, userId), gte(reviewLog.reviewedAt, dayStart(now)), lte(reviewLog.reviewedAt, dayEnd(now))),
+    );
+  return rows.map((r) => r.cardId);
 }
 
 function isRating(v: unknown): v is Rating {
@@ -192,9 +191,12 @@ export async function loadStreakDays(db: Db, userId: string): Promise<string[]> 
   return [...rows.map((r) => r.day), ...practiced];
 }
 
-/** Rohdaten für die Statistik: alle Lernstände und Bewertungen eines Nutzers, dazu seine Übungstage für die Serie. */
-export async function loadStatsData(db: Db, userId: string) {
-  const [states, logs, practiceDays] = await Promise.all([
+/**
+ * Rohdaten für die Statistik: alle Lernstände und Bewertungen eines Nutzers, seine Übungstage für die Serie
+ * und die Zahlen der Warteschlange für die Prognose, aus denselben Lernständen.
+ */
+export async function loadStatsData(db: Db, u: QueueUser, now: Date) {
+  const [states, logs, practiceDays, settings] = await Promise.all([
     db
       .select({
         cardId: cardState.cardId,
@@ -204,14 +206,16 @@ export async function loadStatsData(db: Db, userId: string) {
         due: cardState.due,
       })
       .from(cardState)
-      .where(eq(cardState.userId, userId)),
+      .where(eq(cardState.userId, u.id)),
     db
       .select({ cardId: reviewLog.cardId, rating: reviewLog.rating, reviewedAt: reviewLog.reviewedAt })
       .from(reviewLog)
-      .where(eq(reviewLog.userId, userId))
+      .where(eq(reviewLog.userId, u.id))
       // Die id entscheidet bei gleicher Zeit: restDates spielt die Bewertungen in dieser Reihenfolge ab.
       .orderBy(reviewLog.reviewedAt, reviewLog.id),
-    loadPracticeDays(db, userId),
+    loadPracticeDays(db, u.id),
+    loadQueueSettings(db, u),
   ]);
-  return { states, logs, practiceDays };
+  const { unseenCount, newLeftToday } = queueFromRows(states, settings.allowance, now, settings.extras);
+  return { states, logs, practiceDays, unseenCount, newLeftToday };
 }

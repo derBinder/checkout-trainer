@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useLayoutEffect, useState, useTransition } from "react";
+import { useId, useState } from "react";
 import { updateExtraCards } from "@/app/[lang]/(app)/settings/actions";
+import { FormMessage } from "@/components/form/form-message";
+import { useActionMessage } from "@/components/form/use-action-message";
 import { Switch } from "@/components/ui/switch";
 import { useDictionary } from "@/i18n/client";
 import { EXTRA_CARD_COUNTS, EXTRA_KINDS, type ExtraCards, type ExtraKind } from "@/lib/extra-cards";
@@ -15,31 +17,16 @@ export function ExtraCardsSwitches({ initial }: { initial: ExtraCards }) {
   const t = useDictionary();
   const id = useId();
   const [values, setValues] = useState(initial);
-  const [pending, startTransition] = useTransition();
-  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
-
-  // Wie beim Formular „Neue Karten pro Tag“: Die Rückmeldung bleibt beim Zurückkehren nicht stehen.
-  useLayoutEffect(() => () => setMessage(null), []);
+  const { message, pending, run } = useActionMessage();
 
   function change(kind: ExtraKind, on: boolean) {
     if (pending) return;
-    setMessage(null);
     setValues((v) => ({ ...v, [kind]: on }));
-    const revert = () => setValues((v) => ({ ...v, [kind]: !on }));
-    startTransition(async () => {
-      try {
-        const result = await updateExtraCards(kind, on);
-        if (result.ok) {
-          setMessage({ text: t.settings.extraCards.saved, ok: true });
-        } else {
-          revert();
-          setMessage({ text: t.auth.fallback, ok: false });
-        }
-      } catch {
-        revert();
-        setMessage({ text: t.auth.noConnection, ok: false });
-      }
-    });
+    run(
+      () => updateExtraCards(kind, on),
+      t.settings.extraCards.saved,
+      () => setValues((v) => ({ ...v, [kind]: !on })),
+    );
   }
 
   return (
@@ -68,14 +55,7 @@ export function ExtraCardsSwitches({ initial }: { initial: ExtraCards }) {
           );
         })}
       </div>
-      {message ? (
-        <p
-          role={message.ok ? "status" : "alert"}
-          className={message.ok ? "text-sm text-muted-foreground" : "text-sm text-destructive"}
-        >
-          {message.text}
-        </p>
-      ) : null}
+      <FormMessage message={message} />
     </div>
   );
 }

@@ -1,9 +1,7 @@
-"use client";
-
 import { LoadingRegion } from "@/components/loading-region";
 import { NeutralRestGrid } from "@/components/rest-grid";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDictionary } from "@/i18n/client";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { LevelCounts, STATS_BODY, STATS_COUNTS } from "./stats-parts";
 
 /**
@@ -11,8 +9,7 @@ import { LevelCounts, STATS_BODY, STATS_COUNTS } from "./stats-parts";
  * und die Prognosezeile, das Raster in neutraler Darstellung. Die Liste der schwierigsten Reste steht
  * am Seitenende und bekommt keinen Platzhalter.
  */
-export function StatsOverviewSkeleton() {
-  const t = useDictionary().stats;
+export function StatsOverviewSkeleton({ t }: { t: Dictionary["stats"] }) {
   return (
     <LoadingRegion className={STATS_BODY}>
       <div className={STATS_COUNTS}>

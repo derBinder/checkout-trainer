@@ -8,7 +8,7 @@ import { requireActiveUser } from "@/lib/auth/guard";
 import { CARDS } from "@/lib/cards";
 import { db } from "@/lib/db";
 import { forecast, formatDate, formatDay, type Forecast } from "@/lib/forecast";
-import { loadQueue, loadStatsData } from "@/lib/review/queries";
+import { loadStatsData } from "@/lib/review/queries";
 import { restDates } from "@/lib/rest-dates";
 import { summarize } from "@/lib/stats";
 import { dayKey } from "@/lib/time";
@@ -17,17 +17,14 @@ import { restDetails } from "./rest-details";
 import { FORECAST_LINE, LevelCounts, STATS_BODY, STATS_COUNTS } from "./stats-parts";
 
 /**
- * Prüft zuerst den Zugriff, dann lädt sie die Lernstände und die Warteschlange
- * (für die Prognose). cache(): Beide Datenbausteine der Seite teilen sich
+ * Prüft zuerst den Zugriff, dann lädt sie die Lernstände samt den Zahlen
+ * der Warteschlange (für die Prognose). cache(): Beide Datenbausteine der Seite teilen sich
  * innerhalb einer Anfrage eine Abfrage. Die Tagesgrenze entsteht erst hier.
  */
 const loadStats = cache(async () => {
   const user = await requireActiveUser();
   const now = new Date();
-  const [{ states, logs, practiceDays }, { unseenCount, newLeftToday }] = await Promise.all([
-    loadStatsData(db, user.id),
-    loadQueue(db, user, now),
-  ]);
+  const { states, logs, practiceDays, unseenCount, newLeftToday } = await loadStatsData(db, user, now);
   return {
     ...summarize({ states, logs, practiceDays, now }),
     dates: restDates({ states, logs }),
@@ -50,8 +47,8 @@ async function forecastText({ forecast: f, now }: { forecast: Forecast; now: Dat
 }
 
 export async function StatsStreak() {
-  const { streak } = await loadStats();
-  return <StreakChip streak={streak} />;
+  const [{ streak }, t] = await Promise.all([loadStats(), getDictionary()]);
+  return <StreakChip streak={streak} t={t.streak} />;
 }
 
 export async function StatsOverview() {

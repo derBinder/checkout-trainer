@@ -29,6 +29,20 @@
       "when": 1795725046954,
       "tag": "0003_freezing_the_twelve",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795955957524,
+      "tag": "0004_real_iron_fist",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795956454410,
+      "tag": "0005_swift_guardian",
+      "breakpoints": true
     }
   ]
 }

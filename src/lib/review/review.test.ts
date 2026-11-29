@@ -10,10 +10,10 @@ import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
 const CARD_ORDER = cardOrderFor(NO_EXTRA_CARDS);
 import type { SessionUser } from "@/lib/auth/guard";
 
-const getSessionUser = vi.fn<() => Promise<SessionUser | null>>();
-vi.mock("@/lib/auth/guard", () => ({ getSessionUser: () => getSessionUser() }));
+const getActiveUser = vi.fn<() => Promise<SessionUser | null>>();
+vi.mock("@/lib/auth/guard", () => ({ getActiveUser: () => getActiveUser() }));
 
-import { applyReview, loadQueue } from "./queries";
+import { applyReview, loadQueue, loadReviewedToday, loadStatsData } from "./queries";
 import { submitReview } from "./actions";
 
 const now = new Date("2026-11-11T10:00:00Z");
@@ -41,7 +41,6 @@ describe("loadQueue", () => {
     expect(q.dueCount).toBe(0);
     expect(q.freshCount).toBe(10);
     expect(q.cardIds).toEqual(CARD_ORDER.slice(0, 10));
-    expect(q.reps).toEqual({});
     expect(q.states).toEqual({});
   });
 
@@ -56,7 +55,6 @@ describe("loadQueue", () => {
     const q2 = await loadQueue(db, u2, now);
     expect(q2.cardIds).toContain("r-2");
     expect(q2.dueCount).toBe(1);
-    expect(q2.reps["r-2"]).toBe(1);
     expect(q2.states["r-2"]).toMatchObject({ reps: 1, due: now });
   });
 
@@ -67,16 +65,6 @@ describe("loadQueue", () => {
     expect((await loadQueue(db, u, tomorrow)).cardIds).toContain("r-2");
   });
 
-  it("counts the cards finished today, not the ones still due or from yesterday", async () => {
-    const u = await addUser("u1");
-    const yesterday = new Date(now.getTime() - 24 * 3600_000);
-    await introduce(u, ["r-2"], yesterday);
-    await introduce(u, ["r-3", "r-4"], now);
-    await applyReview(db, u, { cardId: "r-5", rating: 1, reps: 0 }, now);
-    expect((await loadQueue(db, u, now)).doneToday).toBe(2);
-    await applyReview(db, u, { cardId: "r-5", rating: 3, reps: 1 }, now);
-    expect((await loadQueue(db, u, now)).doneToday).toBe(3);
-  });
 
   it("lists due cards before new ones", async () => {
     const u = await addUser("u1", 3);
@@ -85,6 +73,36 @@ describe("loadQueue", () => {
     expect(q.cardIds[0]).toBe("r-3");
     expect(q.dueCount).toBe(1);
     expect(q.freshCount).toBe(2);
+  });
+});
+
+describe("loadReviewedToday", () => {
+  it("lists each card rated on this Berlin day once, not the ones from yesterday or of other users", async () => {
+    const u = await addUser("u1");
+    const other = await addUser("u2");
+    const yesterday = new Date(now.getTime() - 24 * 3600_000);
+    await introduce(u, ["r-2"], yesterday);
+    await introduce(u, ["r-3", "r-4"], now);
+    await applyReview(db, u, { cardId: "r-5", rating: 1, reps: 0 }, now);
+    await applyReview(db, u, { cardId: "r-5", rating: 3, reps: 1 }, now);
+    await introduce(other, ["r-6"], now);
+    expect((await loadReviewedToday(db, "u1", now)).sort()).toEqual(["r-3", "r-4", "r-5"]);
+  });
+});
+
+describe("loadStatsData queue numbers", () => {
+  it("match loadQueue for a user with an extra allowance and extra cards on", async () => {
+    const u = await addUser("u1", 2);
+    await db
+      .update(user)
+      .set({ extraNewDay: "2026-11-11", extraNewCount: 5, extraOver170: true, extraNeighbours: true })
+      .where(eq(user.id, "u1"));
+    await introduce(u, CARD_ORDER.slice(0, 3), now);
+    const q = await loadQueue(db, u, now);
+    const stats = await loadStatsData(db, u, now);
+    expect(stats).toMatchObject({ unseenCount: q.unseenCount, newLeftToday: q.newLeftToday });
+    expect(stats.newLeftToday).toBe(4);
+    expect(stats.unseenCount).toBeGreaterThan(CARD_ORDER.length - 3);
   });
 });
 
@@ -273,7 +291,7 @@ describe("extra cards", () => {
     await switchOn("u1", { extraNeighbours: true });
     const on = await loadQueue(db, u, now);
     expect(on.cardIds).toEqual(["n-170-0-S1"]);
-    expect(on.reps["n-170-0-S1"]).toBe(1);
+    expect(on.states["n-170-0-S1"]?.reps).toBe(1);
   });
 
   it("still counts an extra card introduced today after switching it off, like the daily limit does", async () => {
@@ -323,20 +341,13 @@ describe("submitReview", () => {
     id: "u1", email: "u1@x.test", name: "u1", status, role: "user", newPerDay: 10,
   });
 
-  it("rejects without session", async () => {
-    getSessionUser.mockResolvedValue(null);
-    expect(await submitReview(input)).toEqual({ ok: false, reason: "auth" });
-  });
-
-  it("rejects blocked and pending users", async () => {
-    getSessionUser.mockResolvedValue(sessionUser("blocked"));
-    expect(await submitReview(input)).toEqual({ ok: false, reason: "auth" });
-    getSessionUser.mockResolvedValue(sessionUser("pending"));
+  it("rejects without an active account", async () => {
+    getActiveUser.mockResolvedValue(null);
     expect(await submitReview(input)).toEqual({ ok: false, reason: "auth" });
   });
 
   it("rejects malformed input for an active user", async () => {
-    getSessionUser.mockResolvedValue(sessionUser("active"));
+    getActiveUser.mockResolvedValue(sessionUser("active"));
     for (const bad of [null, undefined, "x", {}, { cardId: 1, rating: 3, reps: 0 }, { cardId: "r-2", rating: "3", reps: 0 }, { cardId: "r-2", rating: 3, reps: "0" }, { cardId: "r-2", rating: 9, reps: 0 }]) {
       expect(await submitReview(bad as never)).toEqual({ ok: false, reason: "invalid" });
     }

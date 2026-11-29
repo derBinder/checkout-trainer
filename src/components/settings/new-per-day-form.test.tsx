@@ -56,7 +56,7 @@ describe("NewPerDayForm", () => {
     updateNewPerDay.mockResolvedValue({ ok: true });
     await changeAndSave("25");
     expect(updateNewPerDay).toHaveBeenCalledWith(25);
-    expect((await screen.findByRole("status")).textContent).toBe("Gespeichert.");
+    expect((await screen.findByText("Gespeichert.")).getAttribute("role")).toBe("status");
   });
 
   it("speichert nichts außerhalb des Bereichs und setzt den Fokus ins Feld", async () => {
@@ -142,14 +142,14 @@ describe("NewPerDayForm", () => {
     await user.clear(field());
     await user.type(field(), "20");
     await user.click(saveButton());
-    await screen.findByRole("status");
+    await screen.findByText("Gespeichert.");
     await user.clear(field());
     await user.type(field(), "30");
 
     rerender(tree("hidden"));
     rerender(tree("visible"));
 
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("");
     expect(field().value).toBe("30");
   });
 });

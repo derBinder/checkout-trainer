@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState, useTransition } from "react";
+import { useLayoutEffect, useState } from "react";
 import { resetLearningProgress } from "@/app/[lang]/(app)/settings/actions";
 import {
   AlertDialog,
@@ -12,6 +12,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { FormMessage } from "@/components/form/form-message";
+import { useActionMessage } from "@/components/form/use-action-message";
 import { Button } from "@/components/ui/button";
 import { useDictionary } from "@/i18n/client";
 
@@ -20,32 +22,21 @@ export function ResetProgress() {
   const t = useDictionary();
   const text = t.settings.resetProgress;
   const [open, setOpen] = useState(false);
-  const [pending, startTransition] = useTransition();
-  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  const { message, pending, run } = useActionMessage();
 
-  // Next.js hält die Seite beim Verlassen mit ihrem Zustand vor (Activity): Rückfrage
-  // und Rückmeldung sollen beim Zurückkehren nicht stehen bleiben.
-  useLayoutEffect(
-    () => () => {
-      setOpen(false);
-      setMessage(null);
-    },
-    [],
-  );
+  // Next.js hält die Seite beim Verlassen mit ihrem Zustand vor (Activity): Die
+  // Rückfrage soll beim Zurückkehren nicht offen stehen. Die Rückmeldung leert der Hook.
+  useLayoutEffect(() => () => setOpen(false), []);
 
   function confirm() {
-    setMessage(null);
-    startTransition(async () => {
+    run(async () => {
+      // Die Rückfrage schließt nach der Antwort, auch wenn keine Verbindung besteht.
       try {
-        const result = await resetLearningProgress();
-        setMessage(
-          result.ok ? { text: text.done, ok: true } : { text: t.auth.fallback, ok: false },
-        );
-      } catch {
-        setMessage({ text: t.auth.noConnection, ok: false });
+        return await resetLearningProgress();
+      } finally {
+        setOpen(false);
       }
-      setOpen(false);
-    });
+    }, text.done);
   }
 
   return (
@@ -68,14 +59,7 @@ export function ResetProgress() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      {message ? (
-        <p
-          role={message.ok ? "status" : "alert"}
-          className={message.ok ? "text-sm text-muted-foreground" : "text-sm text-destructive"}
-        >
-          {message.text}
-        </p>
-      ) : null}
+      <FormMessage message={message} />
     </div>
   );
 }
