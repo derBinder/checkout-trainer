@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("./index", () => ({ auth: { api: { getSession: (args: unknown) => getSession(args) } } }));
 
-const { requireActiveUser, requireAdmin } = await import("./guard");
+const { getActiveUser, requireActiveUser, requireAdmin } = await import("./guard");
 
 function sessionOf(status: string, role: string | null) {
   return {
@@ -43,6 +43,23 @@ describe("requireActiveUser", () => {
       getSession.mockResolvedValue(sessionOf(status, "user"));
       await expect(requireActiveUser()).rejects.toThrow("NEXT_REDIRECT /pending");
     }
+  });
+});
+
+describe("getActiveUser", () => {
+  it("liefert das aktive Konto", async () => {
+    getSession.mockResolvedValue(sessionOf("active", "user"));
+    await expect(getActiveUser()).resolves.toMatchObject({ id: "u1", status: "active" });
+  });
+
+  it("liefert null ohne Sitzung und für nicht aktive Konten, ohne umzuleiten", async () => {
+    getSession.mockResolvedValue(null);
+    await expect(getActiveUser()).resolves.toBeNull();
+    for (const status of ["pending", "blocked"]) {
+      getSession.mockResolvedValue(sessionOf(status, "admin"));
+      await expect(getActiveUser()).resolves.toBeNull();
+    }
+    expect(redirect).not.toHaveBeenCalled();
   });
 });
 

@@ -6,7 +6,7 @@ import { createTestDb } from "@/lib/db/test-db";
 import { dayKey } from "@/lib/time";
 
 const state = vi.hoisted(() => ({ db: undefined as unknown as Db }));
-const getSessionUser = vi.hoisted(() => vi.fn<() => Promise<SessionUser | null>>());
+const getActiveUser = vi.hoisted(() => vi.fn<() => Promise<SessionUser | null>>());
 
 vi.mock("@/lib/db", () => ({
   db: new Proxy(
@@ -19,7 +19,7 @@ vi.mock("@/lib/db", () => ({
     },
   ),
 }));
-vi.mock("@/lib/auth/guard", () => ({ getSessionUser }));
+vi.mock("@/lib/auth/guard", () => ({ getActiveUser }));
 
 const { recordPractice } = await import("./actions");
 
@@ -32,20 +32,14 @@ beforeEach(async () => {
 
 describe("recordPractice", () => {
   it("writes today's Berlin day for the active user", async () => {
-    getSessionUser.mockResolvedValue(sessionUser("active"));
+    getActiveUser.mockResolvedValue(sessionUser("active"));
     await recordPractice();
     expect(await state.db.select().from(practiceDay)).toEqual([{ userId: "u1", day: dayKey(new Date()) }]);
   });
 
-  it("writes nothing without a session", async () => {
-    getSessionUser.mockResolvedValue(null);
+  it("writes nothing without an active account", async () => {
+    getActiveUser.mockResolvedValue(null);
     expect(await recordPractice()).toBeUndefined();
-    expect(await state.db.select().from(practiceDay)).toEqual([]);
-  });
-
-  it("writes nothing for an account that is not active", async () => {
-    getSessionUser.mockResolvedValue(sessionUser("pending"));
-    await recordPractice();
     expect(await state.db.select().from(practiceDay)).toEqual([]);
   });
 });
