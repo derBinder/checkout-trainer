@@ -1,4 +1,5 @@
 import { Delete } from "lucide-react";
+import { useId } from "react";
 import { useDictionary } from "@/i18n/client";
 import type { Ring } from "@/lib/darts/model";
 import { cn } from "@/lib/utils";
@@ -27,28 +28,35 @@ export function RoutePad({ state, onAction }: { state: InputState; onAction: (a:
   const t = useDictionary().study.pad;
   const full = isFull(state);
   const ringName = t.rings[state.ring];
+  const id = useId();
   return (
     // touch-manipulation: ein schneller zweiter Tipp (T20 · T20) zoomt nicht.
     <div className="flex touch-manipulation flex-col gap-2">
       <div role="radiogroup" aria-label={t.ring} className={RING_BAR}>
         {RINGS.map((ring) => {
           const on = state.ring === ring;
+          // Native Radios: ein Tab-Halt für die Gruppe, Pfeiltasten wechseln den Ring.
           return (
-            <button
+            <label
               key={ring}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              aria-label={t.rings[ring]}
               className={cn(
                 KEY,
                 RING_SEGMENT,
+                "cursor-pointer has-focus-visible:outline-2",
                 on ? "bg-primary text-primary-foreground" : "hover:bg-secondary-hover",
               )}
-              onClick={() => onAction({ type: "ring", ring })}
             >
+              <input
+                type="radio"
+                name={`${id}-ring`}
+                value={ring}
+                aria-label={t.rings[ring]}
+                checked={on}
+                onChange={() => onAction({ type: "ring", ring })}
+                className="sr-only"
+              />
               {ring}
-            </button>
+            </label>
           );
         })}
       </div>
