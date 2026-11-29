@@ -66,12 +66,15 @@ describe("Datumsformate", () => {
   it("legen bei wiederholten Aufrufen keinen neuen Formatter an", () => {
     const now = new Date("2026-11-12T10:00:00Z");
     const created = vi.spyOn(Intl, "DateTimeFormat");
-    for (const locale of ["de", "en"] as const) {
-      formatDay("2026-12-22", locale, now);
-      formatDay("2027-01-14", locale, now);
-      formatDate("2026-01-05", locale);
+    try {
+      for (const locale of ["de", "en"] as const) {
+        formatDay("2026-12-22", locale, now);
+        formatDay("2027-01-14", locale, now);
+        formatDate("2026-01-05", locale);
+      }
+      expect(created).not.toHaveBeenCalled();
+    } finally {
+      created.mockRestore();
     }
-    expect(created).not.toHaveBeenCalled();
-    created.mockRestore();
   });
 });
