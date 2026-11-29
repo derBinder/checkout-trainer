@@ -40,7 +40,10 @@ export async function grantExtraNewCards(
       .for("update");
     if (!u || u.status !== "active") return { ok: false, reason: "inactive" };
 
-    const rows = await tx.select().from(cardState).where(eq(cardState.userId, userId));
+    const rows = await tx
+      .select({ cardId: cardState.cardId, due: cardState.due, introducedAt: cardState.introducedAt })
+      .from(cardState)
+      .where(eq(cardState.userId, userId));
     const { due, fresh, introducedToday, unseenCount } = queueFromRows(rows, u, now, extraCardsOf(u));
     if (due.length + fresh.length > 0) return { ok: false, reason: "not-done" };
     if (unseenCount === 0) return { ok: false, reason: "all-introduced" };

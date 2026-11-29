@@ -29,9 +29,12 @@ const user = vi.hoisted(() => ({
 }));
 const request = vi.hoisted(() => ({ lang: "de" }));
 vi.mock("next/root-params", () => ({ lang: async () => request.lang }));
-const queries = vi.hoisted(() => ({ loadQueue: vi.fn(), loadStatsData: vi.fn() }));
+const queries = vi.hoisted(() => ({ loadStatsData: vi.fn(), queue: { unseenCount: 402, newLeftToday: 5 } }));
 vi.mock("@/lib/auth/guard", () => ({ requireActiveUser: async () => user }));
-vi.mock("@/lib/review/queries", () => queries);
+// Die Zahlen für die Prognose kommen mit den Statistikdaten; queue() setzt sie getrennt.
+vi.mock("@/lib/review/queries", () => ({
+  loadStatsData: async (...args: unknown[]) => ({ ...queries.queue, ...(await queries.loadStatsData(...args)) }),
+}));
 
 const { StatsOverview, StatsStreak } = await import("./stats-data");
 
@@ -40,7 +43,7 @@ const due = new Date("2026-12-20T10:00:00Z");
 const again = (cardId: string) => ({ cardId, rating: 1, reviewedAt: new Date() });
 
 function queue(unseenCount: number, newLeftToday: number) {
-  queries.loadQueue.mockResolvedValue({ cardIds: [], dueCount: 0, freshCount: 0, unseenCount, newLeftToday, reps: {}, states: {} });
+  queries.queue = { unseenCount, newLeftToday };
 }
 
 beforeEach(() => {
@@ -65,7 +68,7 @@ describe("StatsOverview", () => {
     });
     render(await StatsOverview(), { wrapper });
 
-    expect(queries.loadStatsData).toHaveBeenCalledWith(db, "u1");
+    expect(queries.loadStatsData).toHaveBeenCalledWith(db, user, expect.any(Date));
     expect(screen.getByText("sicher").nextElementSibling?.textContent).toBe("1");
     expect(screen.getByText("im Lernen").nextElementSibling?.textContent).toBe("1");
     expect(screen.getByText("neu").nextElementSibling?.textContent).toBe("167");
@@ -199,7 +202,7 @@ describe("Prognose", () => {
     // 30 ungesehen, heute 0 offen, 5 pro Tag: sechs Tage nach heute.
     queue(30, 0);
     render(await StatsOverview(), { wrapper });
-    expect(queries.loadQueue).toHaveBeenCalledWith(db, user, new Date("2026-11-13T10:00:00Z"));
+    expect(queries.loadStatsData).toHaveBeenCalledWith(db, user, new Date("2026-11-13T10:00:00Z"));
     const line = screen.getByText("Voraussichtlich alle Karten begonnen am 19. November");
     // Tag und Monat brechen nicht auseinander.
     expect(line.textContent).toContain("19.\u00a0November");

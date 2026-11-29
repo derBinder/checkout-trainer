@@ -5,7 +5,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 import { requireActiveUser } from "@/lib/auth/guard";
 import { cardById } from "@/lib/cards";
 import { db } from "@/lib/db";
-import { loadQueue } from "@/lib/review/queries";
+import { loadQueue, loadReviewedToday } from "@/lib/review/queries";
 import { intervalLabelChain } from "@/lib/srs/fsrs";
 import { checkFor } from "@/lib/darts/judge";
 import { cardView } from "./card-view";
@@ -21,7 +21,8 @@ const loadStudy = cache(async () => {
   const user = await requireActiveUser();
   const t = (await getDictionary()).study;
   const now = new Date();
-  const queue = await loadQueue(db, user, now);
+  const [queue, reviewedToday] = await Promise.all([loadQueue(db, user, now), loadReviewedToday(db, user.id, now)]);
+  const open = new Set(queue.cardIds);
   const items: StudyItem[] = queue.cardIds.flatMap((id) => {
     const card = cardById(id);
     if (!card) return [];
@@ -30,12 +31,14 @@ const loadStudy = cache(async () => {
         id,
         view: cardView(card, t),
         check: checkFor(card),
-        reps: queue.reps[id] ?? 0,
+        reps: queue.states[id]?.reps ?? 0,
         labels: intervalLabelChain(queue.states[id] ?? null, now),
       },
     ];
   });
-  return { empty: queue.cardIds.length === 0, items, doneToday: queue.doneToday };
+  // Heute bewertete Karten, die nicht mehr anstehen: der schon erledigte Teil des Tages.
+  const doneToday = reviewedToday.filter((id) => !open.has(id)).length;
+  return { empty: queue.cardIds.length === 0, items, doneToday };
 });
 
 export async function StudySessionData() {

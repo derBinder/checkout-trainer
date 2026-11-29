@@ -278,7 +278,7 @@ describe("loadStreakDays", () => {
     ]);
 
     expect((await loadStreakDays(db, "u1")).sort()).toEqual(["2026-11-10", "2026-11-11"]);
-    expect((await loadStatsData(db, "u1")).practiceDays).toEqual(["2026-11-11"]);
+    expect((await loadStatsData(db, { id: "u1", newPerDay: 10 }, now)).practiceDays).toEqual(["2026-11-11"]);
   });
 });
 
@@ -311,7 +311,7 @@ describe("loadStatsData", () => {
       { userId: "u2", cardId: "r-41", rating: 3, reviewedAt: now },
     ]);
 
-    const data = await loadStatsData(db, "u1");
+    const data = await loadStatsData(db, { id: "u1", newPerDay: 10 }, now);
     expect(data.states).toEqual([{ cardId: "r-40", state: State.Review, scheduledDays: 30, introducedAt: now, due: now }]);
     expect(data.logs).toEqual([{ cardId: "r-40", rating: 1, reviewedAt: now }]);
   });
@@ -324,7 +324,7 @@ describe("loadStatsData", () => {
     // Eingefügt: spät, dann zwei gleichzeitige Zeilen mit der höheren id zuerst. Nur die id kann sie ordnen.
     await db.insert(reviewLog).values([log(1, "r-3", late), log(9, "r-2", now), log(8, "r-1", now)]);
 
-    const data = await loadStatsData(db, "u1");
+    const data = await loadStatsData(db, { id: "u1", newPerDay: 10 }, now);
     expect(data.logs.map((l) => l.cardId)).toEqual(["r-1", "r-2", "r-3"]);
   });
 });
