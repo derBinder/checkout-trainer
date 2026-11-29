@@ -3,7 +3,7 @@ import { CARDS, cardById } from '@/lib/cards'
 import { allCheckouts, BOGEYS } from './checkouts'
 import { checkFor, judge, maxDarts, offersNotCheckable, type Answer, type Check } from './judge'
 import { dartValue, formatDart, parseDart, type Dart } from './model'
-import { compareRoutesBy, compareSetups, leaveTier } from './scoring'
+import { compareRoutesBy, compareSetups, leaveTier, unsavedTriples } from './scoring'
 
 const check = (id: string) => checkFor(cardById(id)!)
 const darts = (...d: string[]): Answer => ({ kind: 'darts', darts: d })
@@ -311,6 +311,9 @@ describe('another setup shot', () => {
 
 describe('a route that is not recommended', () => {
   const why = (id: string, ...d: string[]) => judge(check(id), darts(...d))
+  const routeChecks = CARDS.map((card) => [card.id, checkFor(card)] as const).filter(
+    ([, c]) => c.kind === 'rest' || c.kind === 'follow',
+  )
 
   it.each([
     // r-41: bester Weg S9 · D16
@@ -319,22 +322,75 @@ describe('a route that is not recommended', () => {
     ['r-41', ['T3', 'D16'], { reason: 'triples' }],
     // r-43: bester Weg S3 · D20
     ['r-43', ['S19', 'D12'], { reason: 'finisher', double: 'D12', bestDouble: 'D20' }],
-    ['r-43', ['T1', 'D20'], { reason: 'unsaved' }],
+    ['r-43', ['T1', 'D20'], { reason: 'unsaved', miss: { single: 'S1' } }],
     // r-99: bester Weg T19 · S10 · D16, hier in anderer Reihenfolge
     ['r-99', ['S10', 'T19', 'D16'], { reason: 'unsaved' }],
     // r-82: bester Weg Bull · D16
     ['r-82', ['D16', 'Bull'], { reason: 'bull', bestDouble: 'D16' }],
     // r-42: geteiltes Ziel S10 · D16 oder S6 · D18, verglichen wird mit dem Weg auf dasselbe Doppel
-    ['r-42', ['D3', 'D18'], { reason: 'reference', bestDouble: 'D18' }],
+    ['r-42', ['D3', 'D18'], { reason: 'smallField', field: 'D3', bestDouble: 'D18' }],
     ['r-42', ['S2', 'D20'], { reason: 'halvings', bestDouble: 'D16' }],
     // r-56: die Tabelle nennt T16 · D4, die Rangfolge sieht S16 · D20 vorn
-    ['r-56', ['S16', 'D20'], { reason: 'reference' }],
+    ['r-56', ['S16', 'D20'], { reason: 'covered', cover: { triple: 'T16', afterTriple: 'D4', afterSingle: 'D20' } }],
     // r-42: nur die Felder unterscheiden sich
-    ['r-42', ['D5', 'D16'], { reason: 'reference' }],
+    ['r-42', ['D5', 'D16'], { reason: 'smallField', field: 'D5' }],
   ] as const)('%s entered as %j: %j', (id, entered, detail) => {
     const verdict = why(id, ...entered)
     expect(verdict.code).toBe('notRecommended')
     expect(verdict.detail).toMatchObject({ kind: 'notRecommended', ...detail })
+  })
+
+  describe('when the ranking sees no disadvantage', () => {
+    it('names the single that still leaves a finish on the best route', () => {
+      // Fehlwurf-Karte: Rest 64 mit zwei Darts, bester Weg T14 · D11. S14 lässt das Bull, S16 lässt 48.
+      const c: Check = { kind: 'follow', rest: 64, maxDarts: 2, best: [['T14', 'D11']] }
+      expect(judge(c, darts('T16', 'D8')).detail).toMatchObject({
+        reason: 'unsaved',
+        miss: { single: 'S16', bestSingle: 'S14', bestLeft: 50, bestLeftDouble: 'Bull' },
+      })
+    })
+
+    it.each([
+      // r-47: bester Weg S7 · D20 ohne Triple; nach S5 bleiben 42
+      ['r-47', ['T5', 'D16'], { reason: 'unsaved', miss: { single: 'S5' } }],
+      // r-43: bester Weg S3 · D20; T9 lässt nach dem Single noch D17, braucht aber ein Triple
+      ['r-43', ['T9', 'D8'], { reason: 'triples' }],
+      // r-103: ein Doppel als Stelldart
+      ['r-103', ['D7', 'T19', 'D16'], { reason: 'smallField', field: 'D7' }],
+      // t-62: bester Weg T12 · D13, das Single 12 lässt das Bull
+      ['t-62', ['S12', 'Bull'], { reason: 'covered', cover: { triple: 'T12', afterTriple: 'D13', afterSingle: 'Bull' } }],
+      // r-50: Bull allein statt S10 · D20
+      ['r-50', ['Bull'], { reason: 'bull', bestDouble: 'D20' }],
+      // r-46: hier gewinnt der beste Weg in keinem Punkt
+      ['r-46', ['S14', 'D16'], { reason: 'reference' }],
+    ] as const)('%s entered as %j: %j', (id, entered, detail) => {
+      expect(why(id, ...entered).detail).toMatchObject({ kind: 'notRecommended', ...detail })
+    })
+
+    it('names the dart that differs, not a treble both routes share', () => {
+      // Beide beginnen mit T20, dessen Single auf keinem der Wege ein Finish lässt. Der Unterschied ist T10.
+      const c: Check = { kind: 'rest', rest: 122, best: [['T20', 'S12', 'Bull']], good: [] }
+      const detail = judge(c, darts('T20', 'T10', 'D16')).detail
+      expect(detail?.kind === 'notRecommended' && detail.miss).toEqual({ single: 'S10' })
+    })
+
+    it('leaves only a few routes without a reason', { timeout: 30_000 }, () => {
+      let reference = 0
+      for (const [, c] of routeChecks) {
+        for (const route of allCheckouts(c.rest, maxDarts(c))) {
+          const detail = judge(c, darts(...route.map(formatDart))).detail
+          if (detail?.kind === 'notRecommended' && detail.reason === 'reference') reference++
+        }
+      }
+      expect(reference).toBeLessThan(300)
+    })
+  })
+
+  it('does not compare a single with itself when only the order differs', () => {
+    // r-99: bester Weg T19 · S10 · D16; in anderer Reihenfolge lässt S19 kein Finish mehr
+    const detail = why('r-99', 'S10', 'T19', 'D16').detail
+    expect(detail).toMatchObject({ reason: 'unsaved' })
+    expect(detail?.kind === 'notRecommended' && detail.miss).toEqual({ single: 'S19' })
   })
 
   it('names the order when the same darts only differ in it', () => {
@@ -346,9 +402,6 @@ describe('a route that is not recommended', () => {
     expect(why('t-61', 'T15', 'D8').detail).toMatchObject({ kind: 'notRecommended' })
   })
 
-  const routeChecks = CARDS.map((card) => [card.id, checkFor(card)] as const).filter(
-    ([, c]) => c.kind === 'rest' || c.kind === 'follow',
-  )
 
   it.each(routeChecks)('gives every other checkout of %s a reason that agrees with the ranking', (id, c) => {
     if (c.kind !== 'rest' && c.kind !== 'follow') throw new Error('kein Weg')
@@ -366,11 +419,25 @@ describe('a route that is not recommended', () => {
       const last = formatDart(route[route.length - 1])
       const best = (c.best.find((b) => b[b.length - 1] === last) ?? c.best[0]).map(parseDart)
       const r = compareRoutesBy(route, best)
-      if (r.order <= 0 && detail.reason !== 'reference') fail(`ranks ${r.order} but ${detail.reason}`)
+      const count = (x: Dart[], f: (d: Dart) => boolean) => x.filter(f).length
+      const triple = (d: Dart) => d.ring === 'T'
+      // Spricht das erste Kriterium nicht gegen die Eingabe, muss der genannte Punkt wirklich für den besten Weg sprechen.
+      if ((r.order <= 0 || r.by === 'fields') && detail.reason !== 'order') {
+        const holds: Record<string, boolean> = {
+          reference: true,
+          covered: detail.cover !== undefined,
+          smallField: route.slice(0, -1).some((d) => formatDart(d) === detail.field && (d.ring === 'D' || d.n === 25)),
+          unsaved: unsavedTriples(route) > unsavedTriples(best) && detail.miss !== undefined,
+          triples: count(route, triple) > count(best, triple),
+          bull: last === 'Bull',
+        }
+        if (!holds[detail.reason]) fail(`ranks ${r.order} but ${detail.reason}`)
+      }
+      if (detail.reason === 'unsaved' && detail.miss?.bestSingle === detail.miss?.single) fail('same single twice')
       const expected = r.by === 'halvings' && last === 'Bull' ? 'bull' : r.by
       if (r.order > 0 && r.by !== 'fields' && detail.reason !== expected) fail(`worse by ${r.by} but ${detail.reason}`)
       if (detail.bestDouble !== formatDart(best[best.length - 1])) fail('wrong best double')
-      if (r.by === 'fields' && !['order', 'reference'].includes(detail.reason)) fail(`fields but ${detail.reason}`)
+      if (detail.reason === 'order' && !(r.order > 0 && r.by === 'fields')) fail('order without the fields deciding')
       if (c.rest <= 40 && detail.reason === 'reference') fail('no reason below 41')
       if (['halvings', 'finisher'].includes(detail.reason) && detail.double === detail.bestDouble) fail('same double')
     }
