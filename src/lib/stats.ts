@@ -30,7 +30,6 @@ export type StatsInput = {
   now: Date;
 };
 
-export { MAX_REST, MIN_REST };
 const KNOWN_MIN_DAYS = 21;
 const HARDEST_LIMIT = 5;
 const AGAIN = 1;

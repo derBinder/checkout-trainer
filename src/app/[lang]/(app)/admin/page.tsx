@@ -19,7 +19,7 @@ export default async function AdminPage() {
   return (
     <div className={ADMIN_BODY}>
       <h1 className="type-display text-3xl">{t.nav.admin}</h1>
-      <Suspense fallback={<UserListSkeleton />}>
+      <Suspense fallback={<UserListSkeleton t={t.admin} />}>
         <UserList />
       </Suspense>
     </div>
