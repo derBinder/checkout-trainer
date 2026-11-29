@@ -50,8 +50,7 @@ async function forecastText({ forecast: f, now }: { forecast: Forecast; now: Dat
 }
 
 export async function StatsStreak() {
-  const { streak } = await loadStats();
-  const t = await getDictionary();
+  const [{ streak }, t] = await Promise.all([loadStats(), getDictionary()]);
   return <StreakChip streak={streak} t={t.streak} />;
 }
 
