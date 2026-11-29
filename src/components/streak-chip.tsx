@@ -1,9 +1,7 @@
-"use client";
-
 import { Flame, Pause } from "lucide-react";
 import { LoadingRegion } from "@/components/loading-region";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDictionary } from "@/i18n/client";
+import type { Dictionary } from "@/i18n/dictionaries";
 import type { Streak } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
@@ -11,8 +9,7 @@ import { cn } from "@/lib/utils";
 const CHIP_BOX = "inline-flex items-center gap-1 rounded-pill px-3 py-1.5 text-sm font-bold tabular-nums";
 const ICON_BOX = "size-3.5 shrink-0";
 
-export function StreakChip({ streak }: { streak: Streak }) {
-  const t = useDictionary().streak;
+export function StreakChip({ streak, t }: { streak: Streak; t: Dictionary["streak"] }) {
   if (streak.days < 1) return null;
   const state = chipState(streak);
   const Icon = state === "paused" ? Pause : Flame;
@@ -39,8 +36,7 @@ function chipState({ paused, today }: Streak): keyof typeof CHIP_COLORS {
 }
 
 /** Platzhalter in Größe eines typischen Schildchens (Icon und „00 Tage“, ohne Nutzerdaten). */
-export function StreakChipSkeleton() {
-  const t = useDictionary().streak;
+export function StreakChipSkeleton({ t }: { t: Dictionary["streak"] }) {
   return (
     <LoadingRegion>
       <Skeleton className={cn(CHIP_BOX, "text-transparent")}>

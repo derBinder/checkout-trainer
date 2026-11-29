@@ -3,15 +3,14 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
+import { Button } from "./button";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "./alert-dialog";
@@ -25,20 +24,19 @@ function Example() {
         <AlertDialogTrigger>Konto löschen</AlertDialogTrigger>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogMedia>!</AlertDialogMedia>
             <AlertDialogTitle>Konto wirklich löschen?</AlertDialogTitle>
             <AlertDialogDescription>Das lässt sich nicht rückgängig machen.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-            <AlertDialogAction
+            <Button
               onClick={() => {
                 setDone(true);
                 setOpen(false);
               }}
             >
               Löschen
-            </AlertDialogAction>
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

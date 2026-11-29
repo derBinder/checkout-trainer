@@ -1,10 +1,8 @@
 "use client"
 
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
+import { switchShape } from "@/components/ui/switch-shape"
 import { cn } from "@/lib/utils"
-
-/** Maße des Schalters, auch für seinen Platzhalter im Skeleton. */
-export const switchShape = "h-7 w-12 rounded-pill"
 
 /** Ein-/Aus-Schalter (Base UI): an in der Hauptfarbe, aus in der Farbe der Feldränder. */
 function Switch({ className, ...props }: SwitchPrimitive.Root.Props) {
