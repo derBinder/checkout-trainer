@@ -2,7 +2,6 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { admin } from "better-auth/plugins";
 import { count, eq } from "drizzle-orm";
 import { db, type Db } from "../db";
 import * as schema from "../db/schema";
@@ -77,6 +76,9 @@ export function createAuth(database: Db) {
       additionalFields: {
         // input: false: der Client kann diese Felder nie setzen.
         status: { type: "string", defaultValue: "pending", input: false },
+        // Eigenes Feld statt Admin-Plugin: Die Verwaltung arbeitet über eigene Kerne
+        // mit dem internen Adapter. Die Spalte darf null sein, wie zu Zeiten des Plugins.
+        role: { type: "string", required: false, defaultValue: "user", input: false },
         newPerDay: { type: "number", defaultValue: 10, input: false },
       },
       deleteUser: {
@@ -93,12 +95,6 @@ export function createAuth(database: Db) {
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        // Die App nutzt keinen Endpunkt des Admin-Plugins: Die Verwaltung
-        // arbeitet über eigene Kerne mit dem internen Adapter. Die Hooks
-        // laufen für HTTP und für auth.api, damit ist kein Weg offen.
-        if (ctx.path?.startsWith("/admin/")) {
-          throw new APIError("NOT_FOUND");
-        }
         // Ohne ADMIN_EMAIL ließe sich die Betreiberadresse nicht schützen:
         // in Produktion dann keine öffentliche Registrierung (fail closed).
         if (
@@ -176,7 +172,7 @@ export function createAuth(database: Db) {
         },
       },
     },
-    plugins: [admin(), nextCookies()],
+    plugins: [nextCookies()],
     rateLimit: {
       enabled: true,
       storage: "database",

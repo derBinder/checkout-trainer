@@ -29,6 +29,8 @@ export const user = pgTable("user", {
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
   role: text("role"),
+  // banned, banReason, banExpires und session.impersonatedBy stammen vom früheren
+  // Admin-Plugin und werden nicht mehr genutzt. Sie fallen mit Issue #106 weg.
   banned: boolean("banned").default(false),
   banReason: text("ban_reason"),
   banExpires: timestamp("ban_expires"),
