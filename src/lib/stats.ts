@@ -62,7 +62,8 @@ export function streakOf(days: ReadonlySet<string>, now: Date): Streak {
   return { days: count, paused, today };
 }
 
-export function summarize({ states, logs, practiceDays = [], now }: StatsInput): Stats {
+/** Stufe jedes Rests von 2 bis 170 und wie viele Reste auf jeder Stufe stehen. */
+export function levelsOf(states: StatsInput["states"]): Pick<Stats, "levels" | "counts"> {
   const levels: Record<number, Level> = {};
   for (let rest = MIN_REST; rest <= MAX_REST; rest++) levels[rest] = "new";
   for (const s of states) {
@@ -73,6 +74,11 @@ export function summarize({ states, logs, practiceDays = [], now }: StatsInput):
 
   const counts: Record<Level, number> = { new: 0, learning: 0, known: 0 };
   for (const level of Object.values(levels)) counts[level]++;
+  return { levels, counts };
+}
+
+export function summarize({ states, logs, practiceDays = [], now }: StatsInput): Stats {
+  const { levels, counts } = levelsOf(states);
 
   const againByRest = new Map<number, number>();
   for (const l of logs) {
