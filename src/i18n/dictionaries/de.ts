@@ -197,8 +197,18 @@ export const de = {
                 return `Bull lässt sich nicht halbieren, ${d.bestDouble} schon`;
               case "finisher":
                 return `${d.bestDouble} geht vor ${d.double}`;
-              case "unsaved":
-                return "Single statt Triple lässt kein Finish";
+              case "unsaved": {
+                if (!d.miss) return "Single statt Triple lässt kein Finish";
+                const { single, bestSingle, bestLeft, bestLeftDouble } = d.miss;
+                if (!bestSingle) return `Nach ${single} bleibt kein Finish`;
+                return `Nach ${bestSingle} bleibt ${bestLeftDouble ?? `Rest ${bestLeft}`}, nach ${single} kein Finish`;
+              }
+              case "covered":
+                return d.cover
+                  ? `${d.cover.triple} lässt ${d.cover.afterTriple}, das Single lässt ${d.cover.afterSingle}`
+                  : "Das Triple und sein Single lassen beide ein Finish";
+              case "smallField":
+                return `${d.field ?? "Ein Doppel"} ist als Stelldart schwer zu treffen`;
               case "triples":
                 return "Braucht mehr Triples";
               case "order":
