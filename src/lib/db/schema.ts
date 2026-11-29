@@ -169,7 +169,7 @@ export const reviewLog = pgTable(
 );
 
 /** Berliner Tage (`YYYY-MM-DD`), an denen der Nutzer bewertet oder geübt hat. Sie zählen nur für die Serie. */
-export const practiceDay = pgTable(
+export const streakDay = pgTable(
   "practice_day",
   {
     userId: text("user_id")

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { createTestDb } from "@/lib/db/test-db";
 import type { Db } from "@/lib/db";
-import { cardState, practiceDay, reviewLog, user } from "@/lib/db/schema";
+import { cardState, streakDay, reviewLog, user } from "@/lib/db/schema";
 import { CARDS, cardOrderFor } from "@/lib/cards";
 import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
 
@@ -125,7 +125,7 @@ describe("applyReview", () => {
     await applyReview(db, u, { cardId: "r-3", rating: 3, reps: 0 }, now);
     // 00:30 in Berlin: schon der nächste Berliner Tag.
     await applyReview(db, u, { cardId: "r-4", rating: 3, reps: 0 }, new Date("2026-11-11T23:30:00Z"));
-    expect(await db.select().from(practiceDay)).toEqual([
+    expect(await db.select().from(streakDay)).toEqual([
       { userId: "u1", day: "2026-11-11" },
       { userId: "u1", day: "2026-11-12" },
     ]);
@@ -142,7 +142,7 @@ describe("applyReview", () => {
     const u = await addUser("u1");
     expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 2 }, now)).toEqual({ ok: false, reason: "stale" });
     expect(await applyReview(db, u, { cardId: "o-171", rating: 3, reps: 0 }, now)).toEqual({ ok: false, reason: "off" });
-    expect(await db.select().from(practiceDay)).toEqual([]);
+    expect(await db.select().from(streakDay)).toEqual([]);
   });
 
   it("rejects a reps value above the stored one for an unseen card", async () => {

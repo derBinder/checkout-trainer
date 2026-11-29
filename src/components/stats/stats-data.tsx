@@ -24,9 +24,9 @@ import { FORECAST_LINE, LevelCounts, STATS_BODY, STATS_COUNTS } from "./stats-pa
 const loadStats = cache(async () => {
   const user = await requireActiveUser();
   const now = new Date();
-  const { states, logs, practiceDays, unseenCount, newLeftToday } = await loadStatsData(db, user, now);
+  const { states, logs, streakDays, unseenCount, newLeftToday } = await loadStatsData(db, user, now);
   return {
-    ...summarize({ states, logs, practiceDays, now }),
+    ...summarize({ states, logs, streakDays, now }),
     dates: restDates({ states, logs }),
     forecast: forecast({ unseen: unseenCount, newLeftToday, newPerDay: user.newPerDay, now }),
     now,

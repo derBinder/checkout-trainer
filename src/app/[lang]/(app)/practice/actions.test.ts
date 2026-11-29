@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SessionUser } from "@/lib/auth/guard";
 import type { Db } from "@/lib/db";
-import { practiceDay, user } from "@/lib/db/schema";
+import { streakDay, user } from "@/lib/db/schema";
 import { createTestDb } from "@/lib/db/test-db";
 import { dayKey } from "@/lib/time";
 
@@ -34,12 +34,12 @@ describe("recordPractice", () => {
   it("writes today's Berlin day for the active user", async () => {
     getActiveUser.mockResolvedValue(sessionUser("active"));
     await recordPractice();
-    expect(await state.db.select().from(practiceDay)).toEqual([{ userId: "u1", day: dayKey(new Date()) }]);
+    expect(await state.db.select().from(streakDay)).toEqual([{ userId: "u1", day: dayKey(new Date()) }]);
   });
 
   it("writes nothing without an active account", async () => {
     getActiveUser.mockResolvedValue(null);
     expect(await recordPractice()).toBeUndefined();
-    expect(await state.db.select().from(practiceDay)).toEqual([]);
+    expect(await state.db.select().from(streakDay)).toEqual([]);
   });
 });
