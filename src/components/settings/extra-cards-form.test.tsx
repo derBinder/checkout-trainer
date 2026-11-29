@@ -50,7 +50,7 @@ describe("ExtraCardsSwitches", () => {
     renderSwitches();
     await userEvent.setup().click(toggle("Nachbarfelder"));
     expect(updateExtraCards).toHaveBeenCalledWith("neighbours", true);
-    expect((await screen.findByRole("status")).textContent).toBe("Gespeichert.");
+    expect((await screen.findByText("Gespeichert.")).getAttribute("role")).toBe("status");
     expect(isOn("Nachbarfelder")).toBe(true);
   });
 
@@ -59,7 +59,7 @@ describe("ExtraCardsSwitches", () => {
     renderSwitches({ ...NO_EXTRA_CARDS, over170: true });
     await userEvent.setup().click(screen.getByText("Reste über 170"));
     expect(updateExtraCards).toHaveBeenCalledWith("over170", false);
-    expect(await screen.findByRole("status")).toBeTruthy();
+    expect(await screen.findByText("Gespeichert.")).toBeTruthy();
     expect(isOn("Reste über 170")).toBe(false);
   });
 
@@ -84,7 +84,7 @@ describe("ExtraCardsSwitches", () => {
     await userEvent.setup().click(toggle("Nachbarfelder"));
     expect((await screen.findByRole("alert")).textContent).toBe("Das hat nicht geklappt. Versuche es erneut.");
     expect(isOn("Nachbarfelder")).toBe(false);
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("");
   });
 
   it("springt zurück ohne Verbindung", async () => {
@@ -107,7 +107,7 @@ describe("ExtraCardsSwitches", () => {
       { wrapper },
     );
     await userEvent.setup().click(toggle("Nachbarfelder"));
-    expect(await screen.findByRole("status")).toBeTruthy();
+    expect(await screen.findByText("Gespeichert.")).toBeTruthy();
     rerender(
       <Activity mode="hidden">
         <ExtraCardsSwitches initial={NO_EXTRA_CARDS} />
@@ -118,7 +118,7 @@ describe("ExtraCardsSwitches", () => {
         <ExtraCardsSwitches initial={NO_EXTRA_CARDS} />
       </Activity>,
     );
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("");
     expect(isOn("Nachbarfelder")).toBe(true);
   });
 
