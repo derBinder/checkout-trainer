@@ -3,7 +3,7 @@ import { Archivo } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeSync } from "@/components/theme/theme-sync";
-import { I18nProvider } from "@/i18n/client";
+import { LocaleProviderFor } from "@/i18n/locale-provider";
 import { LOCALES } from "@/i18n/locales";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { THEME_COLORS, themeInitScript } from "@/lib/theme";
@@ -19,7 +19,11 @@ const archivo = Archivo({
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: t.common.appName, description: t.common.description };
+  // Das Template gilt für die Seiten darunter, nicht für not-found.tsx daneben.
+  return {
+    title: { default: t.common.appName, template: `%s${t.common.titleSuffix}` },
+    description: t.common.description,
+  };
 }
 
 export const viewport: Viewport = {
@@ -51,7 +55,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-dvh antialiased">
         <ThemeSync />
-        <I18nProvider locale={locale}>{children}</I18nProvider>
+        <LocaleProviderFor locale={locale}>{children}</LocaleProviderFor>
         {/* Vercel Web Analytics und Speed Insights: senden nur in der Bereitstellung bei Vercel Daten, lokal nicht. */}
         <Analytics />
         <SpeedInsights />

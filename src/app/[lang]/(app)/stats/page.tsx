@@ -7,7 +7,7 @@ import { getDictionary } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.nav.stats}${t.common.titleSuffix}` };
+  return { title: t.nav.stats };
 }
 
 /** Gerüst ohne Datenzugriff; die Datenbausteine prüfen den Zugriff selbst. */

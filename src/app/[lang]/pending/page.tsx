@@ -11,7 +11,7 @@ export const instant = false;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.pending.metaTitle}${t.common.titleSuffix}` };
+  return { title: t.pending.metaTitle };
 }
 
 export default async function WaitingPage() {

@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { prerender } from "react-dom/static";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider, localeFromLocation, useDictionary, useLocale, useLocalePath } from "./client";
 import { ROUTES } from "./paths";
+import { LocaleProviderFor } from "./locale-provider";
+import { DeProvider } from "./providers/de";
+import { EnProvider } from "./providers/en";
 
 function Probe() {
   const locale = useLocale();
@@ -37,6 +41,30 @@ describe("I18nProvider", () => {
 
   it("meldet einen fehlenden Provider, statt still eine Sprache zu raten", () => {
     expect(() => renderToStaticMarkup(<Probe />)).toThrow(/I18nProvider/);
+  });
+});
+
+describe("Provider je Sprache", () => {
+  it("gibt Sprache, Wörterbuch und Pfade seiner Sprache weiter", () => {
+    expect(renderToStaticMarkup(<DeProvider><Probe /></DeProvider>)).toBe(
+      '<p data-locale="de" data-today="/de/today" data-home="/de">Sprache</p>',
+    );
+    expect(renderToStaticMarkup(<EnProvider><Probe /></EnProvider>)).toBe(
+      '<p data-locale="en" data-today="/en/today" data-home="/en">Language</p>',
+    );
+  });
+});
+
+describe("LocaleProviderFor", () => {
+  // Die Provider kommen per next/dynamic; erst prerender wartet, bis sie geladen sind.
+  it.each([
+    ["de", "Sprache"],
+    ["en", "Language"],
+  ] as const)("wählt für %s den Provider der Sprache", async (locale, label) => {
+    const { prelude } = await prerender(<LocaleProviderFor locale={locale}><Probe /></LocaleProviderFor>);
+    expect(await new Response(prelude).text()).toBe(
+      `<p data-locale="${locale}" data-today="/${locale}/today" data-home="/${locale}">${label}</p>`,
+    );
   });
 });
 

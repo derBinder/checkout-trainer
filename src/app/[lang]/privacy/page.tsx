@@ -5,7 +5,7 @@ import { getDictionary, getLocale } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.legal.privacy}${t.common.titleSuffix}` };
+  return { title: t.legal.privacy };
 }
 
 export default async function Page() {

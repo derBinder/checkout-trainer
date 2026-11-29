@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n/locales";
@@ -71,7 +71,7 @@ describe("Anmelden", () => {
     expect(screen.getByRole("form", { name: "Anmeldung" })).toBeTruthy();
     expect(screen.getByText(/Der Administrator setzt dir ein neues/)).toBeTruthy();
     expect(href("Registrieren")).toBe("/de/sign-up");
-    expect((await loginMetadata()).title).toBe("Anmelden · Checkout-Trainer");
+    expect((await loginMetadata()).title).toBe("Anmelden");
   });
 });
 
@@ -81,7 +81,7 @@ describe("Registrieren", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Registrieren" })).toBeTruthy();
     expect(screen.getByRole("form", { name: "Registrierung" })).toBeTruthy();
     expect(href("Anmelden")).toBe("/de/sign-in");
-    expect((await registerMetadata()).title).toBe("Registrieren · Checkout-Trainer");
+    expect((await registerMetadata()).title).toBe("Registrieren");
   });
 });
 
@@ -92,13 +92,13 @@ describe("Anmelden und Registrieren auf Englisch", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Sign in" })).toBeTruthy();
     expect(screen.getByText(/The administrator will set a new one/)).toBeTruthy();
     expect(href("Sign up")).toBe("/en/sign-up");
-    expect((await loginMetadata()).title).toBe("Sign in · Checkout-Trainer");
+    expect((await loginMetadata()).title).toBe("Sign in");
     cleanup();
 
     render(await RegisterPage(), { wrapper });
     expect(screen.getByRole("heading", { level: 1, name: "Sign up" })).toBeTruthy();
     expect(href("Sign in")).toBe("/en/sign-in");
-    expect((await registerMetadata()).title).toBe("Sign up · Checkout-Trainer");
+    expect((await registerMetadata()).title).toBe("Sign up");
   });
 });
 
@@ -117,18 +117,18 @@ describe("Startseite und Pflichtseiten auf Englisch", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Imprint" })).toBeTruthy();
     expect(screen.getByText("The administrator will add this text.")).toBeTruthy();
     expect(href("Back to the home page")).toBe("/en");
-    expect((await imprintMetadata()).title).toBe("Imprint · Checkout-Trainer");
+    expect((await imprintMetadata()).title).toBe("Imprint");
     cleanup();
 
     render(await Privacy());
     expect(screen.getByRole("heading", { level: 1, name: "Privacy" })).toBeTruthy();
-    expect((await privacyMetadata()).title).toBe("Privacy · Checkout-Trainer");
+    expect((await privacyMetadata()).title).toBe("Privacy");
   });
 
   it("beschreibt die App im Seitenkopf auf Englisch", async () => {
     rootParams.lang = "en";
     expect(await generateMetadata()).toEqual({
-      title: "Checkout-Trainer",
+      title: { default: "Checkout-Trainer", template: "%s · Checkout-Trainer" },
       description: "Learn darts checkout routes with flashcards.",
     });
   });
@@ -143,20 +143,26 @@ describe.each([
     expect(screen.getByRole("heading", { level: 1, name: title })).toBeTruthy();
     expect(screen.getByText("Dieser Text wird vom Administrator ergänzt.")).toBeTruthy();
     expect(href("Zur Startseite")).toBe("/de");
-    expect((await pageMetadata()).title).toBe(`${title} · Checkout-Trainer`);
+    expect((await pageMetadata()).title).toBe(title);
   });
 });
 
+/** Das ganze Dokument; prerender wartet auf den Sprach-Provider, der per next/dynamic lädt. */
+async function renderDocument(element: React.ReactElement): Promise<string> {
+  const { prelude } = await prerender(element);
+  return (await new Response(prelude).text()).replace(/^<!DOCTYPE html>/, "");
+}
+
 describe("Root-Layout", () => {
   it("setzt Sprache, Schrift und das Darstellungs-Skript vor dem Inhalt", async () => {
-    const html = renderToStaticMarkup(await RootLayout({ children: <main>Inhalt</main> }));
+    const html = await renderDocument(await RootLayout({ children: <main>Inhalt</main> }));
     expect(html).toMatch(/^<html lang="de" class="font-archivo">/);
     expect(html).toContain(`<script>${themeInitScript}</script>`);
     expect(html.indexOf("<script>")).toBeLessThan(html.indexOf("<main>Inhalt</main>"));
     expect(html).toContain('data-testid="analytics"');
     expect(html).toContain('data-testid="speed"');
     expect(await generateMetadata()).toEqual({
-      title: "Checkout-Trainer",
+      title: { default: "Checkout-Trainer", template: "%s · Checkout-Trainer" },
       description: "Checkout-Wege im Darts mit Karteikarten lernen.",
     });
     expect(viewport.viewportFit).toBe("cover");
@@ -164,7 +170,7 @@ describe("Root-Layout", () => {
 
   it("nimmt die Sprache aus der URL und rendert beide Sprachen vor", async () => {
     rootParams.lang = "en";
-    const html = renderToStaticMarkup(await RootLayout({ children: <main>Inhalt</main> }));
+    const html = await renderDocument(await RootLayout({ children: <main>Inhalt</main> }));
     expect(html).toMatch(/^<html lang="en"/);
     expect(generateStaticParams()).toEqual([{ lang: "de" }, { lang: "en" }]);
   });
