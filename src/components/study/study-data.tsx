@@ -19,9 +19,13 @@ import { StudySessionHost } from "./study-session-host";
  */
 const loadStudy = cache(async () => {
   const user = await requireActiveUser();
-  const t = (await getDictionary()).study;
   const now = new Date();
-  const [queue, reviewedToday] = await Promise.all([loadQueue(db, user, now), loadReviewedToday(db, user.id, now)]);
+  const [dictionary, queue, reviewedToday] = await Promise.all([
+    getDictionary(),
+    loadQueue(db, user, now),
+    loadReviewedToday(db, user.id, now),
+  ]);
+  const t = dictionary.study;
   const open = new Set(queue.cardIds);
   const items: StudyItem[] = queue.cardIds.flatMap((id) => {
     const card = cardById(id);
