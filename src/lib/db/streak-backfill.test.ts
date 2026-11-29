@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { streakDay, reviewLog, user } from "./schema";
+import { reviewLog, streakDay, user } from "./schema";
 import { createTestDb } from "./test-db";
 
 // Die Testdatenbank wird leer migriert. Die Nachfüllung läuft hier deshalb noch einmal auf Bestandsdaten.

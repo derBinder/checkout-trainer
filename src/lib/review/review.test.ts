@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { createTestDb } from "@/lib/db/test-db";
 import type { Db } from "@/lib/db";
-import { cardState, streakDay, reviewLog, user } from "@/lib/db/schema";
+import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
 import { CARDS, cardOrderFor } from "@/lib/cards";
 import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
 
