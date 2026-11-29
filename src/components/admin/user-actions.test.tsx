@@ -175,9 +175,11 @@ describe("UserActions: Passwort setzen", () => {
     await user.type(screen.getByLabelText("Neues Passwort"), GOOD_PASSWORD);
     await user.click(submitButton());
     expect(actions.changeUserPassword).toHaveBeenCalledWith("u1", GOOD_PASSWORD);
-    expect((await screen.findByRole("status")).textContent).toBe(
-      "Passwort gesetzt. Alle Sitzungen des Nutzers sind beendet.",
-    );
+    expect(
+      (await screen.findByText("Passwort gesetzt. Alle Sitzungen des Nutzers sind beendet.")).getAttribute(
+        "role",
+      ),
+    ).toBe("status");
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
 
@@ -191,7 +193,7 @@ describe("UserActions: Passwort setzen", () => {
       "Das Passwort wurde nicht gesetzt.",
     );
     expect(dialog.isConnected).toBe(true);
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("");
   });
 
   it("meldet eine fehlende Verbindung in der Rückfrage", async () => {
@@ -228,7 +230,7 @@ describe("UserActions: Passwort setzen", () => {
     await user.keyboard("{Escape}");
     expect(dialog.isConnected).toBe(true);
     finish({ ok: true });
-    expect(await screen.findByRole("status")).toBeTruthy();
+    expect(await screen.findByText("Passwort gesetzt. Alle Sitzungen des Nutzers sind beendet.")).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
 

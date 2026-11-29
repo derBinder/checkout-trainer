@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useState } from "react";
-import { authErrorMessage } from "@/components/auth/auth-error";
+import { useState } from "react";
+import { authRequest } from "@/components/auth/auth-error";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -16,6 +16,7 @@ import {
 import { type FieldSpec } from "@/components/form/form-values";
 import { PasswordInput } from "@/components/form/password-input";
 import { useFieldErrors } from "@/components/form/use-field-errors";
+import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { useDictionary, useLocalePath } from "@/i18n/client";
@@ -33,21 +34,15 @@ export function DeleteAccount() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [dialogKey, setDialogKey] = useState(0);
   const { errors, fieldProps, errorId, validateForm, reset } =
     useFieldErrors(FIELDS);
-
   // Next.js hält die Seite beim Verlassen mit ihrem Zustand vor (Activity). Ein
   // eingetipptes Passwort soll beim Zurückkehren weder im Feld stehen noch sichtbar
-  // geschaltet sein: Rückfrage schließen und neu einhängen, alte Hinweise weg.
-  useLayoutEffect(() => {
-    return () => {
-      setOpen(false);
-      setError(null);
-      reset();
-      setDialogKey((key) => key + 1);
-    };
-  }, [reset]);
+  // geschaltet sein: Rückfrage schließen und mit neuem Schlüssel einhängen.
+  const { fieldsKey: dialogKey } = useResetOnHide(reset, () => {
+    setOpen(false);
+    setError(null);
+  });
 
   function handleOpenChange(next: boolean) {
     if (pending) return;
@@ -64,21 +59,18 @@ export function DeleteAccount() {
     const form = new FormData(event.currentTarget);
     setPending(true);
     setError(null);
-    try {
-      const { error } = await authClient.deleteUser({
-        password: String(form.get("password")),
-      });
-      if (error) {
-        setError(authErrorMessage(error, t.auth));
-        setPending(false);
-        return;
-      }
-      router.replace(localePath(ROUTES.home));
-      router.refresh();
-    } catch {
-      setError(t.settings.deleteAccount.noConnection);
+    const message = await authRequest(
+      () => authClient.deleteUser({ password: String(form.get("password")) }),
+      t.auth,
+      text.noConnection,
+    );
+    if (message) {
+      setError(message);
       setPending(false);
+      return;
     }
+    router.replace(localePath(ROUTES.home));
+    router.refresh();
   }
 
   return (

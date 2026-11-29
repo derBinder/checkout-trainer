@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { type FieldSpec } from "@/components/form/form-values";
 import { PasswordInput } from "@/components/form/password-input";
 import { useFieldErrors } from "@/components/form/use-field-errors";
+import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -21,7 +22,7 @@ import {
   normalizeEmail,
   passwordRequiredSchema,
 } from "@/lib/validation/schemas";
-import { authErrorMessage } from "./auth-error";
+import { authRequest } from "./auth-error";
 
 const FIELDS: FieldSpec[] = [
   { name: "email", schema: emailSchema },
@@ -35,22 +36,16 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const { errors, fieldProps, errorId, validateForm, reset } = useFieldErrors(FIELDS);
-  // Neuer Schlüssel beim Verbergen: Das Passwort startet wieder verborgen.
-  const [fieldsKey, setFieldsKey] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
-
-  // Next.js hält die Seite nach der Anmeldung versteckt vor (Activity). Das
-  // Passwort soll dort nicht stehen bleiben: Beim Verbergen alles zurücksetzen.
-  useLayoutEffect(() => {
-    const form = formRef.current;
-    return () => {
-      form?.reset();
-      reset();
-      setFieldsKey((key) => key + 1);
+  // Next.js hält die Seite nach der Anmeldung versteckt vor (Activity).
+  const { fieldsKey } = useResetOnHide(
+    reset,
+    () => {
       setError(null);
       setPending(false);
-    };
-  }, [reset]);
+    },
+    formRef,
+  );
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,22 +53,21 @@ export function LoginForm() {
     const form = new FormData(event.currentTarget);
     setPending(true);
     setError(null);
-    try {
-      const { error } = await authClient.signIn.email({
-        email: normalizeEmail(String(form.get("email"))),
-        password: String(form.get("password")),
-      });
-      if (error) {
-        setError(authErrorMessage(error, t.auth));
-        setPending(false);
-        return;
-      }
-      // Wartende Konten leitet die Übersicht weiter auf die Warteseite.
-      router.replace(localePath(ROUTES.today));
-    } catch {
-      setError(t.auth.noConnection);
+    const message = await authRequest(
+      () =>
+        authClient.signIn.email({
+          email: normalizeEmail(String(form.get("email"))),
+          password: String(form.get("password")),
+        }),
+      t.auth,
+    );
+    if (message) {
+      setError(message);
       setPending(false);
+      return;
     }
+    // Wartende Konten leitet die Übersicht weiter auf die Warteseite.
+    router.replace(localePath(ROUTES.today));
   }
 
   return (

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { de } from "@/i18n/dictionaries/de";
 import { en } from "@/i18n/dictionaries/en";
 import { AUTH_ERRORS } from "@/lib/auth/constants";
-import { authErrorMessage } from "./auth-error";
+import { authErrorMessage, authRequest } from "./auth-error";
 
 describe("authErrorMessage", () => {
   it("übersetzt die eigenen Fehler der Auth-Hooks in beide Sprachen", () => {
@@ -52,5 +52,22 @@ describe("authErrorMessage", () => {
       "Das hat nicht geklappt. Versuche es erneut.",
     );
     expect(authErrorMessage(error, en.auth)).toBe(en.auth.fallback);
+  });
+});
+
+describe("authRequest", () => {
+  it("meldet nichts, wenn der Aufruf klappt", async () => {
+    expect(await authRequest(async () => ({ error: null }), de.auth)).toBeNull();
+  });
+
+  it("übersetzt einen Fehler der Antwort", async () => {
+    const error = { status: 429 };
+    expect(await authRequest(async () => ({ error }), de.auth)).toBe(de.auth.tooManyAttempts);
+  });
+
+  it("meldet eine fehlende Verbindung, auf Wunsch mit eigenem Text", async () => {
+    const offline = () => Promise.reject(new Error("offline"));
+    expect(await authRequest(offline, de.auth)).toBe(de.auth.noConnection);
+    expect(await authRequest(offline, de.auth, "Eigener Text")).toBe("Eigener Text");
   });
 });
