@@ -43,17 +43,22 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   };
 });
 
+/** Die eine Regel für ein freigeschaltetes Konto, geteilt von getActiveUser und requireActiveUser. */
+function isActive(u: SessionUser | null): u is SessionUser & { status: "active" } {
+  return u?.status === "active";
+}
+
 /** Das aktive Konto der Sitzung oder null, ohne Umleitung: für Server Actions. */
 export async function getActiveUser(): Promise<SessionUser | null> {
   const u = await getSessionUser();
-  return u?.status === "active" ? u : null;
+  return isActive(u) ? u : null;
 }
 
 export async function requireActiveUser(): Promise<SessionUser> {
-  const u = await getActiveUser();
+  const u = await getSessionUser();
+  if (isActive(u)) return u;
   // Ohne aktives Konto entscheidet die Sitzung das Ziel: keine zur Anmeldung, sonst nach /pending.
-  if (!u) redirect(await localeRedirectPath((await getSessionUser()) ? ROUTES.pending : ROUTES.signIn));
-  return u;
+  redirect(await localeRedirectPath(u ? ROUTES.pending : ROUTES.signIn));
 }
 
 /**
