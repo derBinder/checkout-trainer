@@ -3,7 +3,8 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { de } from "@/i18n/dictionaries/de";
 import { en } from "@/i18n/dictionaries/en";
-import { MAX_REST, MIN_REST, type Level } from "@/lib/stats";
+import { MAX_REST, MIN_REST } from "@/lib/darts/checkouts";
+import type { Level } from "@/lib/stats";
 import { NeutralRestGrid, RestGrid } from "./rest-grid";
 
 const COUNT = MAX_REST - MIN_REST + 1;

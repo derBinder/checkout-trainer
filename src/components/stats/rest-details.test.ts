@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARDS } from "@/lib/cards";
-import { MAX_REST, MIN_REST } from "@/lib/stats";
+import { MAX_REST, MIN_REST } from "@/lib/darts/checkouts";
 import { restDetails } from "./rest-details";
 
 describe("restDetails", () => {

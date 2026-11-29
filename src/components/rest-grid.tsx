@@ -1,6 +1,6 @@
 import type { Dictionary } from "@/i18n/dictionaries";
-import { isBogey } from "@/lib/darts/checkouts";
-import { MAX_REST, MIN_REST, type Level } from "@/lib/stats";
+import { isBogey, MAX_REST, MIN_REST } from "@/lib/darts/checkouts";
+import type { Level } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { LEVEL_CELL, WEAK_RING } from "./level-style";
 
