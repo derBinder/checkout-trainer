@@ -44,7 +44,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
 });
 
 /** Die eine Regel für ein freigeschaltetes Konto, geteilt von getActiveUser und requireActiveUser. */
-function isActive(u: SessionUser | null): u is SessionUser {
+function isActive(u: SessionUser | null): u is SessionUser & { status: "active" } {
   return u?.status === "active";
 }
 
