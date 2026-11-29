@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { BOGEYS, isBogey } from '@/lib/darts/checkouts'
 import { formatRoute, parseDart, parseRoute, routeTotal } from '@/lib/darts/model'
-import { bestSetup, compareRoutes, compareSetups, halvings, leaveTier, rankCheckouts, type Setup } from '@/lib/darts/scoring'
+import {
+  bestSetup,
+  compareRoutes,
+  compareSetups,
+  halvings,
+  leaveTier,
+  rankCheckouts,
+  tripleMisses,
+  unsavedTriples,
+  type Setup,
+} from '@/lib/darts/scoring'
 
 describe('halvings', () => {
   it('zählt die Halbierungen des Doppels', () => {
@@ -124,5 +134,22 @@ describe('compareSetups', () => {
 
   it('ordnet Reste in Stufen', () => {
     expect([32, 50, 98, 99].map(leaveTier)).toEqual([0, 1, 2, 3])
+  })
+})
+
+describe('tripleMisses', () => {
+  it('reports what the single of each treble leaves', () => {
+    // 64 mit zwei Darts: S14 lässt 50 für das Bull, S16 lässt 48 ohne Finish.
+    expect(tripleMisses(parseRoute('T14 D11'))).toEqual([{ index: 0, left: 50, dartsLeft: 1, saved: true }])
+    expect(tripleMisses(parseRoute('T16 D8'))).toEqual([{ index: 0, left: 48, dartsLeft: 1, saved: false }])
+    expect(tripleMisses(parseRoute('S10 D16'))).toEqual([])
+  })
+
+  it('counts the same lost finishes as the ranking', () => {
+    for (const rest of [61, 99, 107, 122, 167]) {
+      for (const route of rankCheckouts(rest, 3)) {
+        expect(tripleMisses(route).filter((m) => !m.saved).length, formatRoute(route)).toBe(unsavedTriples(route))
+      }
+    }
   })
 })

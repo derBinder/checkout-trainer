@@ -74,16 +74,17 @@ export type RouteReason =
   | 'smallField'
   | 'reference'
 
-/** Der Grund mit den Zahlen der Karte, wo der Text sie nennt. */
-type RouteWhy = {
-  reason: RouteReason
-  /** `unsaved`: das Single, nach dem kein Finish bleibt, und das Single des besten Wegs, nach dem eines bleibt. */
-  miss?: { single: string; bestSingle?: string; bestLeft?: number; bestLeftDouble?: string | null }
-  /** `smallField`: der Stelldart auf Doppel, Bull oder 25. */
-  field?: string
-  /** `covered`: das Triple des besten Wegs und was nach Triple und nach Single bleibt. */
-  cover?: { triple: string; afterTriple: string; afterSingle: string }
-}
+/** Das Single, nach dem kein Finish bleibt, und das Single des besten Wegs, nach dem eines bleibt (wenn es eines gibt). */
+type Miss = { single: string; best?: { single: string; left: number; double: string | null } }
+
+/** Der Grund, je nach Grund mit den Zahlen der Karte, die der Text nennt. */
+type RouteWhy =
+  | { reason: Exclude<RouteReason, 'unsaved' | 'smallField' | 'covered'> }
+  | { reason: 'unsaved'; miss: Miss }
+  /** Der Stelldart auf Doppel, Bull oder 25. */
+  | { reason: 'smallField'; field: string }
+  /** Das Triple des besten Wegs und was nach Triple und nach Single bleibt. */
+  | { reason: 'covered'; cover: { triple: string; afterTriple: string; afterSingle: string } }
 
 /** Warum der empfohlene Stellwurf vor dem eingegebenen steht. */
 export type SetupReason =
@@ -180,7 +181,7 @@ const countTriples = (route: Dart[]) => route.filter((d) => d.ring === 'T').leng
 const join = (route: Dart[]) => route.map(formatDart).join(' · ')
 
 /** Das Single, nach dem auf dem eingegebenen Weg kein Finish bleibt, und das des besten Wegs, nach dem eines bleibt. */
-function missOf(entered: Dart[], best: Dart[]): RouteWhy['miss'] {
+function missOf(entered: Dart[], best: Dart[]): Miss | undefined {
   const same = (index: number) => entered[index] && best[index] && formatDart(entered[index]) === formatDart(best[index])
   const unsaved = tripleMisses(entered).filter((m) => !m.saved)
   // Ein Triple, das beide Wege an derselben Stelle werfen, erklärt den Unterschied nicht.
@@ -194,14 +195,12 @@ function missOf(entered: Dart[], best: Dart[]): RouteWhy['miss'] {
   const double = finisher(kept.left)
   return {
     single: lostSingle,
-    bestSingle: single(best[kept.index]),
-    bestLeft: kept.left,
-    bestLeftDouble: double ? formatDart(double) : null,
+    best: { single: single(best[kept.index]), left: kept.left, double: double ? formatDart(double) : null },
   }
 }
 
 /** Der eingegebene Weg ist der, der nach dem Single statt eines Triples des besten Wegs bleibt. */
-function coverOf(entered: Dart[], best: Dart[]): RouteWhy['cover'] {
+function coverOf(entered: Dart[], best: Dart[]): Extract<RouteWhy, { reason: 'covered' }>['cover'] | undefined {
   const i = best.findIndex((d, k) => formatDart(d) !== formatDart(entered[k] ?? d))
   if (i === -1 || best[i].ring !== 'T' || !entered[i] || formatDart(entered[i]) !== single(best[i])) return undefined
   return { triple: formatDart(best[i]), afterTriple: join(best.slice(i + 1)), afterSingle: join(entered.slice(i + 1)) }
@@ -214,12 +213,18 @@ function routeWhy(entered: Dart[], best: Dart[]): RouteWhy {
   if (order > 0 && by !== null) {
     // Das Bull lässt sich gar nicht halbieren, das sagt der Text dann auch so.
     if (by === 'halvings' && entered[entered.length - 1].n === 25) return { reason: 'bull' }
-    if (by === 'unsaved') return { reason: 'unsaved', miss: missOf(entered, best) }
-    if (by !== 'fields') return { reason: by }
-    if (sorted(entered) === sorted(best)) return { reason: 'order' }
+    if (by === 'unsaved') {
+      const miss = missOf(entered, best)
+      if (miss) return { reason: 'unsaved', miss }
+    } else if (by !== 'fields') {
+      return { reason: by }
+    } else if (sorted(entered) === sorted(best)) {
+      return { reason: 'order' }
+    }
   }
-  // Ab Rest 41 nennt die Referenztabelle den besten Weg, und das erste Kriterium der Rangfolge kann für
-  // die Eingabe sprechen. Dann zählt der Punkt, in dem der beste Weg trotzdem gewinnt.
+  // Hierher kommt, wer nach dem ersten Kriterium nicht schlechter ist oder sich nur in den Feldern
+  // unterscheidet. Ab Rest 41 nennt die Referenztabelle den besten Weg, und das erste Kriterium kann
+  // für die Eingabe sprechen. Dann zählt der Punkt, in dem der beste Weg trotzdem gewinnt.
   const cover = coverOf(entered, best)
   if (cover) return { reason: 'covered', cover }
   const small = entered.slice(0, -1).find(isSmall)
@@ -227,7 +232,8 @@ function routeWhy(entered: Dart[], best: Dart[]): RouteWhy {
     return { reason: 'smallField', field: formatDart(small) }
   }
   const lost = (route: Dart[]) => tripleMisses(route).filter((m) => !m.saved).length
-  if (lost(entered) > lost(best)) return { reason: 'unsaved', miss: missOf(entered, best) }
+  const miss = lost(entered) > lost(best) ? missOf(entered, best) : undefined
+  if (miss) return { reason: 'unsaved', miss }
   if (countTriples(entered) > countTriples(best)) return { reason: 'triples' }
   if (entered[entered.length - 1].n === 25 && halvings(best[best.length - 1]) > 0) return { reason: 'bull' }
   return { reason: 'reference' }
