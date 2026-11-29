@@ -6,10 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n/locales";
 import { db } from "@/lib/db";
-import { formatDate } from "@/lib/forecast";
 import { rate, type SrsState } from "@/lib/srs/fsrs";
 import { levelOf } from "@/lib/stats";
-import { dayKey } from "@/lib/time";
+import { dayKey, formatDate } from "@/lib/time";
 
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapperFor(locale: Locale) {

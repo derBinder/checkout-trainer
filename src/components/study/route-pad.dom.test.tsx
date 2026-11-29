@@ -28,11 +28,11 @@ const isDisabled = (name: string) => button(name).hasAttribute("disabled");
 describe("RoutePad", () => {
   it("zeigt den gewählten Ring in der Ring-Auswahl und in den Namen der Zahlentasten", () => {
     setup(state("T"));
-    const rings = screen.getAllByRole("radio");
-    expect(rings.map((r) => [r.getAttribute("aria-label"), r.getAttribute("aria-checked")])).toEqual([
-      ["Single", "false"],
-      ["Doppel", "false"],
-      ["Triple", "true"],
+    const rings = screen.getAllByRole<HTMLInputElement>("radio");
+    expect(rings.map((r) => [r.getAttribute("aria-label"), r.checked])).toEqual([
+      ["Single", false],
+      ["Doppel", false],
+      ["Triple", true],
     ]);
     expect(button("Triple 20").textContent).toBe("20");
     expect(screen.queryByRole("button", { name: "Single 20" })).toBeNull();
@@ -59,6 +59,17 @@ describe("RoutePad", () => {
       { type: "bull" },
       { type: "undo" },
     ]);
+  });
+
+  it("ist per Tastatur ein Halt, die Pfeiltasten wechseln den Ring", async () => {
+    const { user, onAction } = setup(state("D"));
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Doppel" }));
+    await user.keyboard("{ArrowRight}");
+    expect(onAction).toHaveBeenLastCalledWith({ type: "ring", ring: "T" });
+    // Nach dem Ring kommt direkt die erste Zahlentaste, nicht der nächste Ring.
+    await user.tab();
+    expect(document.activeElement).toBe(button("Doppel 1"));
   });
 
   it("sperrt Löschen, solange nichts eingegeben ist", async () => {

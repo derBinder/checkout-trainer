@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const rootParams = vi.hoisted(() => ({ lang: "de" }));
 vi.mock("next/root-params", () => ({ lang: async () => rootParams.lang }));
 
-const { default: NotFound } = await import("./not-found");
+const { default: NotFound, generateMetadata } = await import("./not-found");
 const { default: MissingPage, instant } = await import("./[...missing]/page");
 
 beforeEach(() => {
@@ -27,6 +27,12 @@ describe("Unbekannte Adresse unter einer Sprache", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeTruthy();
     expect(screen.getByText("There is no page at this address.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Back to the home page" }).getAttribute("href")).toBe("/en");
+  });
+
+  it("liefert nur den Seitentitel, den Zusatz setzt das Template im Sprach-Layout", async () => {
+    expect(await generateMetadata()).toEqual({ title: "Seite nicht gefunden" });
+    rootParams.lang = "en";
+    expect(await generateMetadata()).toEqual({ title: "Page not found" });
   });
 
   it("nimmt die Sammelroute von der instant-Prüfung aus, weil sie nie rendert", () => {
