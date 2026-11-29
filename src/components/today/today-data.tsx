@@ -31,8 +31,7 @@ const loadToday = cache(async () => {
 });
 
 export async function TodayStreak() {
-  const { streak } = await loadToday();
-  const t = await getDictionary();
+  const [{ streak }, t] = await Promise.all([loadToday(), getDictionary()]);
   return <StreakChip streak={streak} t={t.streak} />;
 }
 
