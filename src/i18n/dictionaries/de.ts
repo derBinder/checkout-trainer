@@ -16,11 +16,12 @@ import {
 import type { ExtraKind } from "@/lib/extra-cards";
 import { MAX_NEW_PER_DAY } from "@/lib/settings";
 import type { ValidationKey } from "@/lib/validation/schemas";
+import { deErrorTexts } from "./errors-de";
 
 export const de = {
   common: {
     appName: "Checkout-Trainer",
-    titleSuffix: " · Checkout-Trainer",
+    titleSuffix: deErrorTexts.titleSuffix,
     description: "Checkout-Wege im Darts mit Karteikarten lernen.",
     cancel: "Abbrechen",
     close: "Schließen",
@@ -320,18 +321,7 @@ export const de = {
     placeholder: "Dieser Text wird vom Administrator ergänzt.",
     toHome: "Zur Startseite",
   },
-  errors: {
-    title: "Das hat nicht geklappt.",
-    description: "Die Seite konnte nicht geladen werden. Versuche es gleich noch einmal.",
-    retry: "Erneut versuchen",
-    toOverview: "Zur Übersicht",
-    metaTitle: "Fehler",
-    notFound: {
-      title: "Seite nicht gefunden",
-      description: "Diese Adresse gibt es nicht.",
-      toHome: "Zur Startseite",
-    },
-  },
+  errors: deErrorTexts.errors,
   today: {
     due: "fällig",
     new: "neu",

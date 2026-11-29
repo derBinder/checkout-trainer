@@ -1,30 +1,33 @@
 "use client";
 
 /**
- * Sprache und Wörterbuch in Client-Komponenten. Das Root-Layout setzt den
- * Provider mit der Sprache aus der URL. Beide Wörterbücher liegen im
- * Client-Bundle, weil Funktionswerte nicht vom Server serialisierbar sind.
+ * Sprache und Wörterbuch in Client-Komponenten. Das Sprach-Layout wählt mit der
+ * Sprache aus der URL den Provider aus providers/, der nur sein Wörterbuch lädt.
+ * Die Wörterbücher enthalten Funktionen und lassen sich deshalb nicht vom Server
+ * als Props reichen.
  */
 
-import { createContext, useCallback, useContext, type ReactNode } from "react";
-import { DICTIONARIES, type Dictionary } from "./dictionaries";
+import { useCallback, useContext } from "react";
+import { I18nContext, type I18nValue } from "./context";
+import type { Dictionary } from "./dictionaries/de";
 import { DEFAULT_LOCALE, type Locale } from "./locales";
 import { localePath, splitLocale, type Route } from "./paths";
 
-const LocaleContext = createContext<Locale | null>(null);
+// Nur für Tests: lädt beide Wörterbücher. Ohne Nutzer in der App verwirft ihn der Build.
+export { I18nProvider } from "./i18n-provider";
 
-export function I18nProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
-  return <LocaleContext value={locale}>{children}</LocaleContext>;
+function useI18n(): I18nValue {
+  const value = useContext(I18nContext);
+  if (value === null) throw new Error("useLocale() braucht einen I18nProvider.");
+  return value;
 }
 
 export function useLocale(): Locale {
-  const locale = useContext(LocaleContext);
-  if (locale === null) throw new Error("useLocale() braucht einen I18nProvider.");
-  return locale;
+  return useI18n().locale;
 }
 
 export function useDictionary(): Dictionary {
-  return DICTIONARIES[useLocale()];
+  return useI18n().dictionary;
 }
 
 /** Pfad einer Seite in der Sprache der aktuellen Seite. */

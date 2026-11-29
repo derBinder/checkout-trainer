@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { LOCALES } from "../locales";
 import { de } from "./de";
 import { en } from "./en";
+import { deErrorTexts } from "./errors-de";
+import { enErrorTexts } from "./errors-en";
 import { DICTIONARIES, dictionaryFor, type Dictionary } from "./index";
 
 type Tree = { [key: string]: unknown };
@@ -76,6 +78,13 @@ describe("Wörterbücher", () => {
     expect(r({ kind: "only" })).toBe("The only route.");
     expect(r({ kind: "direct" })).toBe("Straight at the double.");
     expect(r({ kind: "split", a: 16, b: 8 })).toBe("Aim between 16 and 8. Either field leaves a double.");
+  });
+
+  it("bezieht Fehlertexte und Titelzusatz aus den Fehlertexten der globalen Fehlerseite", () => {
+    expect(de.errors).toBe(deErrorTexts.errors);
+    expect(de.common.titleSuffix).toBe(deErrorTexts.titleSuffix);
+    expect(en.errors).toBe(enErrorTexts.errors);
+    expect(en.common.titleSuffix).toBe(enErrorTexts.titleSuffix);
   });
 
   it("hat für jede Sprache ein Wörterbuch", () => {
