@@ -346,7 +346,7 @@ describe('a route that is not recommended', () => {
       const c: Check = { kind: 'follow', rest: 64, maxDarts: 2, best: [['T14', 'D11']] }
       expect(judge(c, darts('T16', 'D8')).detail).toMatchObject({
         reason: 'unsaved',
-        miss: { single: 'S16', bestSingle: 'S14', bestLeft: 50, bestLeftDouble: 'Bull' },
+        miss: { single: 'S16', best: { single: 'S14', left: 50, double: 'Bull' } },
       })
     })
 
@@ -371,7 +371,8 @@ describe('a route that is not recommended', () => {
       // Beide beginnen mit T20, dessen Single auf keinem der Wege ein Finish lässt. Der Unterschied ist T10.
       const c: Check = { kind: 'rest', rest: 122, best: [['T20', 'S12', 'Bull']], good: [] }
       const detail = judge(c, darts('T20', 'T10', 'D16')).detail
-      expect(detail?.kind === 'notRecommended' && detail.miss).toEqual({ single: 'S10' })
+      expect(detail).toMatchObject({ reason: 'unsaved' })
+      expect(detail?.kind === 'notRecommended' && detail.reason === 'unsaved' && detail.miss).toEqual({ single: 'S10' })
     })
 
     it('leaves only a few routes without a reason', { timeout: 30_000 }, () => {
@@ -390,7 +391,7 @@ describe('a route that is not recommended', () => {
     // r-99: bester Weg T19 · S10 · D16; in anderer Reihenfolge lässt S19 kein Finish mehr
     const detail = why('r-99', 'S10', 'T19', 'D16').detail
     expect(detail).toMatchObject({ reason: 'unsaved' })
-    expect(detail?.kind === 'notRecommended' && detail.miss).toEqual({ single: 'S19' })
+    expect(detail?.kind === 'notRecommended' && detail.reason === 'unsaved' && detail.miss).toEqual({ single: 'S19' })
   })
 
   it('names the order when the same darts only differ in it', () => {
@@ -425,15 +426,17 @@ describe('a route that is not recommended', () => {
       if ((r.order <= 0 || r.by === 'fields') && detail.reason !== 'order') {
         const holds: Record<string, boolean> = {
           reference: true,
-          covered: detail.cover !== undefined,
-          smallField: route.slice(0, -1).some((d) => formatDart(d) === detail.field && (d.ring === 'D' || d.n === 25)),
-          unsaved: unsavedTriples(route) > unsavedTriples(best) && detail.miss !== undefined,
+          covered: detail.reason === 'covered',
+          smallField:
+            detail.reason === 'smallField' &&
+            route.slice(0, -1).some((d) => formatDart(d) === detail.field && (d.ring === 'D' || d.n === 25)),
+          unsaved: unsavedTriples(route) > unsavedTriples(best),
           triples: count(route, triple) > count(best, triple),
           bull: last === 'Bull',
         }
         if (!holds[detail.reason]) fail(`ranks ${r.order} but ${detail.reason}`)
       }
-      if (detail.reason === 'unsaved' && detail.miss?.bestSingle === detail.miss?.single) fail('same single twice')
+      if (detail.reason === 'unsaved' && detail.miss.best?.single === detail.miss.single) fail('same single twice')
       const expected = r.by === 'halvings' && last === 'Bull' ? 'bull' : r.by
       if (r.order > 0 && r.by !== 'fields' && detail.reason !== expected) fail(`worse by ${r.by} but ${detail.reason}`)
       if (detail.bestDouble !== formatDart(best[best.length - 1])) fail('wrong best double')
