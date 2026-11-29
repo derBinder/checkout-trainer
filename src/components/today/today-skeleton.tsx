@@ -1,9 +1,7 @@
-"use client";
-
 import { LoadingRegion } from "@/components/loading-region";
 import { buttonShape } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDictionary } from "@/i18n/client";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 import { Count, Counts, LEARN_ACTIONS, LEARN_BUTTON_LAYOUT, ProgressLine, TODAY_BODY } from "./today-parts";
 
@@ -13,8 +11,7 @@ import { Count, Counts, LEARN_ACTIONS, LEARN_BUTTON_LAYOUT, ProgressLine, TODAY_
  * Die unsichtbaren Mustertexte (nur Nullen, keine Nutzerdaten) geben den Skeletons
  * Höhe und Breite der Schrift im häufigsten Fall (zweistellige Zahlen).
  */
-export function TodayOverviewSkeleton() {
-  const t = useDictionary();
+export function TodayOverviewSkeleton({ t }: { t: Dictionary }) {
   return (
     <LoadingRegion className={TODAY_BODY}>
       <Counts>

@@ -1,11 +1,9 @@
-"use client";
-
 import { LoadingRegion } from "@/components/loading-region";
 import { buttonShape } from "@/components/ui/button";
 import { inputShape } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { switchShape } from "@/components/ui/switch";
-import { useDictionary } from "@/i18n/client";
+import { switchShape } from "@/components/ui/switch-shape";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { EXTRA_CARD_COUNTS, EXTRA_KINDS } from "@/lib/extra-cards";
 import { cn } from "@/lib/utils";
 import {
@@ -31,8 +29,7 @@ export function NewPerDayFieldSkeleton() {
  * Abschnitt „Konto löschen" im Normalfall (kein Betreiberkonto): Überschrift und Knopf
  * als Skeleton, weil der Abschnitt beim Betreiber ganz entfällt.
  */
-export function DeleteAccountSectionSkeleton() {
-  const title = useDictionary().settings.deleteAccount.title;
+export function DeleteAccountSectionSkeleton({ title }: { title: string }) {
   return (
     <LoadingRegion className={SETTINGS_SECTION}>
       <Skeleton className={cn(SECTION_TITLE, "w-fit rounded-cell text-transparent")}>{title}</Skeleton>
@@ -42,8 +39,7 @@ export function DeleteAccountSectionSkeleton() {
 }
 
 /** Zusatzkarten: Titel und Sätze stehen schon da (keine Nutzerdaten), nur die Schalter laden nach. */
-export function ExtraCardsSkeleton() {
-  const t = useDictionary().settings.extraCards;
+export function ExtraCardsSkeleton({ t }: { t: Dictionary["settings"]["extraCards"] }) {
   return (
     <LoadingRegion className={EXTRA_LIST}>
       {EXTRA_KINDS.map((kind) => (

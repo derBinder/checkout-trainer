@@ -30,7 +30,7 @@ export default async function LoginPage() {
           </p>
         </div>
       </main>
-      <PublicFooter />
+      <PublicFooter t={t.legal} locale={locale} />
     </div>
   );
 }

@@ -27,7 +27,7 @@ export default async function RegisterPage() {
           </Link>
         </p>
       </main>
-      <PublicFooter />
+      <PublicFooter t={t.legal} locale={locale} />
     </div>
   );
 }
