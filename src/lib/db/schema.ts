@@ -152,10 +152,8 @@ export const cardState = pgTable(
     lastReview: timestamp("last_review"),
     introducedAt: timestamp("introduced_at").notNull(),
   },
-  (table) => [
-    primaryKey({ columns: [table.userId, table.cardId] }),
-    index("card_state_user_due_idx").on(table.userId, table.due),
-  ],
+  // Kein Index auf due: Keine Abfrage filtert oder sortiert danach, und due ändert sich bei jeder Bewertung.
+  (table) => [primaryKey({ columns: [table.userId, table.cardId] })],
 );
 
 export const reviewLog = pgTable(
