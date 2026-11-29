@@ -16,8 +16,12 @@ import { StudySkeleton } from "@/components/study/study-skeleton";
 import { TodayOverviewSkeleton } from "@/components/today/today-skeleton";
 import { buttonShape, buttonVariants } from "@/components/ui/button";
 import { I18nProvider } from "@/i18n/client";
+import { dictionaryFor } from "@/i18n/dictionaries";
 
-/** Die Skeletons lesen die Sprache aus dem I18nProvider des Root-Layouts. */
+const de = dictionaryFor("de");
+const en = dictionaryFor("en");
+
+/** Lernen und Üben lesen die Sprache aus dem I18nProvider des Root-Layouts; die übrigen Skeletons bekommen die Texte von der Seite. */
 function inGerman(element: ReactElement): ReactElement {
   return <I18nProvider locale="de">{element}</I18nProvider>;
 }
@@ -27,14 +31,14 @@ function studySkeleton(): ReactElement {
 }
 
 const SKELETONS: [string, () => ReactElement][] = [
-  ["Heute", () => inGerman(createElement(TodayOverviewSkeleton))],
-  ["Statistik", () => inGerman(createElement(StatsOverviewSkeleton))],
-  ["Serien-Schildchen", () => inGerman(createElement(StreakChipSkeleton))],
+  ["Heute", () => <TodayOverviewSkeleton t={de} />],
+  ["Statistik", () => <StatsOverviewSkeleton t={de.stats} />],
+  ["Serien-Schildchen", () => <StreakChipSkeleton t={de.streak} />],
   ["Lernen", studySkeleton],
-  ["Neue Karten pro Tag", () => inGerman(createElement(NewPerDayFieldSkeleton))],
-  ["Konto löschen", () => inGerman(createElement(DeleteAccountSectionSkeleton))],
-  ["Zusatzkarten", () => inGerman(createElement(ExtraCardsSkeleton))],
-  ["Verwaltung", () => inGerman(createElement(UserListSkeleton))],
+  ["Neue Karten pro Tag", () => <NewPerDayFieldSkeleton />],
+  ["Konto löschen", () => <DeleteAccountSectionSkeleton title={de.settings.deleteAccount.title} />],
+  ["Zusatzkarten", () => <ExtraCardsSkeleton t={de.settings.extraCards} />],
+  ["Verwaltung", () => <UserListSkeleton t={de.admin} />],
   ["Üben", () => inGerman(createElement(PracticeSkeleton))],
 ];
 
@@ -85,13 +89,13 @@ describe("Skeleton-Bausteine", () => {
   });
 
   it("Statistik: Zähler und Prognosezeile haben Platzhalter", () => {
-    const html = renderToStaticMarkup(inGerman(createElement(StatsOverviewSkeleton)));
+    const html = renderToStaticMarkup(<StatsOverviewSkeleton t={de.stats} />);
     // Drei Zähler und die Prognosezeile.
     expect(skeletonTags(html)).toHaveLength(4);
   });
 
   it("Statistik: das neutrale Raster ist für Screenreader versteckt", () => {
-    const html = renderToStaticMarkup(inGerman(createElement(StatsOverviewSkeleton)));
+    const html = renderToStaticMarkup(<StatsOverviewSkeleton t={de.stats} />);
     const grid = html.match(/<ol[^>]*>/)?.[0] ?? "";
     expect(grid).toContain('aria-hidden="true"');
   });
@@ -120,7 +124,7 @@ describe("Skeleton-Bausteine", () => {
   });
 
   it("Zusatzkarten: drei Zeilen mit Titel und Satz, die Schalter als Platzhalter ohne Zustand", () => {
-    const html = renderToStaticMarkup(inGerman(createElement(ExtraCardsSkeleton)));
+    const html = renderToStaticMarkup(<ExtraCardsSkeleton t={de.settings.extraCards} />);
     expect(html).toMatch(/^<div aria-busy="true"/);
     for (const label of ["Single statt Doppel", "Nachbarfelder", "Reste über 170"]) expect(html).toContain(label);
     expect(skeletonTags(html)).toHaveLength(3);
@@ -129,7 +133,7 @@ describe("Skeleton-Bausteine", () => {
   });
 
   it("Verwaltung: drei Zeilen aus dem Zeilenaufbau der Nutzerliste, ohne Adressen, als ladend markiert", () => {
-    const html = renderToStaticMarkup(inGerman(createElement(UserListSkeleton)));
+    const html = renderToStaticMarkup(<UserListSkeleton t={de.admin} />);
     expect(html).toMatch(/^<div aria-busy="true"/);
     const rows = skeletonTags(html);
     expect(rows).toHaveLength(3);
@@ -143,7 +147,7 @@ describe("Skeleton-Bausteine", () => {
   });
 
   it("Heute: Platzhalter für „Lernen“ und „Üben“", () => {
-    const html = renderToStaticMarkup(inGerman(createElement(TodayOverviewSkeleton)));
+    const html = renderToStaticMarkup(<TodayOverviewSkeleton t={de} />);
     const buttons = skeletonTags(html).filter((tag) => classesOf(tag).includes("h-13"));
     expect(buttons).toHaveLength(2);
   });
@@ -158,14 +162,20 @@ describe("Skeleton-Bausteine", () => {
   });
 
   it("beschriftet Platzhalter in der Sprache der Seite", () => {
-    const english = (element: ReactElement) =>
-      renderToStaticMarkup(<I18nProvider locale="en">{element}</I18nProvider>);
-    expect(english(createElement(TodayOverviewSkeleton))).toContain("due");
-    expect(english(createElement(StatsOverviewSkeleton))).toContain("known");
-    expect(english(createElement(StatsOverviewSkeleton))).toContain("All scores from 2 to 170");
-    expect(english(createElement(UserListSkeleton))).toContain("Set password");
-    expect(english(createElement(DeleteAccountSectionSkeleton))).toContain("Delete account");
-    expect(english(createElement(ExtraCardsSkeleton))).toContain("Neighbouring fields");
-    expect(english(createElement(StreakChipSkeleton))).toContain("00 days");
+    const english = (element: ReactElement) => renderToStaticMarkup(element);
+    expect(english(<TodayOverviewSkeleton t={en} />)).toContain("due");
+    expect(english(<StatsOverviewSkeleton t={en.stats} />)).toContain("known");
+    expect(english(<StatsOverviewSkeleton t={en.stats} />)).toContain("All scores from 2 to 170");
+    expect(english(<UserListSkeleton t={en.admin} />)).toContain("Set password");
+    expect(english(<DeleteAccountSectionSkeleton title={en.settings.deleteAccount.title} />)).toContain("Delete account");
+    expect(english(<ExtraCardsSkeleton t={en.settings.extraCards} />)).toContain("Neighbouring fields");
+    expect(english(<StreakChipSkeleton t={en.streak} />)).toContain("00 days");
+  });
+
+  it("Zusatzkarten: der Schalter-Platzhalter trägt die Maße des echten Schalters", () => {
+    const html = renderToStaticMarkup(<ExtraCardsSkeleton t={de.settings.extraCards} />);
+    for (const tag of skeletonTags(html)) {
+      for (const cls of ["h-7", "w-12", "rounded-pill"]) expect(classesOf(tag)).toContain(cls);
+    }
   });
 });

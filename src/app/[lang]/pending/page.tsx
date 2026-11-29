@@ -33,7 +33,7 @@ export default async function WaitingPage() {
           <SignOutButton />
         </div>
       </main>
-      <PublicFooter />
+      <PublicFooter t={t.legal} locale={locale} />
     </div>
   );
 }
