@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { dayEnd, dayKey, dayStart } from "./time";
+import { describe, expect, it, vi } from "vitest";
+import { dayEnd, dayKey, dayStart, formatDate, formatDay } from "./time";
 
 describe("dayKey", () => {
   it("uses the Europe/Berlin day across the March 2026 DST change", () => {
@@ -34,5 +34,44 @@ describe("dayStart / dayEnd", () => {
     expect(dayKey(d)).toBe("2026-06-16");
     expect(dayStart(d).getTime()).toBeLessThanOrEqual(d.getTime());
     expect(dayEnd(d).getTime()).toBeGreaterThanOrEqual(d.getTime());
+  });
+});
+
+describe("formatDay", () => {
+  const now = new Date("2026-11-12T10:00:00Z");
+
+  it("schreibt Tag und Monat in der Sprache der Oberfläche", () => {
+    expect(formatDay("2026-12-22", "de", now)).toBe("22. Dezember");
+    expect(formatDay("2026-12-22", "en", now)).toBe("22 December");
+  });
+
+  it("nennt das Jahr nur, wenn es nicht das laufende ist", () => {
+    expect(formatDay("2027-01-14", "de", now)).toBe("14. Januar 2027");
+    expect(formatDay("2027-01-14", "en", now)).toBe("14 January 2027");
+  });
+});
+
+describe("formatDate", () => {
+  it("schreibt den Tag numerisch in der Reihenfolge der Sprache", () => {
+    expect(formatDate("2026-01-05", "de")).toBe("05.01.2026");
+    expect(formatDate("2026-01-05", "en")).toBe("05/01/2026");
+  });
+
+  it("nennt das Jahr immer, auch im laufenden", () => {
+    expect(formatDate("2026-12-31", "de")).toBe("31.12.2026");
+  });
+});
+
+describe("Datumsformate", () => {
+  it("legen bei wiederholten Aufrufen keinen neuen Formatter an", () => {
+    const now = new Date("2026-11-12T10:00:00Z");
+    const created = vi.spyOn(Intl, "DateTimeFormat");
+    for (const locale of ["de", "en"] as const) {
+      formatDay("2026-12-22", locale, now);
+      formatDay("2027-01-14", locale, now);
+      formatDate("2026-01-05", locale);
+    }
+    expect(created).not.toHaveBeenCalled();
+    created.mockRestore();
   });
 });
