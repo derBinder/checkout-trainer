@@ -19,8 +19,9 @@ const user = vi.hoisted(() => ({
   newPerDay: 5,
 }));
 const loadQueue = vi.hoisted(() => vi.fn());
+const loadReviewedToday = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/auth/guard", () => ({ requireActiveUser: async () => user }));
-vi.mock("@/lib/review/queries", () => ({ loadQueue }));
+vi.mock("@/lib/review/queries", () => ({ loadQueue, loadReviewedToday }));
 vi.mock("@/lib/review/actions", () => ({ submitReview: vi.fn() }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
@@ -31,6 +32,8 @@ const { StudySessionData } = await import("./study-data");
 
 beforeEach(() => {
   loadQueue.mockReset();
+  loadReviewedToday.mockReset();
+  loadReviewedToday.mockResolvedValue([]);
 });
 
 describe("StudySessionData", () => {
@@ -38,7 +41,6 @@ describe("StudySessionData", () => {
     const now = new Date();
     loadQueue.mockResolvedValue({
       cardIds: ["r-5", "gibt-es-nicht", "r-7"],
-      reps: { "r-5": 1 },
       states: { "r-5": rate(null, 3, now) },
     });
     render(await StudySessionData(), { wrapper });
@@ -56,8 +58,17 @@ describe("StudySessionData", () => {
     expect(screen.getByRole("status").textContent).toBe("Bester Weg");
   });
 
+  it("zählt heute schon erledigte Karten mit, aber keine, die noch ansteht", async () => {
+    loadQueue.mockResolvedValue({ cardIds: ["r-5", "r-7"], states: {} });
+    loadReviewedToday.mockResolvedValue(["r-2", "r-3", "r-5"]);
+    render(await StudySessionData(), { wrapper });
+
+    expect(loadReviewedToday).toHaveBeenCalledWith(db, "u1", expect.any(Date));
+    expect(screen.getByText("3 / 4")).toBeTruthy();
+  });
+
   it("leitet zur Übersicht um, wenn heute nichts zu lernen ist", async () => {
-    loadQueue.mockResolvedValue({ cardIds: [], reps: {}, states: {} });
+    loadQueue.mockResolvedValue({ cardIds: [], states: {} });
     await expect(StudySessionData()).rejects.toHaveProperty(
       "digest",
       expect.stringMatching(/^NEXT_REDIRECT;.*;\/de\/today;/),

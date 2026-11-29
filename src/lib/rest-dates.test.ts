@@ -156,7 +156,7 @@ describe("restDates", () => {
     }
     expect(levels.at(-1)?.level).toBe("known");
 
-    const { states, logs } = await loadStatsData(db, "u1");
+    const { states, logs } = await loadStatsData(db, u, at);
     const [stored] = states;
     expect(restDates({ states, logs })).toEqual({
       100: { learned: dayKey(start), known: trailingKnownDay(levels), due: dayKey(stored.due) },

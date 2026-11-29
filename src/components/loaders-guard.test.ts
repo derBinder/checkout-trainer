@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Umleitung, darf keine Abfrage laufen: sonst kämen Nutzerdaten in die Antwort.
 const queries = vi.hoisted(() => ({
   loadQueue: vi.fn(),
+  loadReviewedToday: vi.fn(),
   loadStatsData: vi.fn(),
   loadStreakDays: vi.fn(),
   listUsers: vi.fn(),
@@ -14,11 +15,13 @@ const queries = vi.hoisted(() => ({
 
 vi.mock("@/lib/auth/guard", () => ({
   getSessionUser: async () => null,
+  getActiveUser: async () => null,
   requireActiveUser: async () => redirect("/de/sign-in"),
   requireAdmin: async () => redirect("/de/sign-in"),
 }));
 vi.mock("@/lib/review/queries", () => ({
   loadQueue: queries.loadQueue,
+  loadReviewedToday: queries.loadReviewedToday,
   loadStatsData: queries.loadStatsData,
   loadStreakDays: queries.loadStreakDays,
 }));
@@ -41,6 +44,7 @@ async function expectRedirectWithoutQueries(load: () => Promise<unknown>) {
   );
   expect(error).toHaveProperty("digest", expect.stringMatching(/^NEXT_REDIRECT;/));
   expect(queries.loadQueue).not.toHaveBeenCalled();
+  expect(queries.loadReviewedToday).not.toHaveBeenCalled();
   expect(queries.loadStatsData).not.toHaveBeenCalled();
   expect(queries.loadStreakDays).not.toHaveBeenCalled();
   expect(queries.listUsers).not.toHaveBeenCalled();

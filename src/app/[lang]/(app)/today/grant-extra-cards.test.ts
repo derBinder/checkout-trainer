@@ -34,7 +34,7 @@ async function finishToday(u: { id: string; newPerDay: number }, at: Date) {
     const q = await loadQueue(db, u, at);
     if (q.cardIds.length === 0) return;
     for (const cardId of q.cardIds) {
-      const r = await applyReview(db, u, { cardId, rating: 3, reps: q.reps[cardId] ?? 0 }, at);
+      const r = await applyReview(db, u, { cardId, rating: 3, reps: q.states[cardId]?.reps ?? 0 }, at);
       expect(r).toEqual({ ok: true });
     }
   }
