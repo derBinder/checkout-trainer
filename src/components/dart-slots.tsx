@@ -17,7 +17,8 @@ type DartSlotsProps = {
   label?: string;
 };
 
-const SLOT_COUNT = 3;
+/** Darts einer Aufnahme: so viele Felder hat jede Reihe. */
+export const SLOT_COUNT = 3;
 
 /** Reihe der Felder; das Skeleton der Fragenansicht nutzt sie mit. */
 export const SLOTS_ROW = "flex justify-center gap-2";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TAP_GUARD_MS } from "@/components/study/study-state";
 import type { MathTask } from "@/lib/practice/math";
-import { initMath, mathReducer, type MathAction, type MathState } from "./math-state";
+import { canDigit, initMath, mathReducer, type MathAction, type MathState } from "./math-state";
 
 const TASKS: MathTask[] = [
   { start: 211, throws: ["T20", "T19", "S5"], rest: 89 },
@@ -68,5 +68,19 @@ describe("mathReducer", () => {
     expect(s.index).toBe(2);
     expect(s.correct).toBe(1);
     expect(run(s, digit(1)).input).toBe("");
+  });
+});
+
+describe("canDigit", () => {
+  it("sperrt die Null vorn und jede Ziffer nach drei Ziffern oder nach dem Prüfen", () => {
+    const empty = initMath(TASKS);
+    expect(canDigit(empty, 0)).toBe(false);
+    expect(canDigit(empty, 1)).toBe(true);
+    const one = run(empty, digit(1));
+    expect(canDigit(one, 0)).toBe(true);
+    const full = run(one, digit(0), digit(5));
+    expect(canDigit(full, 0)).toBe(false);
+    expect(canDigit(full, 1)).toBe(false);
+    expect(canDigit(run(one, { type: "check" }), 1)).toBe(false);
   });
 });
