@@ -23,9 +23,10 @@ export default async function WaitingPage() {
   if (!user) redirect(localePath(locale, ROUTES.signIn));
   if (user.status === "active") redirect(localePath(locale, ROUTES.today));
 
+  const heading = user.status === "blocked" ? t.pending.blocked : t.pending.waiting;
   return (
     <PublicPage
-      title={user.status === "blocked" ? t.pending.blocked : t.pending.waiting}
+      title={heading}
       titleClassName="text-2xl leading-tight"
       legal={t.legal}
       locale={locale}
