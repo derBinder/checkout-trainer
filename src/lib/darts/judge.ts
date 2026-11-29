@@ -181,10 +181,13 @@ const join = (route: Dart[]) => route.map(formatDart).join(' · ')
 
 /** Das Single, nach dem auf dem eingegebenen Weg kein Finish bleibt, und das des besten Wegs, nach dem eines bleibt. */
 function missOf(entered: Dart[], best: Dart[]): RouteWhy['miss'] {
-  const lost = tripleMisses(entered).find((m) => !m.saved)
+  const same = (index: number) => entered[index] && best[index] && formatDart(entered[index]) === formatDart(best[index])
+  const unsaved = tripleMisses(entered).filter((m) => !m.saved)
+  // Ein Triple, das beide Wege an derselben Stelle werfen, erklärt den Unterschied nicht.
+  const lost = unsaved.find((m) => !same(m.index)) ?? unsaved[0]
   if (!lost) return undefined
   const lostSingle = single(entered[lost.index])
-  const bestMisses = tripleMisses(best).filter((m) => m.saved)
+  const bestMisses = tripleMisses(best).filter((m) => m.saved && !same(m.index))
   const kept = bestMisses.find((m) => m.index === lost.index) ?? bestMisses[0]
   // Dasselbe Single auf beiden Wegen (nur die Reihenfolge ist anders) wäre kein Vergleich.
   if (!kept || single(best[kept.index]) === lostSingle) return { single: lostSingle }

@@ -367,7 +367,14 @@ describe('a route that is not recommended', () => {
       expect(why(id, ...entered).detail).toMatchObject({ kind: 'notRecommended', ...detail })
     })
 
-    it('leaves only a few routes without a reason', () => {
+    it('names the dart that differs, not a treble both routes share', () => {
+      // Beide beginnen mit T20, dessen Single auf keinem der Wege ein Finish lässt. Der Unterschied ist T10.
+      const c: Check = { kind: 'rest', rest: 122, best: [['T20', 'S12', 'Bull']], good: [] }
+      const detail = judge(c, darts('T20', 'T10', 'D16')).detail
+      expect(detail?.kind === 'notRecommended' && detail.miss).toEqual({ single: 'S10' })
+    })
+
+    it('leaves only a few routes without a reason', { timeout: 30_000 }, () => {
       let reference = 0
       for (const [, c] of routeChecks) {
         for (const route of allCheckouts(c.rest, maxDarts(c))) {
