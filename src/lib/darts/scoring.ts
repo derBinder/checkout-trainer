@@ -33,7 +33,7 @@ function canFinish(rest: number, darts: number): boolean {
 }
 
 /** Triples im Weg, nach deren Single desselben Felds mit den übrigen Darts kein Finish mehr möglich ist. */
-function unsavedTriples(route: Route): number {
+export function unsavedTriples(route: Route): number {
   let rest = routeTotal(route)
   let unsaved = 0
   route.forEach((dart, i) => {
@@ -44,6 +44,24 @@ function unsavedTriples(route: Route): number {
     rest -= dartValue(dart)
   })
   return unsaved
+}
+
+/**
+ * Je Triple des Wegs: was bleibt, wenn nur das Single desselben Felds fällt, und ob sich das
+ * mit den übrigen Darts noch checken lässt. Dieselbe Regel wie unsavedTriples, für die Anzeige.
+ */
+export function tripleMisses(route: Route): { index: number; left: number; dartsLeft: number; saved: boolean }[] {
+  let rest = routeTotal(route)
+  const misses: { index: number; left: number; dartsLeft: number; saved: boolean }[] = []
+  route.forEach((dart, index) => {
+    if (dart.ring === 'T') {
+      const left = rest - dart.n
+      const dartsLeft = route.length - index - 1
+      misses.push({ index, left, dartsLeft, saved: left >= 2 && canFinish(left, dartsLeft) })
+    }
+    rest -= dartValue(dart)
+  })
+  return misses
 }
 
 function triples(route: Route): number {
