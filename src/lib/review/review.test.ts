@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { createTestDb } from "@/lib/db/test-db";
 import type { Db } from "@/lib/db";
-import { cardState, reviewLog, user } from "@/lib/db/schema";
+import { cardState, practiceDay, reviewLog, user } from "@/lib/db/schema";
 import { CARDS, cardOrderFor } from "@/lib/cards";
 import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
 
@@ -119,11 +119,30 @@ describe("applyReview", () => {
     expect(logs[0]).toMatchObject({ userId: "u1", cardId: "r-2", rating: 3, reviewedAt: now });
   });
 
+  it("records the Berlin day of a review once for the streak", async () => {
+    const u = await addUser("u1");
+    await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 0 }, now);
+    await applyReview(db, u, { cardId: "r-3", rating: 3, reps: 0 }, now);
+    // 00:30 in Berlin: schon der nächste Berliner Tag.
+    await applyReview(db, u, { cardId: "r-4", rating: 3, reps: 0 }, new Date("2026-11-11T23:30:00Z"));
+    expect(await db.select().from(practiceDay)).toEqual([
+      { userId: "u1", day: "2026-11-11" },
+      { userId: "u1", day: "2026-11-12" },
+    ]);
+  });
+
   it("rejects a repeated identical call as stale without writing", async () => {
     const u = await addUser("u1");
     await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 0 }, now);
     expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 0 }, now)).toEqual({ ok: false, reason: "stale" });
     expect(await db.select().from(reviewLog)).toHaveLength(1);
+  });
+
+  it("records no day for a rejected review", async () => {
+    const u = await addUser("u1");
+    expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 2 }, now)).toEqual({ ok: false, reason: "stale" });
+    expect(await applyReview(db, u, { cardId: "o-171", rating: 3, reps: 0 }, now)).toEqual({ ok: false, reason: "off" });
+    expect(await db.select().from(practiceDay)).toEqual([]);
   });
 
   it("rejects a reps value above the stored one for an unseen card", async () => {

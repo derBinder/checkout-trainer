@@ -168,7 +168,7 @@ export const reviewLog = pgTable(
   ],
 );
 
-/** Berliner Tage (`YYYY-MM-DD`), an denen der Nutzer geübt hat. Sie zählen nur für die Serie. */
+/** Berliner Tage (`YYYY-MM-DD`), an denen der Nutzer bewertet oder geübt hat. Sie zählen nur für die Serie. */
 export const practiceDay = pgTable(
   "practice_day",
   {

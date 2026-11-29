@@ -244,41 +244,22 @@ describe("summarize", () => {
 });
 
 describe("loadStreakDays", () => {
-  it("returns each Berlin day with a review once, only for the given user", async () => {
+  it("returns the given user's days from the day table, without reading review_log", async () => {
     const db = await createTestDb();
     await db.insert(user).values([
       { id: "u1", name: "u1", email: "u1@x.test", status: "active" },
       { id: "u2", name: "u2", email: "u2@x.test", status: "active" },
     ]);
-    const log = (userId: string, iso: string) => ({ userId, cardId: "r-2", rating: 3, reviewedAt: new Date(iso) });
-    await db.insert(reviewLog).values([
-      // 00:30 in Berlin im Winter (UTC+1) und im Sommer (UTC+2): schon der nächste Berliner Tag.
-      log("u1", "2026-01-14T23:30:00Z"),
-      log("u1", "2026-07-01T22:30:00Z"),
-      // Zwei Bewertungen am selben Berliner Tag zählen einmal.
-      log("u1", "2026-07-02T08:00:00Z"),
-      // 23:30 in Berlin im Sommer: noch derselbe Tag.
-      log("u1", "2026-07-02T21:30:00Z"),
-      log("u2", "2026-03-03T12:00:00Z"),
-    ]);
-
-    expect((await loadStreakDays(db, "u1")).sort()).toEqual(["2026-01-15", "2026-07-02"]);
-  });
-
-  it("adds the user's practice days to the review days", async () => {
-    const db = await createTestDb();
-    await db.insert(user).values([
-      { id: "u1", name: "u1", email: "u1@x.test", status: "active" },
-      { id: "u2", name: "u2", email: "u2@x.test", status: "active" },
-    ]);
+    // Eine Bewertung ohne Tageszeile zählt nicht: Die Serie liest nur die Tagestabelle.
     await db.insert(reviewLog).values({ userId: "u1", cardId: "r-2", rating: 3, reviewedAt: new Date("2026-11-10T10:00:00Z") });
     await db.insert(practiceDay).values([
       { userId: "u1", day: "2026-11-11" },
-      { userId: "u2", day: "2026-11-09" },
+      { userId: "u1", day: "2026-11-09" },
+      { userId: "u2", day: "2026-11-08" },
     ]);
 
-    expect((await loadStreakDays(db, "u1")).sort()).toEqual(["2026-11-10", "2026-11-11"]);
-    expect((await loadStatsData(db, { id: "u1", newPerDay: 10 }, now)).practiceDays).toEqual(["2026-11-11"]);
+    expect((await loadStreakDays(db, "u1")).sort()).toEqual(["2026-11-09", "2026-11-11"]);
+    expect((await loadStatsData(db, { id: "u1", newPerDay: 10 }, now)).practiceDays.sort()).toEqual(["2026-11-09", "2026-11-11"]);
   });
 });
 

@@ -25,7 +25,7 @@ export type Stats = {
 export type StatsInput = {
   states: { cardId: string; state: number; scheduledDays: number }[];
   logs: { cardId: string; rating: number; reviewedAt: Date }[];
-  /** Berliner Tage mit Übung; sie zählen nur für die Serie. */
+  /** Berliner Tage aus loadStreakDays, mit Bewertung oder Übung; sie zählen nur für die Serie. */
   practiceDays?: string[];
   now: Date;
 };
