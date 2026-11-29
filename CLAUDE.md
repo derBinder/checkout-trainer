@@ -126,11 +126,23 @@ Der Auftraggeber hat diesen Ablauf dauerhaft freigegeben und will ihn nicht jede
 
 ### Code-Review
 
-Vor jedem Merge von neuem Code läuft `/code-review` mit Stufe `high` aus dem Skill `code-review`:
+Vor jedem Merge von neuem Code läuft `/code-review` mit Stufe `high` aus dem Skill `code-review`.
+
+Jedes Review bewertet nach Googles Code-Review-Standard. Dem Skill wird dazu dieser Auftrag im Wortlaut mitgegeben:
+
+> Review this diff using Google's code review standard. First: does it improve overall code health? Then list blockers and optional nits separately
+
+Das Ergebnis geht in dieser Form an den Auftraggeber:
+
+- Zuerst das Urteil, ob der Diff die Code-Gesundheit insgesamt verbessert, mit kurzer Begründung.
+- Danach getrennt die Blocker, die vor dem Merge behoben sein müssen.
+- Danach getrennt die optionalen Nits.
+
+Ablauf:
 
 1. Im Worktree des Branches `git fetch origin` ausführen.
 2. Das Review mit `high origin/<ziel>...HEAD` starten. Das Ziel ist `develop` für Features und `main` für Hotfixes. Nie `@{upstream}` verwenden. Das ist nach dem Push der Branch selbst und ergibt einen leeren Diff.
-3. Gibt es Findings, legt Claude sie dem Auftraggeber vor und wartet auf seine Entscheidung, welche behoben werden.
+3. Gibt es Findings, legt Claude sie dem Auftraggeber vor und wartet auf seine Entscheidung, welche behoben werden. Das gilt auch für Blocker.
 4. Korrekturen kommen als neue Commits auf den Branch. Danach läuft das Review nur über diese Commits. `git log --first-parent --no-merges --format=%h <Commit vor den Korrekturen>..HEAD` listet sie. Liegt kein Merge im Bereich, läuft das Review über `high <Commit vor den Korrekturen>..HEAD`. Sonst läuft es über jeden Korrektur-Commit einzeln mit `high <sha>^..<sha>`.
 5. Neue Findings gehen wieder an den Auftraggeber. Ohne Findings das Ergebnis melden und weitermachen.
 
