@@ -16,6 +16,11 @@ export async function setNewPerDay(
   if (typeof value !== "number" || validateField(newPerDaySchema, value)) {
     return { ok: false };
   }
-  await db.update(user).set({ newPerDay: value }).where(eq(user.id, userId));
-  return { ok: true };
+  const updated = await db
+    .update(user)
+    .set({ newPerDay: value })
+    .where(eq(user.id, userId))
+    .returning({ id: user.id });
+  // Ohne Zeile (Konto inzwischen gelöscht) wurde nichts gespeichert.
+  return updated.length === 1 ? { ok: true } : { ok: false };
 }
