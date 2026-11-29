@@ -1,4 +1,4 @@
-import { DartSlots } from "@/components/dart-slots";
+import { DartSlots, SLOT_COUNT } from "@/components/dart-slots";
 import { Button } from "@/components/ui/button";
 import { useDictionary } from "@/i18n/client";
 import { offersNotCheckable, type Answer, type Check } from "@/lib/darts/judge";
@@ -6,8 +6,6 @@ import type { CardView } from "./card-view";
 import { isFull, type InputAction, type InputState } from "./route-input";
 import { RoutePad } from "./route-pad";
 import { BIG_NUMERAL, EYEBROW } from "./study-card";
-
-const SLOT_COUNT = 3;
 
 /** Schon geworfene Darts einer Fehlwurf-Karte; bei Rest- und Bogey-Karten keine. */
 export function fixedDarts(view: CardView): string[] {

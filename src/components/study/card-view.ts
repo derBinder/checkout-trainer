@@ -1,3 +1,4 @@
+import { SLOT_COUNT } from "@/components/dart-slots";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { BogeyCard, Card, FollowText, RestCard, SingleCase, TwoDartCard } from "@/lib/darts/cards";
 
@@ -27,8 +28,6 @@ export type CardView = {
     notes: Note[];
   };
 };
-
-const SLOT_COUNT = 3;
 
 /** Würfe in drei Felder; fehlende Felder bleiben leer (null). */
 function toSlots(darts: (string | null)[]): Slots {
