@@ -1,3 +1,5 @@
+import { INTL_LOCALE, type Locale } from "@/i18n/locales";
+
 const TIME_ZONE = "Europe/Berlin";
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -34,4 +36,30 @@ export function dayEnd(d: Date): Date {
   // 36h after the start is always inside the next Berlin day (days last 23-25h).
   const nextStart = dayStart(new Date(dayStart(d).getTime() + 36 * HOUR_MS));
   return new Date(nextStart.getTime() - 1);
+}
+
+/** Ein Formatter je Sprache: Intl.DateTimeFormat anzulegen kostet ein Vielfaches des Formatierens. */
+function perLocale(options: Intl.DateTimeFormatOptions): Record<Locale, Intl.DateTimeFormat> {
+  const format = (locale: Locale) => new Intl.DateTimeFormat(INTL_LOCALE[locale], { ...options, timeZone: "UTC" });
+  return { de: format("de"), en: format("en") };
+}
+
+const dayMonth = perLocale({ day: "numeric", month: "long" });
+const dayMonthYear = perLocale({ day: "numeric", month: "long", year: "numeric" });
+const numericDate = perLocale({ day: "2-digit", month: "2-digit", year: "numeric" });
+
+/** Mittag UTC des Tages: Mit timeZone UTC formatiert, ergibt das genau diesen Tag. */
+function noonOf(day: string): Date {
+  return new Date(`${day}T12:00:00Z`);
+}
+
+/** Ein Berliner Tag als „14. Januar“ bzw. „14 January“, mit Jahr nur außerhalb des laufenden Jahres. */
+export function formatDay(day: string, locale: Locale, now: Date): string {
+  const withYear = day.slice(0, 4) !== dayKey(now).slice(0, 4);
+  return (withYear ? dayMonthYear : dayMonth)[locale].format(noonOf(day));
+}
+
+/** Ein Berliner Tag numerisch mit Jahr, als „05.01.2026“ bzw. „05/01/2026“. */
+export function formatDate(day: string, locale: Locale): string {
+  return numericDate[locale].format(noonOf(day));
 }
