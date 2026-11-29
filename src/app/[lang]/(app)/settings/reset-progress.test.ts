@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { createTestDb } from "@/lib/db/test-db";
 import type { Db } from "@/lib/db";
-import { cardState, practiceDay, reviewLog, user } from "@/lib/db/schema";
+import { cardState, streakDay, reviewLog, user } from "@/lib/db/schema";
 import { recordPracticeDay } from "@/lib/practice/practice-day";
 import { resetProgress } from "./reset-progress";
 
@@ -81,7 +81,7 @@ describe("resetProgress", () => {
     await recordPracticeDay(db, "u1", NOW);
     await recordPracticeDay(db, "u2", NOW);
     await resetProgress(db, "u1");
-    expect(await db.select().from(practiceDay)).toEqual([{ userId: "u2", day: "2026-11-10" }]);
+    expect(await db.select().from(streakDay)).toEqual([{ userId: "u2", day: "2026-11-10" }]);
   });
 
   it("reports a failure for an account that does not exist", async () => {

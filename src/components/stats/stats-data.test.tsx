@@ -223,7 +223,10 @@ describe("Prognose", () => {
 
 describe("StatsStreak", () => {
   it("zeigt die Serie der Lerntage", async () => {
-    queries.loadStatsData.mockResolvedValue({ states: [], logs: [again("r-5")] });
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-12T11:00:00Z"));
+    // Die Serie kommt nur aus den Tagen, nicht aus den Bewertungen.
+    queries.loadStatsData.mockResolvedValue({ states: [], logs: [again("r-5")], streakDays: ["2026-11-12"] });
     render(await StatsStreak(), { wrapper });
     expect(screen.getByText("1 Tag")).toBeTruthy();
   });
@@ -231,7 +234,7 @@ describe("StatsStreak", () => {
   it("zählt einen Tag, an dem nur geübt wurde", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-12T11:00:00Z"));
-    queries.loadStatsData.mockResolvedValue({ states: [], logs: [], practiceDays: ["2026-11-12"] });
+    queries.loadStatsData.mockResolvedValue({ states: [], logs: [], streakDays: ["2026-11-12"] });
     render(await StatsStreak(), { wrapper });
     expect(screen.getByText("1 Tag")).toBeTruthy();
   });
@@ -239,12 +242,7 @@ describe("StatsStreak", () => {
   it("zeigt die pausierte Serie", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-12T11:00:00Z"));
-    const now = Date.now();
-    const day = 24 * 60 * 60 * 1000;
-    queries.loadStatsData.mockResolvedValue({
-      states: [],
-      logs: [2, 3].map((d) => ({ cardId: "r-5", rating: 3, reviewedAt: new Date(now - d * day) })),
-    });
+    queries.loadStatsData.mockResolvedValue({ states: [], logs: [], streakDays: ["2026-11-09", "2026-11-10"] });
     render(await StatsStreak(), { wrapper });
     expect(screen.getByRole("img", { name: "Serie: 2 Tage, pausiert" }).textContent).toBe("2 Tage");
   });

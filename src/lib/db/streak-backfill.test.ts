@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { practiceDay, reviewLog, user } from "./schema";
+import { streakDay, reviewLog, user } from "./schema";
 import { createTestDb } from "./test-db";
 
 // Die Testdatenbank wird leer migriert. Die Nachfüllung läuft hier deshalb noch einmal auf Bestandsdaten.
@@ -25,7 +25,7 @@ describe("migration 0006: streak days from review_log", () => {
       log("u1", "2026-07-02T21:30:00Z"),
       log("u2", "2026-03-03T12:00:00Z"),
     ]);
-    await db.insert(practiceDay).values([
+    await db.insert(streakDay).values([
       { userId: "u1", day: "2026-01-15" },
       { userId: "u2", day: "2026-11-11" },
     ]);
@@ -34,7 +34,7 @@ describe("migration 0006: streak days from review_log", () => {
     await db.execute(sql.raw(BACKFILL));
     await db.execute(sql.raw(BACKFILL));
 
-    const rows = await db.select().from(practiceDay).orderBy(practiceDay.userId, practiceDay.day);
+    const rows = await db.select().from(streakDay).orderBy(streakDay.userId, streakDay.day);
     expect(rows).toEqual([
       { userId: "u1", day: "2026-01-15" },
       { userId: "u1", day: "2026-07-02" },
