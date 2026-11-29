@@ -43,7 +43,8 @@ const SCANNED = [
 // shadcn-Bausteine ohne eigene Texte.
 const SKIPPED = ["components/ui"];
 
-const ALLOWED = [/^Checkout-Trainer$/, /^(S|D|T)\d{1,2}$|^25$|^Bull$/];
+// `%s` ist der Platzhalter im Titel-Template von Next (`title: { template: … }`).
+const ALLOWED = [/^Checkout-Trainer$/, /^(S|D|T)\d{1,2}$|^25$|^Bull$/, /^%s$/];
 
 function allowed(text: string): boolean {
   return ALLOWED.some((pattern) => pattern.test(text));
@@ -218,7 +219,7 @@ describe("hardcodedTexts", () => {
   it("B: übergeht Ausdrücke, Platzhalter und erlaubte Werte", () => {
     expect(
       hardcodedTexts(
-        '<button aria-label={t.close} data-label="x" />\n<img alt="" />\n<Field label="D16" />\nconst metadata = { title: "Checkout-Trainer" };\nconst x = { title: `${t.page.title}${t.common.titleSuffix}` };\ntype P = { label: string };',
+        '<button aria-label={t.close} data-label="x" />\n<img alt="" />\n<Field label="D16" />\nconst metadata = { title: "Checkout-Trainer" };\nconst x = { title: `${t.page.title}${t.common.titleSuffix}` };\nconst y = { title: { default: t.common.appName, template: `%s${t.common.titleSuffix}` } };\ntype P = { label: string };',
       ),
     ).toEqual([]);
   });

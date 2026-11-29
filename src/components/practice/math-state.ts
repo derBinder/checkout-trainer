@@ -34,12 +34,18 @@ function tooSoon(s: MathState, at: number | undefined): boolean {
   return at !== undefined && s.lastFlipAt !== null && at - s.lastFlipAt < TAP_GUARD_MS;
 }
 
+const isOpen = (s: MathState) => s.index < s.tasks.length && !s.revealed;
+
+/** Ob die Ziffer gerade angenommen wird: offene Aufgabe, höchstens drei Ziffern, keine Null vorn. */
+export function canDigit(s: MathState, d: number): boolean {
+  return isOpen(s) && s.input.length < MAX_DIGITS && !(s.input === "" && d === 0);
+}
+
 export function mathReducer(s: MathState, a: MathAction): MathState {
-  const open = s.index < s.tasks.length && !s.revealed;
+  const open = isOpen(s);
   switch (a.type) {
     case "digit":
-      if (!open || s.input.length >= MAX_DIGITS || (s.input === "" && a.d === 0)) return s;
-      return { ...s, input: s.input + String(a.d) };
+      return canDigit(s, a.d) ? { ...s, input: s.input + String(a.d) } : s;
     case "delete":
       return open && s.input !== "" ? { ...s, input: s.input.slice(0, -1) } : s;
     case "check": {

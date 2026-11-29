@@ -37,7 +37,7 @@ const STATES = {
 };
 
 function queue(dueCount: number, freshCount: number, unseenCount: number) {
-  queries.loadQueue.mockResolvedValue({ cardIds: [], dueCount, freshCount, unseenCount, reps: {}, states: STATES });
+  queries.loadQueue.mockResolvedValue({ cardIds: [], dueCount, freshCount, unseenCount, states: STATES });
 }
 
 afterEach(() => {

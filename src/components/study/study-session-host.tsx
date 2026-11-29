@@ -8,7 +8,7 @@ import { useDictionary, useLocalePath } from "@/i18n/client";
 import { ROUTES } from "@/i18n/paths";
 import { cn } from "@/lib/utils";
 import { loadsToRecord, nextLoad, REFRESH_TIMEOUT_MS, type StudyLoad } from "./study-load";
-import { StudySurface } from "./study-parts";
+import { EndScreen } from "./study-parts";
 import { StudySession, type StudyItem } from "./study-session";
 import { StudySkeleton } from "./study-skeleton";
 import { afterDetached, detachedBusy } from "./study-state";
@@ -70,16 +70,17 @@ function StudyLoadView({ loadId, items, doneToday }: StudyLoad<StudyItem[]>) {
 
   if (!active && failed) {
     return (
-      <StudySurface className="px-page pt-screen-top pb-inset-bottom">
-        <div className="flex flex-1 flex-col gap-5">
-          <p role="alert" className="text-lg font-medium text-muted-foreground">
-            {t.loadFailed}
-          </p>
-        </div>
-        <Link href={localePath(ROUTES.today)} className={cn(buttonVariants({ size: "xl" }), "w-full")}>
-          {t.toOverview}
-        </Link>
-      </StudySurface>
+      <EndScreen
+        actions={
+          <Link href={localePath(ROUTES.today)} className={cn(buttonVariants({ size: "xl" }), "w-full")}>
+            {t.toOverview}
+          </Link>
+        }
+      >
+        <p role="alert" className="text-lg font-medium text-muted-foreground">
+          {t.loadFailed}
+        </p>
+      </EndScreen>
     );
   }
   if (!active) return <StudySkeleton />;

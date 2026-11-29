@@ -1,0 +1,1 @@
+DROP INDEX "card_state_user_due_idx";

@@ -57,9 +57,11 @@ describe("ChangePasswordForm", () => {
       newPassword: STRONG,
       revokeOtherSessions: true,
     });
-    expect((await screen.findByRole("status")).textContent).toBe(
-      "Passwort geändert. Andere Geräte sind abgemeldet.",
-    );
+    expect(
+      (await screen.findByText("Passwort geändert. Andere Geräte sind abgemeldet.")).getAttribute(
+        "role",
+      ),
+    ).toBe("status");
     expect(current().value).toBe("");
     expect(next().value).toBe("");
     expect(next().type).toBe("password");
@@ -110,6 +112,26 @@ describe("ChangePasswordForm", () => {
     await fillAndSubmit("alt-geheim", STRONG);
     expect(submitButton().hasAttribute("disabled")).toBe(true);
     await act(async () => finish({ error: null }));
+    expect(submitButton().hasAttribute("disabled")).toBe(false);
+  });
+
+  it("gibt den Knopf beim Verbergen frei, auch wenn die Änderung noch läuft", async () => {
+    changePassword.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <ChangePasswordForm />
+      </Activity>
+    );
+    const { rerender } = render(page("visible"), { wrapper });
+    await user.type(current(), "alt-geheim");
+    await user.type(next(), STRONG);
+    await user.click(submitButton());
+    expect(submitButton().hasAttribute("disabled")).toBe(true);
+
+    rerender(page("hidden"));
+    rerender(page("visible"));
+
     expect(submitButton().hasAttribute("disabled")).toBe(false);
   });
 

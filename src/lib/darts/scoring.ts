@@ -67,7 +67,8 @@ export function tripleMisses(route: Route): TripleMiss[] {
   return misses
 }
 
-function triples(route: Route): number {
+/** Anzahl der Triples im Weg. */
+export function triples(route: Route): number {
   return route.filter((d) => d.ring === 'T').length
 }
 
@@ -182,7 +183,11 @@ function setupCandidates(rest: number, darts: number): Setup[] {
   return result
 }
 
-const isOneDartFinish = (leave: number) => leave === 50 || (leave % 2 === 0 && leave <= 40)
+/** Das Doppel oder Bull, mit dem ein Rest in einem Dart fällt, sonst null. */
+export function oneDartFinisher(leave: number): Dart | null {
+  if (leave === 50) return { ring: 'D', n: 25 }
+  return leave >= 2 && leave <= 40 && leave % 2 === 0 ? { ring: 'D', n: leave / 2 } : null
+}
 
 /**
  * Rangfolge eines Rests (kleiner ist besser), als Tupel:
@@ -207,8 +212,8 @@ function leaveRank(leave: number): LeaveRank {
 function computeLeaveRank(leave: number): LeaveRank {
   const preferred = PREFERRED_LEAVES.indexOf(leave)
   if (preferred !== -1) return [0, preferred, 0, 0]
-  if (isOneDartFinish(leave)) {
-    const finisher: Dart = leave === 50 ? { ring: 'D', n: 25 } : { ring: 'D', n: leave / 2 }
+  const finisher = oneDartFinisher(leave)
+  if (finisher) {
     return [1, -halvings(finisher), leave === 50 ? 1 : 0, -leave]
   }
   if (canFinish(leave, 2)) return [2, leave, 0, 0]

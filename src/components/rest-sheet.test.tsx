@@ -8,7 +8,8 @@ import { de } from "@/i18n/dictionaries/de";
 import { en } from "@/i18n/dictionaries/en";
 import type { Locale } from "@/i18n/locales";
 import { CARDS } from "@/lib/cards";
-import { MAX_REST, MIN_REST, type Level } from "@/lib/stats";
+import { MAX_REST, MIN_REST } from "@/lib/darts/checkouts";
+import type { Level } from "@/lib/stats";
 import { RestGrid } from "./rest-grid";
 import { RestSheet } from "./rest-sheet";
 

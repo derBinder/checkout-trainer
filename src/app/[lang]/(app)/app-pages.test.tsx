@@ -130,7 +130,7 @@ describe("Statistik", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Statistik" })).toBeTruthy();
     expect(screen.getByText("Serie Statistik")).toBeTruthy();
     expect(screen.getByText("Lernstände")).toBeTruthy();
-    expect((await statsMetadata()).title).toBe("Statistik · Checkout-Trainer");
+    expect((await statsMetadata()).title).toBe("Statistik");
   });
 
   it("zeigt Skeletons, solange die Daten laden", async () => {
@@ -143,7 +143,7 @@ describe("Statistik", () => {
 
 describe("Lernen", () => {
   it("setzt den Seitentitel in der Sprache der Seite", async () => {
-    expect((await studyMetadata()).title).toBe("Lernen · Checkout-Trainer");
+    expect((await studyMetadata()).title).toBe("Lernen");
   });
 
   it("zeigt die Lernsitzung", async () => {
@@ -164,7 +164,7 @@ describe("Üben", () => {
     render(await PracticePage(), { wrapper });
     expect(screen.getByRole("heading", { level: 1, name: "Üben" })).toBeTruthy();
     expect(screen.getByText("Übungsauswahl")).toBeTruthy();
-    expect((await practiceMetadata()).title).toBe("Üben · Checkout-Trainer");
+    expect((await practiceMetadata()).title).toBe("Üben");
   });
 
   it("zeigt ein Skeleton ohne Karteninhalte, solange die Karten laden", async () => {
@@ -182,7 +182,7 @@ describe("Verwaltung", () => {
     render(await AdminPage(), { wrapper });
     expect(screen.getByRole("heading", { level: 1, name: "Verwaltung" })).toBeTruthy();
     expect(screen.getByText("Nutzerliste")).toBeTruthy();
-    expect((await adminMetadata()).title).toBe("Verwaltung · Checkout-Trainer");
+    expect((await adminMetadata()).title).toBe("Verwaltung");
   });
 
   it("zeigt ein Skeleton, solange die Liste lädt", async () => {
@@ -205,7 +205,7 @@ describe("Einstellungen", () => {
     expect(screen.getByText("Formular Passwort")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Abmelden" })).toBeTruthy();
     expect(screen.getByText("Abschnitt Konto löschen")).toBeTruthy();
-    expect((await settingsMetadata()).title).toBe("Einstellungen · Checkout-Trainer");
+    expect((await settingsMetadata()).title).toBe("Einstellungen");
     // Die Version steht ganz unten, nach dem Abschnitt „Konto löschen“.
     expect(container.textContent?.slice(-VERSION_LINE.length)).toBe(VERSION_LINE);
   });
@@ -277,7 +277,7 @@ describe("Angemeldete Seiten auf Englisch", () => {
     for (const [Page, metadata, title] of pages) {
       const { unmount } = render(await Page(), { wrapper: wrapperEn });
       expect(screen.getByRole("heading", { level: 1, name: title })).toBeTruthy();
-      expect((await metadata()).title).toBe(`${title} · Checkout-Trainer`);
+      expect((await metadata()).title).toBe(title);
       unmount();
     }
   });

@@ -7,7 +7,7 @@ import { getDictionary } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.nav.stats}${t.common.titleSuffix}` };
+  return { title: t.nav.stats };
 }
 
 /** Gerüst ohne Datenzugriff; die Datenbausteine prüfen den Zugriff selbst. */
@@ -17,12 +17,12 @@ export default async function StatsPage() {
     <div className="flex flex-col gap-10">
       <div className="flex items-center justify-between gap-4">
         <h1 className="type-display text-3xl">{t.nav.stats}</h1>
-        <Suspense fallback={<StreakChipSkeleton />}>
+        <Suspense fallback={<StreakChipSkeleton t={t.streak} />}>
           <StatsStreak />
         </Suspense>
       </div>
 
-      <Suspense fallback={<StatsOverviewSkeleton />}>
+      <Suspense fallback={<StatsOverviewSkeleton t={t.stats} />}>
         <StatsOverview />
       </Suspense>
     </div>

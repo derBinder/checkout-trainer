@@ -18,7 +18,7 @@ import { getDictionary } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.nav.settings}${t.common.titleSuffix}` };
+  return { title: t.nav.settings };
 }
 
 /** Gerüst ohne Datenzugriff; die Datenbausteine prüfen den Zugriff selbst. */
@@ -45,7 +45,7 @@ export default async function SettingsPage() {
       </SettingsSection>
 
       <SettingsSection title={t.settings.extraCards.title}>
-        <Suspense fallback={<ExtraCardsSkeleton />}>
+        <Suspense fallback={<ExtraCardsSkeleton t={t.settings.extraCards} />}>
           <ExtraCardsField />
         </Suspense>
       </SettingsSection>
@@ -62,7 +62,7 @@ export default async function SettingsPage() {
         <SignOutButton />
       </SettingsSection>
 
-      <Suspense fallback={<DeleteAccountSectionSkeleton />}>
+      <Suspense fallback={<DeleteAccountSectionSkeleton title={t.settings.deleteAccount.title} />}>
         <DeleteAccountSection />
       </Suspense>
 

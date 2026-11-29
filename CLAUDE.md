@@ -18,7 +18,7 @@ Zweisprachige Web-App auf Deutsch und Englisch. Dartspieler lernen damit Checkou
 
 - Next.js 16 mit App Router, TypeScript und `src/`
 - shadcn/ui und lucide-react
-- Better Auth mit E-Mail und Passwort und dem Admin-Plugin
+- Better Auth mit E-Mail und Passwort, ohne Admin-Plugin. Die Rolle ist ein eigenes Feld in `additionalFields`.
 - Drizzle ORM mit Postgres. Lokal und in Tests läuft PGlite, produktiv Neon über `pg`.
 - ts-fsrs und Vitest
 - Vercel Web Analytics und Speed Insights, eingebunden im Root-Layout
@@ -58,9 +58,15 @@ Lokal bleibt `DATABASE_URL` leer. Die App nutzt dann PGlite unter `.data/pglite`
 - `src/i18n/` enthält die Mehrsprachigkeit:
   - `locales.ts` mit den Sprachen und `paths.ts` mit den Sprachpfaden
   - `dictionaries/` mit `de.ts` und `en.ts`. `de.ts` ist die Quelle des Typs `Dictionary`.
-  - `dictionaries/index.ts` mit `DICTIONARIES`
+  - `dictionaries/errors-de.ts` und `errors-en.ts` mit `errors` und `titleSuffix`. `de.ts` und `en.ts` übernehmen sie, `global-error.tsx` lädt nur diese.
+  - `dictionaries/index.ts` mit `DICTIONARIES`, nur für den Server und für Tests
   - `server.ts` mit `getDictionary()`, `getLocale()`, `requestLocale()` und `localeRedirectPath()`
   - `client.tsx` mit `useDictionary()`, `useLocale()` und `useLocalePath()`
+  - `context.tsx` mit dem Context für Sprache und Wörterbuch, ohne Wörterbuch-Import
+  - `providers/de.tsx` und `providers/en.tsx` laden je nur ihr Wörterbuch
+  - `locale-provider.tsx` mit `LocaleProviderFor`. Das Sprach-Layout wählt damit den Provider der Sprache, per `next/dynamic`, damit jede Seite nur eine Sprache lädt.
+  - `i18n-provider.tsx` mit `I18nProvider`, über `client.tsx` erreichbar. Er lädt beide Wörterbücher und ist nur für Tests da. App-Code nutzt `useDictionary()`, das Layout `LocaleProviderFor`. Der Test `bundle-split.test.ts` schlägt an, wenn Client-Code beide Wörterbücher lädt.
+  - Seiten liefern in `generateMetadata` nur `{ title: t.x.metaTitle }`. Den Zusatz ` · Checkout-Trainer` setzt das Titel-Template im Sprach-Layout. `not-found.tsx` hängt ihn von Hand an.
   - Der Test `no-hardcoded-text.test.ts` schlägt bei harten Texten in der Oberfläche an.
 - Umleitungen in Server Actions und Zugriffsprüfungen laufen nur über `localeRedirectPath()`. Ein nacktes `redirect('/today')` wechselt ohne Hinweis die Sprache.
 
@@ -122,15 +128,27 @@ Der Auftraggeber hat diesen Ablauf dauerhaft freigegeben und will ihn nicht jede
 - Jede Arbeit läuft in einem eigenen Worktree unter `.claude/worktrees/`. Er wird aus dem frischen Stand auf GitHub angelegt, mit `git fetch origin` und `git worktree add --no-track -b <branch> .claude/worktrees/<name> origin/<basis>`. Das Hauptverzeichnis bleibt sauber auf `main`. Nach dem letzten Merge eines Branches Worktree und lokalen Branch aus dem Hauptverzeichnis entfernen.
 - Alle Texte auf GitHub sind englisch. Das gilt für Issues, PRs, Kommentare, Labels, Release-Notizen, Commit-Nachrichten und Branch-Namen. Entwürfe und Pläne unter `docs/` bleiben deutsch. Keine Attributionszeilen.
 - Issues werden nie über Schlüsselwörter geschlossen. Kein `Closes`, `Fixes` oder `Resolves` vor einer Issue-Nummer, weder in PR-Texten noch in Commit-Nachrichten. In PRs nach `develop`, dem Standard-Branch, würden sie das Issue vor dem Livegang schließen. Verweise immer als `Refs #<nr>` schreiben. Geschlossen wird nach dem Deploy per `gh`, siehe Release Schritt 6.
-- Merge-Konflikte immer mit dem Skill `resolving-merge-conflicts` lösen, also mit `/resolving-merge-conflicts`. Nie von Hand oder per Skript. Danach die drei Prüfungen ausführen.
+- Nach dem Lösen von Merge-Konflikten die drei Prüfungen ausführen.
 
 ### Code-Review
 
-Vor jedem Merge von neuem Code läuft `/code-review` mit Stufe `high` aus dem Skill `code-review`:
+Vor jedem Merge von neuem Code läuft `/code-review` mit Stufe `high` aus dem Skill `code-review`.
+
+Jedes Review bewertet nach Googles Code-Review-Standard. Dem Skill wird dazu dieser Auftrag im Wortlaut mitgegeben:
+
+> Review this diff using Google's code review standard. First: does it improve overall code health? Then list blockers and optional nits separately
+
+Das Ergebnis geht in dieser Form an den Auftraggeber:
+
+- Zuerst das Urteil, ob der Diff die Code-Gesundheit insgesamt verbessert, mit kurzer Begründung.
+- Danach getrennt die Blocker, die vor dem Merge behoben sein müssen.
+- Danach getrennt die optionalen Nits.
+
+Ablauf:
 
 1. Im Worktree des Branches `git fetch origin` ausführen.
 2. Das Review mit `high origin/<ziel>...HEAD` starten. Das Ziel ist `develop` für Features und `main` für Hotfixes. Nie `@{upstream}` verwenden. Das ist nach dem Push der Branch selbst und ergibt einen leeren Diff.
-3. Gibt es Findings, legt Claude sie dem Auftraggeber vor und wartet auf seine Entscheidung, welche behoben werden.
+3. Gibt es Findings, legt Claude sie dem Auftraggeber vor und wartet auf seine Entscheidung, welche behoben werden. Das gilt auch für Blocker.
 4. Korrekturen kommen als neue Commits auf den Branch. Danach läuft das Review nur über diese Commits. `git log --first-parent --no-merges --format=%h <Commit vor den Korrekturen>..HEAD` listet sie. Liegt kein Merge im Bereich, läuft das Review über `high <Commit vor den Korrekturen>..HEAD`. Sonst läuft es über jeden Korrektur-Commit einzeln mit `high <sha>^..<sha>`.
 5. Neue Findings gehen wieder an den Auftraggeber. Ohne Findings das Ergebnis melden und weitermachen.
 
@@ -186,7 +204,7 @@ Wo CI läuft, wird nur gemergt, wenn `gh pr checks <pr> --watch` mit Exit-Code 0
    - Unmittelbar vor dem Merge `git fetch origin` und `git rev-list --count origin/main..origin/develop` ausführen. Ist die Zahl größer als 0, aber CI wurde übersprungen, ist `develop` erst nach dem Öffnen weitergegangen. Dann den PR mit `gh pr close` schließen und mit `gh pr reopen` wieder öffnen, damit CI mit dem aktuellen Stand läuft. Das Ergebnis abwarten.
    - Dann mergen, **ohne** `--delete-branch`, weil der Kopf des PRs `main` ist. Mit dem Schalter würde `gh` trotzdem mergen und erst danach am Löschen von `main` scheitern, das die Schutzregel verweigert. Die Fehlermeldung heißt dann nicht, dass der Merge ausblieb.
    - Danach im Hauptverzeichnis `git fetch origin develop:develop`. Jetzt ist `git rev-list --count origin/develop..origin/main` 0.
-   - Meldet GitHub Konflikte, weil `develop` inzwischen weiter ist, den PR schließen. Stattdessen `merge/<version>-into-develop` aus `origin/main` anlegen und `origin/develop` hineinmergen. Die Konflikte mit `/resolving-merge-conflicts` lösen, die Prüfungen ausführen und einen PR nach `develop` mit CI und Label `release` öffnen. Mergen mit `--delete-branch`.
+   - Meldet GitHub Konflikte, weil `develop` inzwischen weiter ist, den PR schließen. Stattdessen `merge/<version>-into-develop` aus `origin/main` anlegen und `origin/develop` hineinmergen. Die Konflikte lösen, die Prüfungen ausführen und einen PR nach `develop` mit CI und Label `release` öffnen. Mergen mit `--delete-branch`.
 6. **Issues schließen.** Jedes Issue aus Schritt 1 mit `gh issue close <nr> -R derBinder/checkout-trainer --comment "Released in v<version> (#<pr>) and deployed to production."` schließen. Ein geschlossenes Issue heißt, dass die Änderung live ist. Dann das Ergebnis melden mit Issues, PRs, Version und Deploy.
 
 ### Hotfix
@@ -198,7 +216,7 @@ Nur für Fehler in der Produktion, die nicht auf den nächsten Release warten so
 3. Weiter wie Release Schritt 4 bis 6. Ausnahme in Schritt 5: Ist gerade ein Release-Branch offen, entfällt die Rückführung von `main` nach `develop`. Der Hotfix geht stattdessen in diesen Release-Branch:
    - Beide Seiten ändern die Version, deshalb gibt es immer einen Konflikt in `package.json` und `package-lock.json`.
    - `merge/<hotfix-version>-into-release-<version>` aus `origin/release/<version>` im eigenen Worktree anlegen und `origin/hotfix/<hotfix-version>` hineinmergen.
-   - Den Konflikt mit `/resolving-merge-conflicts` zugunsten der Release-Version lösen, die Prüfungen ausführen und pushen.
+   - Den Konflikt zugunsten der Release-Version lösen, die Prüfungen ausführen und pushen.
    - PR nach `release/<version>` mit Label `release` und ohne CI, weil der folgende Release-PR nach `main` das Ergebnis prüft. Die Konfliktlösung wird reviewt wie im Abschnitt Code-Review. Mergen mit `--delete-branch`.
    - Danach den Hotfix-Branch auf GitHub mit `gh api -X DELETE repos/derBinder/checkout-trainer/git/refs/heads/hotfix/<hotfix-version>` löschen und beide Worktrees und lokalen Branches entfernen.
    - `develop` bekommt den Hotfix mit der Rückführung von `main` nach `develop` nach diesem Release.
