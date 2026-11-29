@@ -6,7 +6,8 @@ import { getDictionary, getLocale } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
-  return { title: `${t.errors.notFound.title}${t.common.titleSuffix}` };
+  // Das Sprach-Layout ist das Root-Layout, sein Titel-Template gilt auch hier.
+  return { title: t.errors.notFound.title };
 }
 
 /**
