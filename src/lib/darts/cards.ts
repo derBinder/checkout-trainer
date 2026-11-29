@@ -14,7 +14,7 @@ import {
   isChartRest,
   referenceRoute,
 } from '@/lib/darts/reference'
-import { bestSetup, rankCheckouts } from '@/lib/darts/scoring'
+import { bestSetup, oneDartFinisher, rankCheckouts } from '@/lib/darts/scoring'
 
 /** Folgeweg; route kann ein geteilter Weg sein ("16/8", "D16/D20"). */
 export type FollowText =
@@ -114,9 +114,14 @@ const NEIGHBOURS: Record<number, [number, number]> = { 20: [1, 5], 19: [7, 3] }
 
 const fmt = (route: Steps): string[] => route.map(formatStep)
 
-function setupFollow(rest: number, darts: 1 | 2): FollowText {
+/** Der beste Stellwurf als Text der Karte. */
+function setupText(rest: number, darts: 1 | 2 | 3): { throws: string[]; leaves: number } {
   const setup = bestSetup(rest, darts)
-  return { kind: 'setup', throws: fmt(setup.throws), leaves: setup.leaves }
+  return { throws: fmt(setup.throws), leaves: setup.leaves }
+}
+
+function setupFollow(rest: number, darts: 1 | 2): FollowText {
+  return { kind: 'setup', ...setupText(rest, darts) }
 }
 
 /**
@@ -127,9 +132,8 @@ function setupFollow(rest: number, darts: 1 | 2): FollowText {
  */
 function followAfterSingle(rest: number, darts: 1 | 2): FollowText {
   if (darts === 1) {
-    if (rest === 50) return { kind: 'finish', route: ['Bull'] }
-    if (rest % 2 === 0 && rest <= 40) return { kind: 'finish', route: [`D${rest / 2}`] }
-    return setupFollow(rest, 1)
+    const finisher = oneDartFinisher(rest)
+    return finisher ? { kind: 'finish', route: [formatDart(finisher)] } : setupFollow(rest, 1)
   }
   const two = chartTwoDarts(rest)
   if (two) return { kind: 'finish', route: fmt(two) }
@@ -283,8 +287,7 @@ function singleDoubleCard(n: number): MissCard {
 }
 
 function overCard(rest: number): OverCard {
-  const setup = bestSetup(rest, 3)
-  return { id: `o-${rest}`, kind: 'over', rest, setup: { throws: fmt(setup.throws), leaves: setup.leaves } }
+  return { id: `o-${rest}`, kind: 'over', rest, setup: setupText(rest, 3) }
 }
 
 /**
@@ -299,8 +302,7 @@ function twoDartCard(rest: number): TwoDartCard | null {
 
 function cardsOfRest(rest: number): Card[] {
   if (isBogey(rest)) {
-    const setup = bestSetup(rest, 3)
-    return [{ id: `b-${rest}`, kind: 'bogey', rest, setup: { throws: fmt(setup.throws), leaves: setup.leaves } }]
+    return [{ id: `b-${rest}`, kind: 'bogey', rest, setup: setupText(rest, 3) }]
   }
   const best = referenceRoute(rest)
   if (!best) throw new Error(`Kein Referenzweg für Rest ${rest}`)

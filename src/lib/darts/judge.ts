@@ -1,12 +1,15 @@
 import type { Card } from '@/lib/darts/cards'
 import { isBogey } from '@/lib/darts/checkouts'
-import { dartValue, expandSteps, formatDart, parseDart, parseSteps, routeTotal, type Dart } from '@/lib/darts/model'
+import { expandSteps, formatDart, formatRoute, parseDart, parseSteps, routeTotal, type Dart } from '@/lib/darts/model'
 import {
   compareRoutesBy,
   compareSetups,
   halvings,
   leaveTier,
+  oneDartFinisher,
   tripleMisses,
+  triples,
+  unsavedTriples,
   type Setup,
 } from '@/lib/darts/scoring'
 
@@ -157,7 +160,7 @@ function judgeRoute(rest: number, best: string[][], good: string[][], darts: str
   if (best.some((r) => key(r) === k)) return { code: 'best' }
   if (good.some((r) => key(r) === k)) return { code: 'alternative' }
   const parsed = darts.map(parseDart)
-  const total = parsed.reduce((sum, d) => sum + dartValue(d), 0)
+  const total = routeTotal(parsed)
   if (total !== rest) return { code: 'noCheckout', detail: { kind: 'total', total, rest } }
   if (parsed.at(-1)?.ring !== 'D') return { code: 'noCheckout', detail: { kind: 'notDouble' } }
   // Bei geteiltem Ziel gibt es zwei beste Wege: verglichen wird mit dem auf dasselbe Doppel.
@@ -177,8 +180,11 @@ function judgeRoute(rest: number, best: string[][], good: string[][], darts: str
 
 const single = (d: Dart) => formatDart({ ring: 'S', n: d.n })
 const isSmall = (d: Dart) => d.ring === 'D' || d.n === 25
-const countTriples = (route: Dart[]) => route.filter((d) => d.ring === 'T').length
-const join = (route: Dart[]) => route.map(formatDart).join(' · ')
+/** Das Doppel als Text ("D16", "Bull"), null ohne Ein-Dart-Finish. */
+const finisherText = (leave: number) => {
+  const d = oneDartFinisher(leave)
+  return d ? formatDart(d) : null
+}
 
 /** Das Single, nach dem auf dem eingegebenen Weg kein Finish bleibt, und das des besten Wegs, nach dem eines bleibt. */
 function missOf(entered: Dart[], best: Dart[]): Miss | undefined {
@@ -192,10 +198,9 @@ function missOf(entered: Dart[], best: Dart[]): Miss | undefined {
   const kept = bestMisses.find((m) => m.index === lost.index) ?? bestMisses[0]
   // Dasselbe Single auf beiden Wegen (nur die Reihenfolge ist anders) wäre kein Vergleich.
   if (!kept || single(best[kept.index]) === lostSingle) return { single: lostSingle }
-  const double = finisher(kept.left)
   return {
     single: lostSingle,
-    best: { single: single(best[kept.index]), left: kept.left, double: double ? formatDart(double) : null },
+    best: { single: single(best[kept.index]), left: kept.left, double: finisherText(kept.left) },
   }
 }
 
@@ -203,7 +208,7 @@ function missOf(entered: Dart[], best: Dart[]): Miss | undefined {
 function coverOf(entered: Dart[], best: Dart[]): Extract<RouteWhy, { reason: 'covered' }>['cover'] | undefined {
   const i = best.findIndex((d, k) => formatDart(d) !== formatDart(entered[k] ?? d))
   if (i === -1 || best[i].ring !== 'T' || !entered[i] || formatDart(entered[i]) !== single(best[i])) return undefined
-  return { triple: formatDart(best[i]), afterTriple: join(best.slice(i + 1)), afterSingle: join(entered.slice(i + 1)) }
+  return { triple: formatDart(best[i]), afterTriple: formatRoute(best.slice(i + 1)), afterSingle: formatRoute(entered.slice(i + 1)) }
 }
 
 /** Übersetzt das entscheidende Kriterium der Rangfolge in den Grund für die Anzeige. */
@@ -231,18 +236,11 @@ function routeWhy(entered: Dart[], best: Dart[]): RouteWhy {
   if (small && entered.slice(0, -1).filter(isSmall).length > best.slice(0, -1).filter(isSmall).length) {
     return { reason: 'smallField', field: formatDart(small) }
   }
-  const lost = (route: Dart[]) => tripleMisses(route).filter((m) => !m.saved).length
-  const miss = lost(entered) > lost(best) ? missOf(entered, best) : undefined
+  const miss = unsavedTriples(entered) > unsavedTriples(best) ? missOf(entered, best) : undefined
   if (miss) return { reason: 'unsaved', miss }
-  if (countTriples(entered) > countTriples(best)) return { reason: 'triples' }
+  if (triples(entered) > triples(best)) return { reason: 'triples' }
   if (entered[entered.length - 1].n === 25 && halvings(best[best.length - 1]) > 0) return { reason: 'bull' }
   return { reason: 'reference' }
-}
-
-/** Das Doppel, mit dem ein Rest in einem Dart fällt, sonst null. */
-function finisher(leave: number): Dart | null {
-  if (leave === 50) return { ring: 'D', n: 25 }
-  return leaveTier(leave) <= 1 ? { ring: 'D', n: leave / 2 } : null
 }
 
 /** Übersetzt das entscheidende Kriterium der Rangfolge in den Grund für die Anzeige. */
@@ -258,7 +256,9 @@ function setupReason(entered: Setup, best: Setup): SetupReason {
       return tier === 3 ? 'noTwoDartFinish' : tier === 2 ? 'fewerDarts' : 'preferred'
     }
     case 'preferred':
-      return halvings(finisher(best.leaves)!) > halvings(finisher(entered.leaves)!) ? 'halvings' : 'preferredOrder'
+      return halvings(oneDartFinisher(best.leaves)!) > halvings(oneDartFinisher(entered.leaves)!)
+        ? 'halvings'
+        : 'preferredOrder'
     case 'halvings':
       return 'halvings'
     case 'bull':
@@ -290,18 +290,14 @@ function judgeSetup(rest: number, throws: string[], darts: string[]): Verdict {
   if (isBogey(leaves)) return { code: 'setupBogey', detail: { kind: 'leavesBogey', leaves } }
   const best = throws.map(parseDart)
   const bestLeaves = rest - routeTotal(best)
-  const double = (leave: number) => {
-    const d = finisher(leave)
-    return d ? formatDart(d) : null
-  }
   return {
     code: 'setupOther',
     detail: {
       kind: 'setupOther',
       leaves,
       bestLeaves,
-      double: double(leaves),
-      bestDouble: double(bestLeaves),
+      double: finisherText(leaves),
+      bestDouble: finisherText(bestLeaves),
       reason: setupReason({ throws: entered, leaves }, { throws: best, leaves: bestLeaves }),
     },
   }
