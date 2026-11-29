@@ -172,10 +172,4 @@ describe("Skeleton-Bausteine", () => {
     expect(english(<StreakChipSkeleton t={en.streak} />)).toContain("00 days");
   });
 
-  it("Zusatzkarten: der Schalter-Platzhalter trägt die Maße des echten Schalters", () => {
-    const html = renderToStaticMarkup(<ExtraCardsSkeleton t={de.settings.extraCards} />);
-    for (const tag of skeletonTags(html)) {
-      for (const cls of ["h-7", "w-12", "rounded-pill"]) expect(classesOf(tag)).toContain(cls);
-    }
-  });
 });

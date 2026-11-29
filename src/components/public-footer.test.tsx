@@ -6,10 +6,11 @@ import { dictionaryFor } from "@/i18n/dictionaries";
 import { PublicFooter } from "./public-footer";
 
 describe("PublicFooter", () => {
-  it("verlinkt die Rechtsseiten in der Sprache der Seite und zeigt den Schalter", () => {
-    // Nur der Sprachschalter ist eine Client-Insel und liest den Provider des Root-Layouts.
+  it("verlinkt die Rechtsseiten in der Sprache aus den Props und zeigt den Schalter", () => {
+    // Nur der Sprachschalter ist eine Client-Insel und liest den Provider des Root-Layouts. Der Provider
+    // steht bewusst auf Deutsch: Die Links dürfen nur der übergebenen Sprache folgen.
     render(
-      <I18nProvider locale="en">
+      <I18nProvider locale="de">
         <PublicFooter t={dictionaryFor("en").legal} locale="en" />
       </I18nProvider>,
     );
