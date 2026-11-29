@@ -64,6 +64,7 @@ describe("StatsOverview", () => {
         { cardId: "r-7", state: State.Learning, scheduledDays: 0, introducedAt, due },
       ],
       logs: [again("r-7"), again("r-7"), again("r-5")],
+      streakDays: [],
     });
     render(await StatsOverview(), { wrapper });
 
@@ -93,6 +94,7 @@ describe("StatsOverview", () => {
       ],
       // Ein einzelnes „Nochmal“ erklärt keinen Stand „sicher“: kein Datum erfinden.
       logs: [again("r-5")],
+      streakDays: [],
     });
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-16T10:00:00Z"));
@@ -138,6 +140,7 @@ describe("StatsOverview", () => {
     queries.loadStatsData.mockResolvedValue({
       states: [{ cardId: "r-5", state: card!.state, scheduledDays: card!.scheduledDays, introducedAt, due: card!.due }],
       logs,
+      streakDays: [],
     });
     request.lang = locale;
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -168,6 +171,7 @@ describe("StatsOverview", () => {
         row("r-8", "2026-11-16T23:30:00Z"), // 00:30 in Berlin, also morgen
       ],
       logs: [],
+      streakDays: [],
     });
     const person = userEvent.setup();
     render(await StatsOverview(), { wrapper });
@@ -183,7 +187,7 @@ describe("StatsOverview", () => {
   });
 
   it("lässt die schwierigsten Reste weg, solange es kein „Nochmal“ gab", async () => {
-    queries.loadStatsData.mockResolvedValue({ states: [], logs: [] });
+    queries.loadStatsData.mockResolvedValue({ states: [], logs: [], streakDays: [] });
     render(await StatsOverview(), { wrapper });
     expect(screen.getByText("neu").nextElementSibling?.textContent).toBe("169");
     expect(screen.queryByRole("heading", { name: "Am schwierigsten" })).toBeNull();
@@ -194,7 +198,7 @@ describe("Prognose", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-13T10:00:00Z"));
-    queries.loadStatsData.mockResolvedValue({ states: [], logs: [] });
+    queries.loadStatsData.mockResolvedValue({ states: [], logs: [], streakDays: [] });
   });
 
   it("nennt den Tag, an dem alle Karten begonnen sind", async () => {
