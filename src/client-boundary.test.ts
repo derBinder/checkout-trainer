@@ -1,15 +1,16 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /**
- * Schutz für das Client-Bundle: Kein "use client"-Modul darf `@/lib/cards` erreichen, auch nicht über
+ * Schutz für das Client-Bundle: Kein "use client"-Modul darf `@/lib/cards` oder die Kartendatei erreichen, auch nicht über
  * Umwege. Sonst landen alle Karten (`cards.generated.json`) im Browser und im Gerüst. `server-only` geht
  * in `cards.ts` nicht, weil `scripts/check-concurrency.ts` die Datei per tsx lädt.
  */
 
 const SRC = resolve(__dirname);
-const FORBIDDEN = join(SRC, "lib/cards.ts");
+const FORBIDDEN = new Set([join(SRC, "lib/cards.ts"), join(SRC, "data/cards.generated.json")]);
 const EXTENSIONS = [".ts", ".tsx", "/index.ts", "/index.tsx"];
 
 function sourceFiles(dir: string): string[] {
@@ -20,18 +21,38 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
+function parse(source: string): ts.SourceFile {
+  return ts.createSourceFile("module.tsx", source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX);
+}
+
+/** Direktive am Modulanfang, etwa "use client"; Kommentare davor zählen nicht. */
 function hasDirective(source: string, directive: "use client" | "use server"): boolean {
-  return new RegExp(`^\\s*(?:\\/\\/[^\\n]*\\n\\s*|\\/\\*[\\s\\S]*?\\*\\/\\s*)*["']${directive}["']`).test(source);
+  for (const statement of parse(source).statements) {
+    if (!ts.isExpressionStatement(statement) || !ts.isStringLiteral(statement.expression)) return false;
+    if (statement.expression.text === directive) return true;
+  }
+  return false;
 }
 
 /** Pfade der Importe, die zur Laufzeit bleiben; `import type` und `export type` fallen weg. */
 function valueImports(source: string): string[] {
   const specs: string[] = [];
-  for (const [, clause, spec] of source.matchAll(/(?:^|\n)\s*(?:import|export)\s+([^;]*?)\s*from\s*["']([^"']+)["']/g)) {
-    if (!/^type\s/.test(clause)) specs.push(spec);
-  }
-  for (const [, spec] of source.matchAll(/(?:^|\n)\s*import\s*["']([^"']+)["']/g)) specs.push(spec);
-  for (const [, spec] of source.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g)) specs.push(spec);
+  const visit = (node: ts.Node) => {
+    if (ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly && ts.isStringLiteral(node.moduleSpecifier)) {
+      specs.push(node.moduleSpecifier.text);
+    } else if (ts.isExportDeclaration(node) && !node.isTypeOnly && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+      specs.push(node.moduleSpecifier.text);
+    } else if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      node.arguments[0] &&
+      ts.isStringLiteral(node.arguments[0])
+    ) {
+      specs.push(node.arguments[0].text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(parse(source));
   return specs;
 }
 
@@ -40,7 +61,7 @@ function resolveImport(from: string, spec: string): string | null {
   if (spec.startsWith("@/")) base = join(SRC, spec.slice(2));
   else if (spec.startsWith(".")) base = resolve(dirname(from), spec);
   else return null;
-  if (/\.tsx?$/.test(base) && existsSync(base)) return base;
+  if (/\.(tsx?|json)$/.test(base) && existsSync(base)) return base;
   return EXTENSIONS.map((ext) => base + ext).find((path) => existsSync(path)) ?? null;
 }
 
@@ -48,8 +69,8 @@ function resolveImport(from: string, spec: string): string | null {
 function pathToForbidden(start: string): string[] | null {
   const seen = new Set<string>();
   const walk = (file: string, trail: string[]): string[] | null => {
-    if (file === FORBIDDEN) return trail;
-    if (seen.has(file)) return null;
+    if (FORBIDDEN.has(file)) return trail;
+    if (seen.has(file) || file.endsWith(".json")) return null;
     seen.add(file);
     const source = readFileSync(file, "utf8");
     // Server Actions erreicht der Client nur als Referenz, ihr Code bleibt auf dem Server.
@@ -76,6 +97,23 @@ describe("Client-Grenze", () => {
       'const lazy = import("./lazy");',
     ].join("\n");
     expect(valueImports(source)).toEqual(["@/lib/darts/checkouts", "./utils", "./side-effect.css", "./lazy"]);
+  });
+
+  it("liest auch Module ohne Semikolons und mehrzeilige Importe", () => {
+    const source = [
+      "export type Props = { a: string }",
+      'export { CARDS } from "@/lib/cards"',
+      "import {",
+      "  type Level,",
+      "  levelOf,",
+      '} from "@/lib/stats"',
+    ].join("\n");
+    expect(valueImports(source)).toEqual(["@/lib/cards", "@/lib/stats"]);
+  });
+
+  it("verbietet auch die Kartendatei selbst", () => {
+    const json = resolveImport(join(SRC, "components/x.tsx"), "@/data/cards.generated.json");
+    expect(json === null ? false : FORBIDDEN.has(json)).toBe(true);
   });
 
   it("findet einen Weg über mehrere Module", () => {
