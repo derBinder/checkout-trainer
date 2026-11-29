@@ -17,3 +17,20 @@ export function authErrorMessage(error: AuthError, t: Dictionary["auth"]): strin
   if (error.code && t.byCode[error.code]) return t.byCode[error.code];
   return t.fallback;
 }
+
+/**
+ * Ein Aufruf von `authClient`: null bei Erfolg, sonst der Text für die Oberfläche.
+ * Scheitert schon die Verbindung, kommt `noConnection`.
+ */
+export async function authRequest(
+  call: () => Promise<{ error: AuthError | null }>,
+  t: Dictionary["auth"],
+  noConnection = t.noConnection,
+): Promise<string | null> {
+  try {
+    const { error } = await call();
+    return error ? authErrorMessage(error, t) : null;
+  } catch {
+    return noConnection;
+  }
+}

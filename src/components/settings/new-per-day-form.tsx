@@ -1,8 +1,10 @@
 "use client";
 
-import { createContext, use, useLayoutEffect, useState, useTransition } from "react";
+import { createContext, use } from "react";
 import { updateNewPerDay } from "@/app/[lang]/(app)/settings/actions";
+import { FormMessage } from "@/components/form/form-message";
 import { type FieldSpec } from "@/components/form/form-values";
+import { useActionMessage } from "@/components/form/use-action-message";
 import { useFieldErrors } from "@/components/form/use-field-errors";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,36 +33,20 @@ const NewPerDayFieldProps = createContext<FieldProps | null>(null);
  */
 export function NewPerDayForm({ children }: { children: React.ReactNode }) {
   const t = useDictionary();
-  const [pending, startTransition] = useTransition();
-  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  // Beim Zurückkehren (Activity) ist die Rückmeldung weg, eine ungespeicherte Eingabe bleibt.
+  const { message, pending, run, clear } = useActionMessage();
   const { errors, fieldProps, errorId, validateForm } = useFieldErrors(FIELDS);
-
-  // Next.js hält die Seite beim Verlassen mit ihrem Zustand vor (Activity): Die
-  // Rückmeldung zum letzten Speichern soll beim Zurückkehren nicht stehen bleiben.
-  // Eine noch nicht gespeicherte Eingabe bleibt.
-  useLayoutEffect(() => () => setMessage(null), []);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     // Das Feld lädt noch: nichts zu speichern.
     if (!event.currentTarget.elements.namedItem("newPerDay")) return;
-    setMessage(null);
+    clear();
     if (!validateForm(event.currentTarget)) return;
     const value = Number(
       String(new FormData(event.currentTarget).get("newPerDay")).trim(),
     );
-    startTransition(async () => {
-      try {
-        const result = await updateNewPerDay(value);
-        setMessage(
-          result.ok
-            ? { text: t.settings.newPerDay.saved, ok: true }
-            : { text: t.auth.fallback, ok: false },
-        );
-      } catch {
-        setMessage({ text: t.auth.noConnection, ok: false });
-      }
-    });
+    run(() => updateNewPerDay(value), t.settings.newPerDay.saved);
   }
 
   return (
@@ -86,14 +72,7 @@ export function NewPerDayForm({ children }: { children: React.ReactNode }) {
         <Button type="submit" variant="secondary" size="xl" disabled={pending}>
           {t.settings.newPerDay.save}
         </Button>
-        {message ? (
-          <p
-            role={message.ok ? "status" : "alert"}
-            className={message.ok ? "text-sm text-muted-foreground" : "text-sm text-destructive"}
-          >
-            {message.text}
-          </p>
-        ) : null}
+        <FormMessage message={message} />
       </div>
     </form>
   );

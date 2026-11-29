@@ -1,11 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { type FieldSpec } from "@/components/form/form-values";
-import { PasswordInput } from "@/components/form/password-input";
-import { PasswordStrength } from "@/components/form/password-strength";
+import { NewPasswordField } from "@/components/form/new-password-field";
 import { useFieldErrors } from "@/components/form/use-field-errors";
+import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -17,14 +17,13 @@ import { Input } from "@/components/ui/input";
 import { useDictionary, useLocalePath } from "@/i18n/client";
 import { ROUTES } from "@/i18n/paths";
 import { authClient } from "@/lib/auth/client";
-import { MIN_PASSWORD_LENGTH } from "@/lib/auth/constants";
 import {
   emailSchema,
   nameSchema,
   newPasswordSchema,
   normalizeEmail,
 } from "@/lib/validation/schemas";
-import { authErrorMessage } from "./auth-error";
+import { authRequest } from "./auth-error";
 
 const FIELDS: FieldSpec[] = [
   { name: "name", schema: nameSchema },
@@ -38,26 +37,17 @@ export function RegisterForm() {
   const t = useDictionary();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [password, setPassword] = useState("");
   const { errors, fieldProps, errorId, validateForm, reset } = useFieldErrors(FIELDS);
-  const passwordProps = fieldProps("password", "password-hint");
-  // Neuer Schlüssel beim Verbergen: Das Passwort startet wieder verborgen.
-  const [fieldsKey, setFieldsKey] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
-
-  // Next.js hält die Seite nach der Registrierung versteckt vor (Activity). Das
-  // Passwort soll dort nicht stehen bleiben: Beim Verbergen alles zurücksetzen.
-  useLayoutEffect(() => {
-    const form = formRef.current;
-    return () => {
-      form?.reset();
-      reset();
-      setPassword("");
-      setFieldsKey((key) => key + 1);
+  // Next.js hält die Seite nach der Registrierung versteckt vor (Activity).
+  const { fieldsKey } = useResetOnHide(
+    reset,
+    () => {
       setError(null);
       setPending(false);
-    };
-  }, [reset]);
+    },
+    formRef,
+  );
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,22 +55,21 @@ export function RegisterForm() {
     const form = new FormData(event.currentTarget);
     setPending(true);
     setError(null);
-    try {
-      const { error } = await authClient.signUp.email({
-        name: String(form.get("name")).trim(),
-        email: normalizeEmail(String(form.get("email"))),
-        password: String(form.get("password")),
-      });
-      if (error) {
-        setError(authErrorMessage(error, t.auth));
-        setPending(false);
-        return;
-      }
-      router.replace(localePath(ROUTES.pending));
-    } catch {
-      setError(t.auth.noConnection);
+    const message = await authRequest(
+      () =>
+        authClient.signUp.email({
+          name: String(form.get("name")).trim(),
+          email: normalizeEmail(String(form.get("email"))),
+          password: String(form.get("password")),
+        }),
+      t.auth,
+    );
+    if (message) {
+      setError(message);
       setPending(false);
+      return;
     }
+    router.replace(localePath(ROUTES.pending));
   }
 
   return (
@@ -118,20 +107,12 @@ export function RegisterForm() {
         </Field>
         <Field>
           <FieldLabel htmlFor="password">{t.signUp.password}</FieldLabel>
-          <PasswordInput
+          <NewPasswordField
             key={fieldsKey}
             id="password"
             name="password"
-            autoComplete="new-password"
-            minLength={MIN_PASSWORD_LENGTH}
-            required
-            {...passwordProps}
-            onChange={(event) => {
-              passwordProps.onChange(event);
-              setPassword(event.currentTarget.value);
-            }}
+            {...fieldProps("password", "password-hint")}
           />
-          <PasswordStrength id="password-hint" value={password} />
           <FieldError id={errorId("password")}>{errors.password}</FieldError>
         </Field>
       </FieldGroup>
