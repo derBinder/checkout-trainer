@@ -43,6 +43,13 @@
       "when": 1795956454410,
       "tag": "0005_swift_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795990314818,
+      "tag": "0006_backfill_streak_days",
+      "breakpoints": true
     }
   ]
 }

@@ -1,12 +1,12 @@
 import { and, eq, gte, lte, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
-import { cardState, practiceDay, reviewLog, user } from "@/lib/db/schema";
+import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
 import { cardById, cardOrderFor } from "@/lib/cards";
 import { EXTRA_SELECT, extraCardsOf } from "@/lib/extra-cards-db";
 import { isCardOn, NO_EXTRA_CARDS, type ExtraCards } from "@/lib/extra-cards";
 import { rate, type Rating, type SrsState } from "@/lib/srs/fsrs";
 import { buildQueue, effectiveNewLimit, type NewCardAllowance } from "@/lib/srs/queue";
-import { dayEnd, dayStart } from "@/lib/time";
+import { dayEnd, dayKey, dayStart } from "@/lib/time";
 
 type QueueUser = { id: string; newPerDay: number };
 
@@ -167,36 +167,24 @@ export async function applyReview(
     }
 
     await tx.insert(reviewLog).values({ userId: u.id, cardId, rating, reviewedAt: now });
+    // Die Serie liest nur die Tagestabelle, nicht review_log.
+    await tx.insert(streakDay).values({ userId: u.id, day: dayKey(now) }).onConflictDoNothing();
     return { ok: true };
   });
 }
 
-/** Berliner Tage (`YYYY-MM-DD`), an denen der Nutzer geübt hat. */
-async function loadPracticeDays(db: Db, userId: string): Promise<string[]> {
-  const rows = await db.select({ day: practiceDay.day }).from(practiceDay).where(eq(practiceDay.userId, userId));
+/** Berliner Tage (`YYYY-MM-DD`) mit mindestens einer Bewertung oder Übung, ohne Reihenfolge: genug für die Serie. */
+export async function loadStreakDays(db: Db, userId: string): Promise<string[]> {
+  const rows = await db.select({ day: streakDay.day }).from(streakDay).where(eq(streakDay.userId, userId));
   return rows.map((r) => r.day);
 }
 
 /**
- * Berliner Tage (`YYYY-MM-DD`) mit mindestens einer Bewertung oder Übung, ohne Reihenfolge: genug für
- * die Serie, ohne den ganzen Verlauf zu laden. Ein Tag mit beidem steht doppelt darin, die Serie bildet
- * daraus eine Menge. reviewed_at ist UTC ohne Zeitzone gespeichert.
- */
-export async function loadStreakDays(db: Db, userId: string): Promise<string[]> {
-  const day = sql<string>`to_char((${reviewLog.reviewedAt} at time zone 'UTC') at time zone 'Europe/Berlin', 'YYYY-MM-DD')`;
-  const [rows, practiced] = await Promise.all([
-    db.selectDistinct({ day }).from(reviewLog).where(eq(reviewLog.userId, userId)),
-    loadPracticeDays(db, userId),
-  ]);
-  return [...rows.map((r) => r.day), ...practiced];
-}
-
-/**
- * Rohdaten für die Statistik: alle Lernstände und Bewertungen eines Nutzers, seine Übungstage für die Serie
+ * Rohdaten für die Statistik: alle Lernstände und Bewertungen eines Nutzers, seine Tage für die Serie
  * und die Zahlen der Warteschlange für die Prognose, aus denselben Lernständen.
  */
 export async function loadStatsData(db: Db, u: QueueUser, now: Date) {
-  const [states, logs, practiceDays, settings] = await Promise.all([
+  const [states, logs, streakDays, settings] = await Promise.all([
     db
       .select({
         cardId: cardState.cardId,
@@ -213,9 +201,9 @@ export async function loadStatsData(db: Db, u: QueueUser, now: Date) {
       .where(eq(reviewLog.userId, u.id))
       // Die id entscheidet bei gleicher Zeit: restDates spielt die Bewertungen in dieser Reihenfolge ab.
       .orderBy(reviewLog.reviewedAt, reviewLog.id),
-    loadPracticeDays(db, u.id),
+    loadStreakDays(db, u.id),
     loadQueueSettings(db, u),
   ]);
   const { unseenCount, newLeftToday } = queueFromRows(states, settings.allowance, now, settings.extras);
-  return { states, logs, practiceDays, unseenCount, newLeftToday };
+  return { states, logs, streakDays, unseenCount, newLeftToday };
 }
