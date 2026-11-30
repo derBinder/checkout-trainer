@@ -1,0 +1,5 @@
+# Erzeugt, nie von Hand ändern
+src/data/cards.generated.json
+drizzle/
+AGENTS.md
+package-lock.json
