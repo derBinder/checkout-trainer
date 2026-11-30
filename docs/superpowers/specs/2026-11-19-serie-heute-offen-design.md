@@ -10,11 +10,11 @@ Das Serien-Schildchen zeigt, ob die Serie heute schon verlängert wurde. Wer ein
 
 ## Zustände
 
-| Zustand          | Bedingung                                                           | Darstellung                                                             |
-| ---------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| heute verlängert | Serie ≥ 1, heute mindestens eine Bewertung                          | wie bisher: `bg-accent text-accent-foreground`, „5 Tage Serie“          |
-| heute offen      | Serie ≥ 1, heute keine Bewertung, nicht pausiert (gestern bewertet) | Hellgelb: `bg-streak-open text-streak-open-foreground`, „5 Tage Serie“  |
-| pausiert         | wie bisher                                                          | wie bisher: `bg-muted text-muted-foreground`, „5 Tage Serie · pausiert“ |
+| Zustand | Bedingung | Darstellung |
+|---|---|---|
+| heute verlängert | Serie ≥ 1, heute mindestens eine Bewertung | wie bisher: `bg-accent text-accent-foreground`, „5 Tage Serie“ |
+| heute offen | Serie ≥ 1, heute keine Bewertung, nicht pausiert (gestern bewertet) | Hellgelb: `bg-streak-open text-streak-open-foreground`, „5 Tage Serie“ |
+| pausiert | wie bisher | wie bisher: `bg-muted text-muted-foreground`, „5 Tage Serie · pausiert“ |
 
 „Heute“ ist der Berliner Tag (`dayKey`), wie bei der Zählung. Ohne Serie (0 Tage) bleibt das Schildchen weg. Es gilt überall, wo das Schildchen steht („Heute“ und „Statistik“).
 

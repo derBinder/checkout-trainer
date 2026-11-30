@@ -37,14 +37,14 @@ Die Änderung ist gescheitert, auch wenn sie technisch läuft, wenn:
 
 Vom Auftraggeber anhand eines Entwurfs bestätigt (`.superpowers/brainstorm/6222-1794471238/content/geruest-und-skeleton.html`).
 
-| Seite         | Sofort da (Gerüst)                                                                                       | Per Skeleton (Nutzerdaten)                                                                                                                                     |
-| ------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Heute         | Titel, Beschriftungen „fällig" und „neu", leere Fortschrittsleiste                                       | Serien-Schildchen, die zwei Zahlen, Fortschrittstext mit Prozent, Füllung der Leiste, der Knopf „Lernen" bzw. der Fertig-Zustand mit „Weitere 5 Karten lernen" |
-| Lernen        | Kopfzeile mit Schließen-Kreuz, leere Fortschrittslinie                                                   | Zähler „7 / 20", die Karte (Beschriftung, Zahl, Felder), der Knopf unten                                                                                       |
-| Statistik     | Titel, die drei Beschriftungen mit Legende, das Raster mit den Zahlen 2 bis 170 in neutraler Darstellung | Serien-Schildchen, die drei Zähler, die Einfärbung der Rasterfelder, die Liste der schwierigsten Reste, die Inhalte der Detailansicht je Rest                  |
-| Einstellungen | Titel, alle Abschnittsüberschriften, Darstellungs-Umschalter, die Formulare für Passwort, Abmelden       | Der gespeicherte Wert „Neue Karten pro Tag", der Abschnitt „Konto löschen" (für das Betreiberkonto ausgeblendet)                                               |
-| Verwaltung    | Titel                                                                                                    | Die Nutzerliste (nur für den Betreiber, sonst Umleitung auf `/heute`)                                                                                          |
-| Navigation    | Die drei Einträge Heute, Statistik, Einstellungen                                                        | Der vierte Eintrag „Verwaltung" für das Betreiberkonto                                                                                                         |
+| Seite | Sofort da (Gerüst) | Per Skeleton (Nutzerdaten) |
+|---|---|---|
+| Heute | Titel, Beschriftungen „fällig" und „neu", leere Fortschrittsleiste | Serien-Schildchen, die zwei Zahlen, Fortschrittstext mit Prozent, Füllung der Leiste, der Knopf „Lernen" bzw. der Fertig-Zustand mit „Weitere 5 Karten lernen" |
+| Lernen | Kopfzeile mit Schließen-Kreuz, leere Fortschrittslinie | Zähler „7 / 20", die Karte (Beschriftung, Zahl, Felder), der Knopf unten |
+| Statistik | Titel, die drei Beschriftungen mit Legende, das Raster mit den Zahlen 2 bis 170 in neutraler Darstellung | Serien-Schildchen, die drei Zähler, die Einfärbung der Rasterfelder, die Liste der schwierigsten Reste, die Inhalte der Detailansicht je Rest |
+| Einstellungen | Titel, alle Abschnittsüberschriften, Darstellungs-Umschalter, die Formulare für Passwort, Abmelden | Der gespeicherte Wert „Neue Karten pro Tag", der Abschnitt „Konto löschen" (für das Betreiberkonto ausgeblendet) |
+| Verwaltung | Titel | Die Nutzerliste (nur für den Betreiber, sonst Umleitung auf `/heute`) |
+| Navigation | Die drei Einträge Heute, Statistik, Einstellungen | Der vierte Eintrag „Verwaltung" für das Betreiberkonto |
 
 Regeln für Skeletons:
 

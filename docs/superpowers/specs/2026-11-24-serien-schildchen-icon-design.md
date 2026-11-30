@@ -8,11 +8,11 @@ Das Serien-Schildchen auf „Heute“ und „Statistik“ zeigt ein Icon und dah
 
 ## Anzeige
 
-| Zustand          | Icon aus `lucide-react` | Text    | Farbe                                        |
-| ---------------- | ----------------------- | ------- | -------------------------------------------- |
-| heute verlängert | `Flame`, gefüllt        | 12 Tage | `bg-accent text-accent-foreground`           |
-| heute noch offen | `Flame`, nur Umriss     | 12 Tage | `bg-streak-open text-streak-open-foreground` |
-| pausiert         | `Pause`                 | 12 Tage | `bg-muted text-muted-foreground`             |
+| Zustand | Icon aus `lucide-react` | Text | Farbe |
+|---|---|---|---|
+| heute verlängert | `Flame`, gefüllt | 12 Tage | `bg-accent text-accent-foreground` |
+| heute noch offen | `Flame`, nur Umriss | 12 Tage | `bg-streak-open text-streak-open-foreground` |
+| pausiert | `Pause` | 12 Tage | `bg-muted text-muted-foreground` |
 
 - Deutsch steht „1 Tag“ und „12 Tage“, englisch „1 day“ und „12 days“.
 - Der Zusatz „· pausiert“ ist nicht mehr sichtbar.

@@ -64,13 +64,13 @@ Von oben nach unten:
 
 ### Ergebnisstufen
 
-| Stufe                      | Bedingung                                                                                                              | Darstellung                                   |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Bester Weg                 | Eingabe entspricht dem besten Weg der Karte                                                                            | dunkel mit Gelb, „genau richtig“              |
-| Alternative                | Eingabe entspricht einer Alternative der Karte oder dem Weg „mit 2 Darts“                                              | hellgelb, „auch richtig“                      |
+| Stufe | Bedingung | Darstellung |
+|---|---|---|
+| Bester Weg | Eingabe entspricht dem besten Weg der Karte | dunkel mit Gelb, „genau richtig“ |
+| Alternative | Eingabe entspricht einer Alternative der Karte oder dem Weg „mit 2 Darts“ | hellgelb, „auch richtig“ |
 | Geht, aber nicht empfohlen | Eingabe checkt den Rest regelgerecht (Summe stimmt, letzter Dart ist ein Doppel oder Bull), ist aber keiner der obigen | hellgelb, „Finish stimmt, Weg ist schlechter“ |
-| Geht nicht auf             | Summe stimmt nicht oder der letzte Dart ist kein Doppel                                                                | hellrot                                       |
-| Ist checkbar               | „Nicht checkbar“ gewählt, der Rest ist aber checkbar                                                                   | hellrot                                       |
+| Geht nicht auf | Summe stimmt nicht oder der letzte Dart ist kein Doppel | hellrot |
+| Ist checkbar | „Nicht checkbar“ gewählt, der Rest ist aber checkbar | hellrot |
 
 Bogey- und Fehlwurf-Karten haben eigene Stufen, siehe Kartenarten.
 

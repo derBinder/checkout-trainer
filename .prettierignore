@@ -3,3 +3,5 @@ src/data/cards.generated.json
 drizzle/
 AGENTS.md
 package-lock.json
+# Archivierte Entwürfe und Pläne bleiben, wie sie geschrieben wurden
+docs/superpowers/

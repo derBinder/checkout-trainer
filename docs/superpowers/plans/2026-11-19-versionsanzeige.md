@@ -28,14 +28,12 @@
 ### Task 1: Versionszeile in den Einstellungen
 
 **Files:**
-
 - Modify: `src/i18n/dictionaries/de.ts` (Block `settings`), `src/i18n/dictionaries/en.ts` (Block `settings`)
 - Create: `src/components/settings/app-version.tsx`
 - Modify: `src/app/[lang]/(app)/settings/page.tsx` (letztes Kind von `SETTINGS_BODY`, nach `DeleteAccountSection`)
 - Test: `src/components/settings/app-version.test.tsx` (neu, erste Zeile `// @vitest-environment jsdom`)
 
 **Interfaces:**
-
 - Produces: `settings.version: (v: string) => string` in beiden Wörterbüchern; `AppVersion({ label }: { label: (v: string) => string })` aus `@/components/settings/app-version`.
 
 - [ ] **Step 1: Failing test schreiben** (`app-version.test.tsx`)
@@ -44,8 +42,8 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { DICTIONARIES } from "@/i18n/dictionaries";
 import { version } from "../../../package.json";
+import { DICTIONARIES } from "@/i18n/dictionaries";
 import { AppVersion } from "./app-version";
 
 describe("AppVersion", () => {
@@ -66,7 +64,7 @@ Run: `npx vitest run src/components/settings/app-version.test.tsx`
 Expected: FAIL (`AppVersion` bzw. `settings.version` fehlt)
 
 - [ ] **Step 3: Umsetzen**
-  - `de.ts` und `en.ts`: `version: (v: string) => \`Version ${v}\``im Block`settings`.
+  - `de.ts` und `en.ts`: `version: (v: string) => \`Version ${v}\`` im Block `settings`.
   - `app-version.tsx` (ohne `"use client"`): `import { version } from "../../../package.json";` und `AppVersion` rendert `<p className="text-sm text-muted-foreground">{label(version)}</p>`.
   - `page.tsx`: `<AppVersion label={t.settings.version} />` als letztes Element in `SETTINGS_BODY`.
 

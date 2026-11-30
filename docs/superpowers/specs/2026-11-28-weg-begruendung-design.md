@@ -30,16 +30,16 @@ Geht, aber nicht empfohlen        Geht auch mit 2 Darts
 
 Verglichen wird mit dem besten Weg der Karte. Bei geteiltem Ziel gibt es zwei beste Wege, dann zählt der auf dasselbe Doppel wie die Eingabe, sonst der erste. Eine Zählung über alle 338 Karten mit Weg und alle 83.082 gültigen Wege, die weder bester Weg noch Alternative sind:
 
-| Entscheidend                                          | Anteil     | Text                                                 |
-| ----------------------------------------------------- | ---------- | ---------------------------------------------------- |
-| Der beste Weg braucht weniger Darts                   | 73.294     | „Geht auch mit 2 Darts“                              |
-| Das Doppel des besten Wegs lässt sich öfter halbieren | 7.144      | „D16 lässt sich öfter halbieren als D20“             |
-| Der eingegebene Weg endet auf dem Bull                | rund 1.300 | „Bull lässt sich nicht halbieren, D16 schon“         |
-| Gleich viele Halbierungen, höheres Doppel             | 215        | „D20 geht vor D12“                                   |
-| Ein Triple, nach dessen Single kein Finish bleibt     | 324        | „Single statt Triple lässt kein Finish“              |
-| Mehr Triples                                          | 20         | „Braucht mehr Triples“                               |
-| Gleiche Darts, nur die Reihenfolge der Felder         | selten     | „Gleiche Darts, das höhere Feld zuerst“              |
-| Die Rangfolge sieht keinen Nachteil                   | rund 2.000 | „Der Checkout stimmt, empfohlen ist ein anderer Weg“ |
+| Entscheidend | Anteil | Text |
+|---|---|---|
+| Der beste Weg braucht weniger Darts | 73.294 | „Geht auch mit 2 Darts“ |
+| Das Doppel des besten Wegs lässt sich öfter halbieren | 7.144 | „D16 lässt sich öfter halbieren als D20“ |
+| Der eingegebene Weg endet auf dem Bull | rund 1.300 | „Bull lässt sich nicht halbieren, D16 schon“ |
+| Gleich viele Halbierungen, höheres Doppel | 215 | „D20 geht vor D12“ |
+| Ein Triple, nach dessen Single kein Finish bleibt | 324 | „Single statt Triple lässt kein Finish“ |
+| Mehr Triples | 20 | „Braucht mehr Triples“ |
+| Gleiche Darts, nur die Reihenfolge der Felder | selten | „Gleiche Darts, das höhere Feld zuerst“ |
+| Die Rangfolge sieht keinen Nachteil | rund 2.000 | „Der Checkout stimmt, empfohlen ist ein anderer Weg“ |
 
 Die letzte Zeile betrifft nur Reste von 41 bis 170. Dort kommt der beste Weg aus der Referenztabelle, und die Rangfolge der App ordnet manche Eingaben gleich oder besser ein, etwa S16 D20 statt T16 D4 bei Rest 56. Die App kennt den Grund der Tabelle nicht und behauptet deshalb keinen. Der Text sagt nur, dass ein anderer Weg empfohlen ist, und nennt den eingegebenen nicht mehr „schlechter“. Bis Rest 40 kommt dieser Fall nicht vor.
 
