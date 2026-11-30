@@ -33,13 +33,7 @@ import { describe, expect, it } from "vitest";
 
 const SRC = join(import.meta.dirname, "..");
 
-const SCANNED = [
-  "app",
-  "components",
-  "lib/validation",
-  "lib/auth/constants.ts",
-  "lib/darts/cards.ts",
-];
+const SCANNED = ["app", "components", "lib/validation", "lib/auth/constants.ts", "lib/darts/cards.ts"];
 // shadcn-Bausteine ohne eigene Texte.
 const SKIPPED = ["components/ui"];
 
@@ -134,9 +128,9 @@ export function hardcodedTexts(source: string): string[] {
 
 describe("stripComments", () => {
   it("entfernt Block-, JSX- und Zeilenkommentare", () => {
-    expect(
-      stripComments('<p>{/* Größe */}</p>\nconst a = 1; // Prüfung\n/* Hinweis:\n Länge */ const b = 2;'),
-    ).toBe("<p></p>\nconst a = 1; \n  const b = 2;");
+    expect(stripComments("<p>{/* Größe */}</p>\nconst a = 1; // Prüfung\n/* Hinweis:\n Länge */ const b = 2;")).toBe(
+      "<p></p>\nconst a = 1; \n  const b = 2;",
+    );
   });
 
   it("lässt Adressen mit // stehen", () => {
@@ -148,7 +142,7 @@ describe("hardcodedTexts", () => {
   it("A: findet JSX-Text, auch über mehrere Zeilen", () => {
     expect(hardcodedTexts("<p>Hallo Welt</p>")).toEqual(["A: Hallo Welt"]);
     expect(hardcodedTexts("<p>\n  Noch offen:\n  {count}\n</p>")).toEqual(["A: Noch offen:"]);
-    expect(hardcodedTexts("<Button variant=\"ghost\">Save</Button>")).toEqual(["A: Save"]);
+    expect(hardcodedTexts('<Button variant="ghost">Save</Button>')).toEqual(["A: Save"]);
   });
 
   it("A: übergeht Ausdrücke, Leerraum, kurze Zeichen, Feldnamen und Code", () => {
@@ -166,7 +160,7 @@ describe("hardcodedTexts", () => {
           "const [error, setError] = useState<string | null>(null); const [open, setOpen] = useState<boolean>(false);",
           "if (count > limit) return { ok: false };",
           "function f(a: Set<number>, used: ReadonlySet<string>): Map<string, number> {}",
-          "type T = Array<string> | Pick<Card, \"rest\">;",
+          'type T = Array<string> | Pick<Card, "rest">;',
           "function g(): Promise<string> { return x; }",
         ].join("\n"),
       ),
@@ -193,7 +187,7 @@ describe("hardcodedTexts", () => {
           "const run = async (): Promise<void> => {};",
           "function h(): Map<string, number> { return m; }\nexport function Page({ a, b }: Props<Item>) {}",
           "const list = items.filter((i) => i > 0).map(({ id }) => id);",
-          "type Props = Readonly<{ a: number }> & Pick<Card, \"id\">;",
+          'type Props = Readonly<{ a: number }> & Pick<Card, "id">;',
           "<ul>{items.map((item) => <li key={item.id}>{item.name}</li>)}</ul>",
           "<p>{n}</p>",
         ].join("\n"),
@@ -207,9 +201,10 @@ describe("hardcodedTexts", () => {
         `<button aria-label="Close" title={"Hint"} />\n<input placeholder='Name' />\n<img alt={\`Logo\`} />\n<Field label="Rest" />`,
       ),
     ).toEqual(["B: aria-label Close", "B: title Hint", "B: placeholder Name", "B: alt Logo", "B: label Rest"]);
-    expect(
-      hardcodedTexts('export const metadata = { title: "Today", description: "Learn routes." };'),
-    ).toEqual(["B: title Today", "B: description Learn routes."]);
+    expect(hardcodedTexts('export const metadata = { title: "Today", description: "Learn routes." };')).toEqual([
+      "B: title Today",
+      "B: description Learn routes.",
+    ]);
     expect(hardcodedTexts('<button aria-label={visible ? "Hide" : `Show ${name}`} />')).toEqual([
       "B: aria-label Hide",
       "B: aria-label Show",

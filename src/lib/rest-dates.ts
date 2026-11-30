@@ -36,7 +36,8 @@ export function restDates({ states, logs }: RestDatesInput): Record<number, Rest
     let replayed: SrsState | null = null;
     for (const log of logsByCard.get(s.cardId) ?? []) {
       replayed = rate(replayed, log.rating as Rating, log.reviewedAt);
-      known = levelOf(replayed.state, replayed.scheduledDays) === "known" ? (known ?? dayKey(log.reviewedAt)) : undefined;
+      known =
+        levelOf(replayed.state, replayed.scheduledDays) === "known" ? (known ?? dayKey(log.reviewedAt)) : undefined;
     }
     if (known && levelOf(s.state, s.scheduledDays) === "known") entry.known = known;
     dates[card.rest] = entry;

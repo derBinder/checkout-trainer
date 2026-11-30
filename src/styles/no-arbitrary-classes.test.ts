@@ -65,11 +65,13 @@ describe("arbitraryClasses", () => {
   it("allows bracketed variants and ordinary code", () => {
     expect(
       arbitraryClasses(
-        '"[&_svg]:size-4 data-[side=bottom]:border-t *:[svg:not([class*=\'size-\'])]:size-6 has-data-[icon=inline-end]:pr-2"',
+        "\"[&_svg]:size-4 data-[side=bottom]:border-t *:[svg:not([class*='size-'])]:size-6 has-data-[icon=inline-end]:pr-2\"",
       ),
     ).toEqual([]);
     expect(
-      arbitraryClasses(`querySelectorAll('meta[name="theme-color"]'); closest("[data-rest]"); "rounded-pill h-13 text-numeral"`),
+      arbitraryClasses(
+        `querySelectorAll('meta[name="theme-color"]'); closest("[data-rest]"); "rounded-pill h-13 text-numeral"`,
+      ),
     ).toEqual([]);
   });
 });
@@ -78,9 +80,7 @@ describe("source files", () => {
   it("use no arbitrary Tailwind values", () => {
     const offenders = sourceFiles(SRC)
       .filter((file) => relative(SRC, file) !== SELF)
-      .flatMap((file) =>
-        arbitraryClasses(readFileSync(file, "utf8")).map((word) => `${relative(SRC, file)}: ${word}`),
-      );
+      .flatMap((file) => arbitraryClasses(readFileSync(file, "utf8")).map((word) => `${relative(SRC, file)}: ${word}`));
     expect(offenders).toEqual([]);
   });
 });

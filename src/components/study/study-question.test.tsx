@@ -3,13 +3,14 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useReducer } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "@/i18n/client";
+import { de } from "@/i18n/dictionaries/de";
 import { cardById } from "@/lib/cards";
 import { checkFor, type Answer } from "@/lib/darts/judge";
-import { de } from "@/i18n/dictionaries/de";
 import { cardView } from "./card-view";
 import { initInput, inputReducer } from "./route-input";
-import { QuestionFooter, StudyQuestion, fixedDarts } from "./study-question";
-import { I18nProvider } from "@/i18n/client";
+import { fixedDarts, QuestionFooter, StudyQuestion } from "./study-question";
+
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale="de">{children}</I18nProvider>;

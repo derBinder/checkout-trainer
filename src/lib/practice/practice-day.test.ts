@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/lib/db";
 import { streakDay, user } from "@/lib/db/schema";
 import { createTestDb } from "@/lib/db/test-db";

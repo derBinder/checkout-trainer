@@ -77,12 +77,12 @@ describe("StatsOverview", () => {
     expect(screen.getByRole("button", { name: "5, sicher, schwierig" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "6, neu" })).toBeTruthy();
 
-    const hardest = screen.getByRole("heading", { name: "Am schwierigsten" })
-      .nextElementSibling as HTMLElement;
-    expect(within(hardest).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "72× „Nochmal“",
-      "51× „Nochmal“",
-    ]);
+    const hardest = screen.getByRole("heading", { name: "Am schwierigsten" }).nextElementSibling as HTMLElement;
+    expect(
+      within(hardest)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["72× „Nochmal“", "51× „Nochmal“"]);
   });
 
   it("nennt im Detailblatt das Lerndatum, aber kein Sicher-seit-Datum, das der Verlauf nicht trägt", async () => {
@@ -123,37 +123,42 @@ describe("StatsOverview", () => {
   it.each([
     ["de", "gelernt am", "sicher seit", "fällig am", "sicher"],
     ["en", "learned on", "known since", "due on", "known"],
-  ] as const)("nennt im Detailblatt gelernt am und sicher seit im Format der Sprache (%s)", async (locale, learnedOn, knownSince, dueOn, level) => {
-    // Bewertungen und gespeicherter Stand aus demselben rate()-Verlauf: der Verlauf trägt „sicher“.
-    const logs: { cardId: string; rating: number; reviewedAt: Date }[] = [];
-    const levels: string[] = [];
-    let card: SrsState | null = null;
-    let at = introducedAt;
-    for (let i = 0; i < 6; i++) {
-      card = rate(card, 3, at);
-      logs.push({ cardId: "r-5", rating: 3, reviewedAt: at });
-      levels.push(levelOf(card.state, card.scheduledDays));
-      at = new Date(Math.max(card.due.getTime(), at.getTime() + 86_400_000));
-    }
-    expect(levels.at(-1)).toBe("known");
-    const knownDay = dayKey(logs[levels.indexOf("known")].reviewedAt);
-    queries.loadStatsData.mockResolvedValue({
-      states: [{ cardId: "r-5", state: card!.state, scheduledDays: card!.scheduledDays, introducedAt, due: card!.due }],
-      logs,
-      streakDays: [],
-    });
-    request.lang = locale;
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-16T10:00:00Z"));
-    const person = userEvent.setup();
-    render(await StatsOverview(), { wrapper: wrapperFor(locale) });
+  ] as const)(
+    "nennt im Detailblatt gelernt am und sicher seit im Format der Sprache (%s)",
+    async (locale, learnedOn, knownSince, dueOn, level) => {
+      // Bewertungen und gespeicherter Stand aus demselben rate()-Verlauf: der Verlauf trägt „sicher“.
+      const logs: { cardId: string; rating: number; reviewedAt: Date }[] = [];
+      const levels: string[] = [];
+      let card: SrsState | null = null;
+      let at = introducedAt;
+      for (let i = 0; i < 6; i++) {
+        card = rate(card, 3, at);
+        logs.push({ cardId: "r-5", rating: 3, reviewedAt: at });
+        levels.push(levelOf(card.state, card.scheduledDays));
+        at = new Date(Math.max(card.due.getTime(), at.getTime() + 86_400_000));
+      }
+      expect(levels.at(-1)).toBe("known");
+      const knownDay = dayKey(logs[levels.indexOf("known")].reviewedAt);
+      queries.loadStatsData.mockResolvedValue({
+        states: [
+          { cardId: "r-5", state: card!.state, scheduledDays: card!.scheduledDays, introducedAt, due: card!.due },
+        ],
+        logs,
+        streakDays: [],
+      });
+      request.lang = locale;
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-11-16T10:00:00Z"));
+      const person = userEvent.setup();
+      render(await StatsOverview(), { wrapper: wrapperFor(locale) });
 
-    await person.click(screen.getByRole("button", { name: new RegExp(`^5, ${level}`) }));
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain(`${learnedOn} ${formatDate(dayKey(introducedAt), locale)}`);
-    expect(dialog.textContent).toContain(`${knownSince} ${formatDate(knownDay, locale)}`);
-    expect(dialog.textContent).toContain(`${dueOn} ${formatDate(dayKey(card!.due), locale)}`);
-  });
+      await person.click(screen.getByRole("button", { name: new RegExp(`^5, ${level}`) }));
+      const dialog = await screen.findByRole("dialog");
+      expect(dialog.textContent).toContain(`${learnedOn} ${formatDate(dayKey(introducedAt), locale)}`);
+      expect(dialog.textContent).toContain(`${knownSince} ${formatDate(knownDay, locale)}`);
+      expect(dialog.textContent).toContain(`${dueOn} ${formatDate(dayKey(card!.due), locale)}`);
+    },
+  );
 
   it("zählt für „heute fällig“ den Berliner Tag, nicht die Uhrzeit", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });

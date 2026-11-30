@@ -1,7 +1,7 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { getActiveUser } from "@/lib/auth/guard";
+import { db } from "@/lib/db";
 import { applyReview, type ReviewResult } from "./queries";
 
 export async function submitReview(input: {

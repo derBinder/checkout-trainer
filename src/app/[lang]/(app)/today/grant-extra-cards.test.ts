@@ -1,15 +1,15 @@
-import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { createTestDb } from "@/lib/db/test-db";
+import { beforeEach, describe, expect, it } from "vitest";
+import { cardOrderFor } from "@/lib/cards";
 import type { Db } from "@/lib/db";
 import { cardState, user, type UserStatus } from "@/lib/db/schema";
-import { cardOrderFor } from "@/lib/cards";
+import { createTestDb } from "@/lib/db/test-db";
 import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
+import { applyReview, loadQueue } from "@/lib/review/queries";
+import { EXTRA_NEW_MAX, EXTRA_NEW_STEP, grantExtraNewCards } from "./grant-extra-cards";
 
 /** Lernreihenfolge ohne Zusatzkarten, wie sie jedes Konto anfangs hat. */
 const CARD_ORDER = cardOrderFor(NO_EXTRA_CARDS);
-import { applyReview, loadQueue } from "@/lib/review/queries";
-import { EXTRA_NEW_MAX, EXTRA_NEW_STEP, grantExtraNewCards } from "./grant-extra-cards";
 
 const now = new Date("2026-11-11T10:00:00Z");
 const farFuture = new Date("2030-01-01T00:00:00Z");
@@ -116,7 +116,10 @@ describe("grantExtraNewCards", () => {
   it("caps the extra cards of one day at 50", async () => {
     await addUser(0);
     await seedStates(CARD_ORDER.slice(0, EXTRA_NEW_MAX - EXTRA_NEW_STEP), now);
-    await db.update(user).set({ extraNewDay: "2026-11-11", extraNewCount: EXTRA_NEW_MAX - EXTRA_NEW_STEP }).where(eq(user.id, "u1"));
+    await db
+      .update(user)
+      .set({ extraNewDay: "2026-11-11", extraNewCount: EXTRA_NEW_MAX - EXTRA_NEW_STEP })
+      .where(eq(user.id, "u1"));
     // 45 granted and learned: one more grant reaches 50.
     expect(await grantExtraNewCards(db, "u1", now)).toEqual({ ok: true });
     expect(await stored()).toEqual({ day: "2026-11-11", count: EXTRA_NEW_MAX });

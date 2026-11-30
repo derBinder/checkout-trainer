@@ -4,23 +4,15 @@ import { useRef, useState } from "react";
 import { authRequest } from "@/components/auth/auth-error";
 import { FormMessage, type Message } from "@/components/form/form-message";
 import { type FieldSpec } from "@/components/form/form-values";
-import { PasswordInput } from "@/components/form/password-input";
 import { NewPasswordField } from "@/components/form/new-password-field";
+import { PasswordInput } from "@/components/form/password-input";
 import { useFieldErrors } from "@/components/form/use-field-errors";
 import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { useDictionary } from "@/i18n/client";
 import { authClient } from "@/lib/auth/client";
-import {
-  currentPasswordSchema,
-  newPasswordSchema,
-} from "@/lib/validation/schemas";
+import { currentPasswordSchema, newPasswordSchema } from "@/lib/validation/schemas";
 
 const FIELDS: FieldSpec[] = [
   { name: "currentPassword", schema: currentPasswordSchema },
@@ -31,8 +23,7 @@ export function ChangePasswordForm() {
   const t = useDictionary();
   const [message, setMessage] = useState<Message>(null);
   const [pending, setPending] = useState(false);
-  const { errors, fieldProps, errorId, validateForm, reset } =
-    useFieldErrors(FIELDS);
+  const { errors, fieldProps, errorId, validateForm, reset } = useFieldErrors(FIELDS);
   const formRef = useRef<HTMLFormElement>(null);
   // Next.js hält die Seite beim Verlassen mit ihrem Zustand vor (Activity). Nach
   // einem erfolgreichen Ändern leert `clear` die Felder genauso.
@@ -70,13 +61,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form
-      ref={formRef}
-      method="post"
-      noValidate
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-8"
-    >
+    <form ref={formRef} method="post" noValidate onSubmit={handleSubmit} className="flex flex-col gap-8">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="currentPassword">{t.settings.password.current}</FieldLabel>
@@ -88,9 +73,7 @@ export function ChangePasswordForm() {
             required
             {...fieldProps("currentPassword")}
           />
-          <FieldError id={errorId("currentPassword")}>
-            {errors.currentPassword}
-          </FieldError>
+          <FieldError id={errorId("currentPassword")}>{errors.currentPassword}</FieldError>
         </Field>
         <Field>
           <FieldLabel htmlFor="newPassword">{t.settings.password.new}</FieldLabel>
@@ -100,9 +83,7 @@ export function ChangePasswordForm() {
             name="newPassword"
             {...fieldProps("newPassword", "newPassword-hint")}
           />
-          <FieldError id={errorId("newPassword")}>
-            {errors.newPassword}
-          </FieldError>
+          <FieldError id={errorId("newPassword")}>{errors.newPassword}</FieldError>
         </Field>
       </FieldGroup>
       <div className="flex flex-col gap-3">

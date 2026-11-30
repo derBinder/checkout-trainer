@@ -44,9 +44,7 @@ function setupText(follow: Extract<FollowText, { kind: "setup" }>, t: T): string
 /** Ein Fall „Nur Single getroffen“ in Kurzform: „Nur S20“ / „101: T17 · Bull“. */
 function singleCaseNote(c: SingleCase, t: T): Note {
   const text =
-    c.follow.kind === "finish"
-      ? `${c.newRest}: ${joinDarts(c.follow.route)}`
-      : t.card.setUp(setupText(c.follow, t));
+    c.follow.kind === "finish" ? `${c.newRest}: ${joinDarts(c.follow.route)}` : t.card.setUp(setupText(c.follow, t));
   return { title: t.card.only(c.hit), text };
 }
 

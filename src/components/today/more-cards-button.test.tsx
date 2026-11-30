@@ -70,9 +70,7 @@ describe("MoreCardsButton", () => {
   it("meldet eine fehlende Verbindung", async () => {
     learnMoreCards.mockRejectedValue(new Error("offline"));
     await clickButton();
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Keine Verbindung. Versuche es erneut.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Keine Verbindung. Versuche es erneut.");
   });
 
   it("sperrt den Knopf und zeigt den Fortschritt, solange die Anfrage läuft", async () => {
@@ -98,9 +96,7 @@ describe("MoreCardsButton", () => {
   it("meldet auf Englisch den Grund und die fehlende Verbindung", async () => {
     learnMoreCards.mockResolvedValue({ ok: false, reason: "cap" });
     await clickButton("en", "Study 5 more cards");
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "No more cards are possible today. Carry on tomorrow.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("No more cards are possible today. Carry on tomorrow.");
     cleanup();
 
     learnMoreCards.mockRejectedValue(new Error("offline"));

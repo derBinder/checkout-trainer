@@ -27,11 +27,7 @@ function RestCells({
   placeholder?: boolean;
 }) {
   return (
-    <ol
-      aria-label={t.gridLabel}
-      aria-hidden={placeholder || undefined}
-      className="grid grid-cols-10 gap-1"
-    >
+    <ol aria-label={t.gridLabel} aria-hidden={placeholder || undefined} className="grid grid-cols-10 gap-1">
       {RESTS.map((rest) => (
         // Reste unter 10 beginnen in der dritten Spalte, damit jede Reihe bei einer Zehnerzahl anfängt.
         <li key={rest} className={cn(rest === MIN_REST && "col-start-3")}>
@@ -61,14 +57,7 @@ export function RestGrid({
       cell={(rest) => {
         const level = levels[rest];
         const hard = weak.has(rest);
-        const label = [
-          rest,
-          t.levels[level],
-          isBogey(rest) && t.bogey,
-          hard && t.weak,
-        ]
-          .filter(Boolean)
-          .join(", ");
+        const label = [rest, t.levels[level], isBogey(rest) && t.bogey, hard && t.weak].filter(Boolean).join(", ");
         return (
           <button
             type="button"

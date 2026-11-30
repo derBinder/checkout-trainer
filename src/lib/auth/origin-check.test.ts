@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { createTestDb } from "../db/test-db";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "../db";
 import { user } from "../db/schema";
+import { createTestDb } from "../db/test-db";
 import { createAuth } from "./index";
 
 // Better Auth schaltet die Origin-Prüfung unter Vitest ab (isTest() beim
@@ -50,11 +50,7 @@ async function signedInCookie() {
     { origin: APP },
   );
   expect(signUp.status).toBe(200);
-  const signIn = await post(
-    "/sign-in/email",
-    { email: "a@example.test", password: PASSWORD },
-    { origin: APP },
-  );
+  const signIn = await post("/sign-in/email", { email: "a@example.test", password: PASSWORD }, { origin: APP });
   expect(signIn.status).toBe(200);
   return signIn.headers
     .getSetCookie()

@@ -1,7 +1,7 @@
 import {
+  parseThemeSetting,
   THEME_CHOICE_META_ID,
   THEME_STORAGE_KEY,
-  parseThemeSetting,
   themeAttribute,
   themeChoiceColor,
   type ThemeSetting,

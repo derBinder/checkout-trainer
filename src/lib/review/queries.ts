@@ -1,18 +1,16 @@
 import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { cardById, cardOrderFor } from "@/lib/cards";
 import type { Db } from "@/lib/db";
 import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
-import { cardById, cardOrderFor } from "@/lib/cards";
-import { EXTRA_SELECT, extraCardsOf } from "@/lib/extra-cards-db";
 import { isCardOn, NO_EXTRA_CARDS, type ExtraCards } from "@/lib/extra-cards";
+import { EXTRA_SELECT, extraCardsOf } from "@/lib/extra-cards-db";
 import { rate, type Rating, type SrsState } from "@/lib/srs/fsrs";
 import { buildQueue, effectiveNewLimit, type NewCardAllowance } from "@/lib/srs/queue";
 import { dayEnd, dayKey, dayStart } from "@/lib/time";
 
 type QueueUser = { id: string; newPerDay: number };
 
-export type ReviewResult =
-  | { ok: true }
-  | { ok: false; reason: "unknown-card" | "off" | "stale" | "limit" | "invalid" };
+export type ReviewResult = { ok: true } | { ok: false; reason: "unknown-card" | "off" | "stale" | "limit" | "invalid" };
 
 type QueueRow = Pick<typeof cardState.$inferSelect, "cardId" | "due" | "introducedAt">;
 
@@ -52,7 +50,11 @@ async function loadQueueSettings(db: Db, u: QueueUser) {
     .from(user)
     .where(eq(user.id, u.id));
   return {
-    allowance: { newPerDay: u.newPerDay, extraNewDay: extra?.extraNewDay ?? null, extraNewCount: extra?.extraNewCount ?? 0 },
+    allowance: {
+      newPerDay: u.newPerDay,
+      extraNewDay: extra?.extraNewDay ?? null,
+      extraNewCount: extra?.extraNewCount ?? 0,
+    },
     extras: extra ? extraCardsOf(extra) : NO_EXTRA_CARDS,
   };
 }
@@ -79,7 +81,11 @@ export async function loadReviewedToday(db: Db, userId: string, now: Date): Prom
     .selectDistinct({ cardId: reviewLog.cardId })
     .from(reviewLog)
     .where(
-      and(eq(reviewLog.userId, userId), gte(reviewLog.reviewedAt, dayStart(now)), lte(reviewLog.reviewedAt, dayEnd(now))),
+      and(
+        eq(reviewLog.userId, userId),
+        gte(reviewLog.reviewedAt, dayStart(now)),
+        lte(reviewLog.reviewedAt, dayEnd(now)),
+      ),
     );
   return rows.map((r) => r.cardId);
 }
@@ -129,13 +135,7 @@ export async function applyReview(
       const updated = await tx
         .update(cardState)
         .set(stored)
-        .where(
-          and(
-            eq(cardState.userId, u.id),
-            eq(cardState.cardId, cardId),
-            eq(cardState.reps, reps),
-          ),
-        )
+        .where(and(eq(cardState.userId, u.id), eq(cardState.cardId, cardId), eq(cardState.reps, reps)))
         .returning({ cardId: cardState.cardId });
       if (updated.length === 0) return { ok: false, reason: "stale" };
     } else {
@@ -168,7 +168,10 @@ export async function applyReview(
 
     await tx.insert(reviewLog).values({ userId: u.id, cardId, rating, reviewedAt: now });
     // Die Serie liest nur die Tagestabelle, nicht review_log.
-    await tx.insert(streakDay).values({ userId: u.id, day: dayKey(now) }).onConflictDoNothing();
+    await tx
+      .insert(streakDay)
+      .values({ userId: u.id, day: dayKey(now) })
+      .onConflictDoNothing();
     return { ok: true };
   });
 }

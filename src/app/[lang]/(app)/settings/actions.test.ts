@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { createTestDb } from "@/lib/db/test-db";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
+import { createTestDb } from "@/lib/db/test-db";
 import { setNewPerDay } from "./set-new-per-day";
 
 let db: Db;

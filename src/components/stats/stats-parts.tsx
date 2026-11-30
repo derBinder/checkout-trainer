@@ -20,18 +20,12 @@ export const FORECAST_LINE = "text-sm text-muted-foreground";
 const COUNT_ORDER: Level[] = ["known", "learning", "new"];
 
 /** Die drei Zähler, zugleich die Legende des Rasters; value rendert die Zahl je Lernstand. */
-export function LevelCounts({
-  value,
-  t,
-}: {
-  value: (level: Level) => React.ReactNode;
-  t: Dictionary["stats"];
-}) {
+export function LevelCounts({ value, t }: { value: (level: Level) => React.ReactNode; t: Dictionary["stats"] }) {
   return (
     <dl className="grid grid-cols-3 gap-2">
       {COUNT_ORDER.map((level) => (
         <div key={level} className="flex flex-col gap-2">
-          <dt className="type-label order-2 flex items-center gap-1.5 whitespace-nowrap">
+          <dt className="order-2 flex items-center gap-1.5 type-label whitespace-nowrap">
             <span aria-hidden className={cn(LEVEL_SAMPLE, LEVEL_CELL[level])} />
             {t.levels[level]}
           </dt>

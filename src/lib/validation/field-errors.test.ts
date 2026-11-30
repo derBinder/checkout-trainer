@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  fieldErrorsReducer,
-  firstInvalid,
-  initialFieldErrors,
-} from "./field-errors";
+import { fieldErrorsReducer, firstInvalid, initialFieldErrors } from "./field-errors";
 
 describe("fieldErrorsReducer", () => {
   it("zeigt beim Tippen erst nach dem Verlassen einen Hinweis", () => {
@@ -25,9 +21,7 @@ describe("fieldErrorsReducer", () => {
     expect(s.touched).toEqual({ name: true, email: true, password: true });
     expect(s.errors).toEqual({ name: "n", email: null, password: "p" });
     expect(firstInvalid(["name", "email", "password"], s.errors)).toBe("name");
-    expect(fieldErrorsReducer(s, { type: "reset" })).toEqual(
-      initialFieldErrors,
-    );
+    expect(fieldErrorsReducer(s, { type: "reset" })).toEqual(initialFieldErrors);
   });
 });
 

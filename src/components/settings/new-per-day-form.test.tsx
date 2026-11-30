@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { Activity } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/i18n/client";
+
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale="de">{children}</I18nProvider>;
@@ -67,9 +68,7 @@ describe("NewPerDayForm", () => {
     expect(document.activeElement).toBe(field());
     const ids = field().getAttribute("aria-describedby")?.split(" ") ?? [];
     expect(ids[0]).toBe("newPerDay-hint");
-    expect(document.getElementById(ids[1])?.textContent).toBe(
-      "Gib eine ganze Zahl von 0 bis 50 ein.",
-    );
+    expect(document.getElementById(ids[1])?.textContent).toBe("Gib eine ganze Zahl von 0 bis 50 ein.");
   });
 
   it("speichert nichts bei leerem Feld", async () => {
@@ -81,17 +80,13 @@ describe("NewPerDayForm", () => {
   it("meldet, wenn der Server das Speichern ablehnt", async () => {
     updateNewPerDay.mockResolvedValue({ ok: false });
     await changeAndSave("5");
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Das hat nicht geklappt. Versuche es erneut.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Das hat nicht geklappt. Versuche es erneut.");
   });
 
   it("meldet eine fehlende Verbindung", async () => {
     updateNewPerDay.mockRejectedValue(new Error("offline"));
     await changeAndSave("5");
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Keine Verbindung. Versuche es erneut.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Keine Verbindung. Versuche es erneut.");
   });
 
   it("sperrt den Knopf, solange gespeichert wird", async () => {

@@ -7,23 +7,15 @@ import { authErrorMessage, authRequest } from "./auth-error";
 describe("authErrorMessage", () => {
   it("übersetzt die eigenen Fehler der Auth-Hooks in beide Sprachen", () => {
     for (const key of Object.values(AUTH_ERRORS)) {
-      expect(authErrorMessage({ status: 400, message: key }, de.auth)).toBe(
-        de.auth.errors[key],
-      );
-      expect(authErrorMessage({ status: 400, message: key }, en.auth)).toBe(
-        en.auth.errors[key],
-      );
+      expect(authErrorMessage({ status: 400, message: key }, de.auth)).toBe(de.auth.errors[key]);
+      expect(authErrorMessage({ status: 400, message: key }, en.auth)).toBe(en.auth.errors[key]);
     }
   });
 
   it("zeigt die Sperrmeldung nach richtigem Passwort", () => {
     // So antwortet der Server, wenn die Sitzung für ein gesperrtes Konto verweigert wird.
-    expect(
-      authErrorMessage({ status: 403, message: AUTH_ERRORS.blocked }, de.auth),
-    ).toBe("Dieses Konto ist gesperrt.");
-    expect(
-      authErrorMessage({ status: 403, message: "blocked" }, en.auth),
-    ).toBe("This account is blocked.");
+    expect(authErrorMessage({ status: 403, message: AUTH_ERRORS.blocked }, de.auth)).toBe("Dieses Konto ist gesperrt.");
+    expect(authErrorMessage({ status: 403, message: "blocked" }, en.auth)).toBe("This account is blocked.");
   });
 
   it("zeigt bei falschem Passwort die allgemeine Meldung", () => {
@@ -32,12 +24,8 @@ describe("authErrorMessage", () => {
       code: "INVALID_EMAIL_OR_PASSWORD",
       message: "Invalid email or password",
     };
-    expect(authErrorMessage(error, de.auth)).toBe(
-      "E-Mail-Adresse oder Passwort stimmt nicht.",
-    );
-    expect(authErrorMessage(error, en.auth)).toBe(
-      "The email address or password is incorrect.",
-    );
+    expect(authErrorMessage(error, de.auth)).toBe("E-Mail-Adresse oder Passwort stimmt nicht.");
+    expect(authErrorMessage(error, en.auth)).toBe("The email address or password is incorrect.");
   });
 
   it("meldet zu viele Versuche unabhängig vom Code", () => {
@@ -48,9 +36,7 @@ describe("authErrorMessage", () => {
 
   it("übersetzt fremde englische Meldungen nicht wörtlich", () => {
     const error = { status: 400, message: "Something else" };
-    expect(authErrorMessage(error, de.auth)).toBe(
-      "Das hat nicht geklappt. Versuche es erneut.",
-    );
+    expect(authErrorMessage(error, de.auth)).toBe("Das hat nicht geklappt. Versuche es erneut.");
     expect(authErrorMessage(error, en.auth)).toBe(en.auth.fallback);
   });
 });
