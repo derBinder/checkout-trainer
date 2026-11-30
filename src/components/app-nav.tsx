@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  ChartColumn,
-  Settings,
-  Target,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { ChartColumn, Settings, Target, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useDictionary, useLocalePath } from "@/i18n/client";
@@ -52,7 +46,7 @@ export function AppNav({ adminItem }: { adminItem: React.ReactNode }) {
       className="fixed inset-x-0 bottom-0 z-10 border-t bg-background/95 pb-home-indicator backdrop-blur md:sticky md:top-0 md:bottom-auto md:border-t-0 md:border-b md:pb-0"
     >
       <div className="mx-auto flex max-w-2xl items-stretch md:h-16 md:items-center md:gap-2 md:px-5">
-        <span className="type-display hidden flex-1 text-lg md:block">Checkout-Trainer</span>
+        <span className="hidden flex-1 type-display text-lg md:block">Checkout-Trainer</span>
         {ITEMS.map((item) => (
           <NavLink key={item.route} item={item} />
         ))}
@@ -72,8 +66,7 @@ function NavLink({ item: { route, key, icon: Icon } }: { item: NavItem }) {
   const localePath = useLocalePath();
   const t = useDictionary().nav;
   // Die Übungsseite erreicht man über „Heute“; dort bleibt dieser Eintrag markiert.
-  const active =
-    path === route || path.startsWith(`${route}/`) || (route === ROUTES.today && path === ROUTES.practice);
+  const active = path === route || path.startsWith(`${route}/`) || (route === ROUTES.today && path === ROUTES.practice);
   return (
     <Link
       href={localePath(route)}

@@ -15,22 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function WaitingPage() {
-  const [user, locale, t] = await Promise.all([
-    getSessionUser(),
-    getLocale(),
-    getDictionary(),
-  ]);
+  const [user, locale, t] = await Promise.all([getSessionUser(), getLocale(), getDictionary()]);
   if (!user) redirect(localePath(locale, ROUTES.signIn));
   if (user.status === "active") redirect(localePath(locale, ROUTES.today));
 
   const heading = user.status === "blocked" ? t.pending.blocked : t.pending.waiting;
   return (
-    <PublicPage
-      title={heading}
-      titleClassName="text-2xl leading-tight"
-      legal={t.legal}
-      locale={locale}
-    >
+    <PublicPage title={heading} titleClassName="text-2xl leading-tight" legal={t.legal} locale={locale}>
       <div className="flex flex-col">
         <SignOutButton />
       </div>

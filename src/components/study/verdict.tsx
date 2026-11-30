@@ -1,5 +1,5 @@
-import type { Dictionary } from "@/i18n/dictionaries";
 import { useDictionary } from "@/i18n/client";
+import type { Dictionary } from "@/i18n/dictionaries";
 import type { Verdict, VerdictCode } from "@/lib/darts/judge";
 import { cn } from "@/lib/utils";
 
@@ -19,10 +19,7 @@ const TONES: Record<VerdictCode, VerdictTone> = {
 };
 
 /** Ton, Titel und Hinweis eines Ergebnisses; ein Grund (`detail`) ersetzt den Hinweis. Sagt der Titel schon alles, fehlt der Hinweis. */
-export function verdictCopy(
-  v: Verdict,
-  t: Dictionary["study"],
-): { tone: VerdictTone; title: string; note?: string } {
+export function verdictCopy(v: Verdict, t: Dictionary["study"]): { tone: VerdictTone; title: string; note?: string } {
   const codes: Record<VerdictCode, { title: string; note?: string }> = t.verdict.codes;
   const { title, note } = codes[v.code];
   // Der Grund für einen anderen Stellwurf steht als eigene Notiz unter dem Vergleich, nicht in der Zeile.
@@ -44,10 +41,7 @@ export function VerdictLine({ verdict }: { verdict: Verdict }) {
 /** Ergebniszeile in einem der drei Töne: links der Titel, rechts der Hinweis, falls es einen gibt. */
 export function ResultLine({ tone, title, note }: { tone: VerdictTone; title: string; note?: string }) {
   return (
-    <p
-      role="status"
-      className={cn("flex items-baseline justify-between gap-3 rounded-field px-4 py-2", TONE[tone])}
-    >
+    <p role="status" className={cn("flex items-baseline justify-between gap-3 rounded-field px-4 py-2", TONE[tone])}>
       <span className="text-base font-bold">{title}</span>
       {note ? <span className="text-right text-sm font-medium">{note}</span> : null}
     </p>

@@ -10,10 +10,7 @@ import { PasswordStrength } from "./password-strength";
  * ID `${id}-hint`; das Formular verknüpft sie per `aria-describedby`. Zum Leeren
  * mit neuem `key` einhängen.
  */
-export function NewPasswordField({
-  onChange,
-  ...props
-}: React.ComponentProps<typeof PasswordInput> & { id: string }) {
+export function NewPasswordField({ onChange, ...props }: React.ComponentProps<typeof PasswordInput> & { id: string }) {
   const [value, setValue] = useState("");
   return (
     <>

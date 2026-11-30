@@ -17,9 +17,7 @@ export function createPgPool(url: string): Pool {
   return pool;
 }
 
-export type DbTarget =
-  | { driver: "pg"; url: string }
-  | { driver: "pglite"; location: string | undefined };
+export type DbTarget = { driver: "pg"; url: string } | { driver: "pglite"; location: string | undefined };
 
 const PGLITE_DIRECTORY = ".data/pglite";
 
@@ -31,9 +29,7 @@ const PGLITE_DIRECTORY = ".data/pglite";
  * beschreibbares Projektverzeichnis: Fehlt dort zur Laufzeit DATABASE_URL,
  * bricht das mit einer klaren Meldung ab, statt `.data/` anlegen zu wollen.
  */
-export function resolveDbTarget(
-  env: Readonly<Record<string, string | undefined>>,
-): DbTarget {
+export function resolveDbTarget(env: Readonly<Record<string, string | undefined>>): DbTarget {
   if (env.DATABASE_URL) return { driver: "pg", url: withVerifiedSsl(env.DATABASE_URL) };
   if (env.NEXT_PHASE === "phase-production-build") {
     return { driver: "pglite", location: undefined };

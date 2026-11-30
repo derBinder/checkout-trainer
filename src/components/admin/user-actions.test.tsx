@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Activity, Component, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/i18n/client";
+
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale="de">{children}</I18nProvider>;
@@ -93,9 +94,7 @@ describe("UserActions: Status", () => {
     expect(screen.getByRole("button", { name: "Sperren" }).hasAttribute("disabled")).toBe(true);
     resolve({ ok: true });
     // … danach wieder frei, ohne Meldung.
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Sperren" }).hasAttribute("disabled")).toBe(false),
-    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sperren" }).hasAttribute("disabled")).toBe(false));
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -105,16 +104,12 @@ describe("UserActions: Status", () => {
     const { user } = setup("active");
     await user.click(screen.getByRole("button", { name: "Sperren" }));
     expect(actions.changeUserStatus).toHaveBeenCalledWith("u1", "blocked");
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Sperren" }).hasAttribute("disabled")).toBe(true),
-    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sperren" }).hasAttribute("disabled")).toBe(true));
     // Die Rückfrage öffnet sich währenddessen nicht.
     await user.click(screen.getByRole("button", { name: "Passwort setzen" }));
     expect(screen.queryByRole("alertdialog")).toBeNull();
     finish({ ok: true });
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Sperren" }).hasAttribute("disabled")).toBe(false),
-    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sperren" }).hasAttribute("disabled")).toBe(false));
   });
 
   it("meldet, wenn die Änderung scheitert", async () => {
@@ -128,9 +123,7 @@ describe("UserActions: Status", () => {
     actions.changeUserStatus.mockRejectedValue(new Error("offline"));
     const { user } = setup("active");
     await user.click(screen.getByRole("button", { name: "Sperren" }));
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Keine Verbindung. Versuche es erneut.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Keine Verbindung. Versuche es erneut.");
   });
 
   it("reicht eine Weiterleitung weiter statt einen Fehler zu zeigen", async () => {
@@ -176,9 +169,7 @@ describe("UserActions: Passwort setzen", () => {
     await user.click(submitButton());
     expect(actions.changeUserPassword).toHaveBeenCalledWith("u1", GOOD_PASSWORD);
     expect(
-      (await screen.findByText("Passwort gesetzt. Alle Sitzungen des Nutzers sind beendet.")).getAttribute(
-        "role",
-      ),
+      (await screen.findByText("Passwort gesetzt. Alle Sitzungen des Nutzers sind beendet.")).getAttribute("role"),
     ).toBe("status");
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
@@ -189,9 +180,7 @@ describe("UserActions: Passwort setzen", () => {
     const dialog = await openDialog(user);
     await user.type(screen.getByLabelText("Neues Passwort"), GOOD_PASSWORD);
     await user.click(submitButton());
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Das Passwort wurde nicht gesetzt.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Das Passwort wurde nicht gesetzt.");
     expect(dialog.isConnected).toBe(true);
     expect(screen.getByRole("status").textContent).toBe("");
   });
@@ -202,9 +191,7 @@ describe("UserActions: Passwort setzen", () => {
     await openDialog(user);
     await user.type(screen.getByLabelText("Neues Passwort"), GOOD_PASSWORD);
     await user.click(submitButton());
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Keine Verbindung. Das Passwort wurde nicht gesetzt.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Keine Verbindung. Das Passwort wurde nicht gesetzt.");
   });
 
   it("reicht eine Weiterleitung beim Passwort weiter", async () => {
@@ -224,9 +211,7 @@ describe("UserActions: Passwort setzen", () => {
     const dialog = await openDialog(user);
     await user.type(screen.getByLabelText("Neues Passwort"), GOOD_PASSWORD);
     await user.click(submitButton());
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Abbrechen" }).hasAttribute("disabled")).toBe(true),
-    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Abbrechen" }).hasAttribute("disabled")).toBe(true));
     await user.keyboard("{Escape}");
     expect(dialog.isConnected).toBe(true);
     finish({ ok: true });

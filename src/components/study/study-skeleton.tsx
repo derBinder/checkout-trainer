@@ -2,12 +2,13 @@
 
 import { SLOT_BOX, SLOTS_ROW } from "@/components/dart-slots";
 import { buttonShape } from "@/components/ui/button";
-import { useDictionary } from "@/i18n/client";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDictionary } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { PAD_GRID, PAD_KEY, PAD_KEY_SPANS, RING_BAR, RING_SEGMENT } from "./route-pad";
 import { BIG_NUMERAL, EYEBROW } from "./study-card";
+import { StudyCloseLink } from "./study-close-link";
 import {
   STUDY_CONTENT,
   STUDY_COUNTER,
@@ -16,7 +17,6 @@ import {
   STUDY_HEADER_ROW,
   StudySurface,
 } from "./study-parts";
-import { StudyCloseLink } from "./study-close-link";
 
 /**
  * Lernseite, solange die Sitzung lädt: echtes Schließen-Kreuz und leere

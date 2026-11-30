@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { version } from "../../../package.json";
 import { DICTIONARIES } from "@/i18n/dictionaries";
+import { version } from "../../../package.json";
 import { AppVersion } from "./app-version";
 
 describe("AppVersion", () => {

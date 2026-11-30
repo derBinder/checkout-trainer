@@ -18,10 +18,14 @@ function Remembers() {
 function TestForm({ resetErrors, onHide }: { resetErrors: () => void; onHide: () => void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [note, setNote] = useState("");
-  const { fieldsKey, clear } = useResetOnHide(resetErrors, () => {
-    setNote("");
-    onHide();
-  }, formRef);
+  const { fieldsKey, clear } = useResetOnHide(
+    resetErrors,
+    () => {
+      setNote("");
+      onHide();
+    },
+    formRef,
+  );
   return (
     <form ref={formRef}>
       <label>
@@ -87,7 +91,11 @@ describe("useResetOnHide", () => {
   it("kommt ohne Formular aus", () => {
     const onHide = vi.fn();
     function NoForm({ mode }: { mode: "visible" | "hidden" }) {
-      return <Activity mode={mode}><Inner /></Activity>;
+      return (
+        <Activity mode={mode}>
+          <Inner />
+        </Activity>
+      );
     }
     function Inner() {
       const { fieldsKey } = useResetOnHide(() => {}, onHide);

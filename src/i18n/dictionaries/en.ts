@@ -1,15 +1,10 @@
-import type { Dictionary } from "./de";
-
+import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth/constants";
 /** Englisches Wörterbuch: britisches Englisch, Fachbegriffe nach dem Glossar. */
 import type { Reason } from "@/lib/darts/cards";
 import type { VerdictDetail } from "@/lib/darts/judge";
-import type { IntervalLabel } from "@/lib/srs/fsrs";
-import {
-  MAX_NAME_LENGTH,
-  MAX_PASSWORD_LENGTH,
-  MIN_PASSWORD_LENGTH,
-} from "@/lib/auth/constants";
 import { MAX_NEW_PER_DAY } from "@/lib/settings";
+import type { IntervalLabel } from "@/lib/srs/fsrs";
+import type { Dictionary } from "./de";
 import { enErrorTexts } from "./errors-en";
 
 export const en: Dictionary = {
@@ -50,8 +45,7 @@ export const en: Dictionary = {
     },
     byCode: {
       USER_ALREADY_EXISTS: "There is already an account with this email address.",
-      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
-        "There is already an account with this email address.",
+      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "There is already an account with this email address.",
       INVALID_EMAIL_OR_PASSWORD: "The email address or password is incorrect.",
       INVALID_EMAIL: "This email address is not valid.",
       PASSWORD_TOO_SHORT: "The password is too short.",
@@ -73,8 +67,7 @@ export const en: Dictionary = {
       prefix: "Strength: ",
       levels: { 0: "Weak", 1: "Fair", 2: "Good", 3: "Strong" },
       minimum: (min) => `At least ${min} characters.`,
-      remaining: (count) =>
-        `${count} more ${count === 1 ? "character" : "characters"} to reach the minimum.`,
+      remaining: (count) => `${count} more ${count === 1 ? "character" : "characters"} to reach the minimum.`,
       stronger: "A longer or more varied password is stronger.",
     },
   },
@@ -84,8 +77,7 @@ export const en: Dictionary = {
     email: "Email",
     password: "Password",
     submit: "Sign in",
-    forgotPassword:
-      "Forgotten your password? The administrator will set a new one for you.",
+    forgotPassword: "Forgotten your password? The administrator will set a new one for you.",
     noAccount: "No account yet?",
     signUpLink: "Sign up",
   },
@@ -315,8 +307,7 @@ export const en: Dictionary = {
     practice: "Practice",
     moreCards: "Study 5 more cards",
     preparing: "Preparing cards…",
-    progress: (started: number, total: number, known: number) =>
-      `${started} of ${total} started, ${known} known`,
+    progress: (started: number, total: number, known: number) => `${started} of ${total} started, ${known} known`,
     progressSample: "00 of 169 started, 00 known",
     moreCardsErrors: {
       auth: "Please sign in again.",
@@ -420,16 +411,14 @@ export const en: Dictionary = {
       title: "Reset progress",
       hint: "All cards start again from the beginning. Your account and settings stay.",
       question: "Reset progress?",
-      description:
-        "All cards, your history, your stats and your streak will be deleted. This cannot be undone.",
+      description: "All cards, your history, your stats and your streak will be deleted. This cannot be undone.",
       confirm: "Reset for good",
       done: "Progress reset.",
     },
     deleteAccount: {
       title: "Delete account",
       question: "Delete account?",
-      description:
-        "Your account and all your progress will be deleted for good. This cannot be undone.",
+      description: "Your account and all your progress will be deleted for good. This cannot be undone.",
       password: "Password to confirm",
       confirm: "Delete for good",
       noConnection: "No connection. Your account has not been deleted.",
@@ -446,8 +435,7 @@ export const en: Dictionary = {
     setPassword: "Set password",
     failed: "That did not work. Reload the page and try again.",
     passwordFor: (name: string) => `Set password for ${name}`,
-    passwordDescription:
-      "All of the user's sessions will be ended. Give the new password to the user in person.",
+    passwordDescription: "All of the user's sessions will be ended. Give the new password to the user in person.",
     newPassword: "New password",
     notSet: "The password was not set.",
     notSetNoConnection: "No connection. The password was not set.",

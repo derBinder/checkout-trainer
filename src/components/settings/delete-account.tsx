@@ -3,6 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authRequest } from "@/components/auth/auth-error";
+import { type FieldSpec } from "@/components/form/form-values";
+import { PasswordInput } from "@/components/form/password-input";
+import { useFieldErrors } from "@/components/form/use-field-errors";
+import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,10 +17,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { type FieldSpec } from "@/components/form/form-values";
-import { PasswordInput } from "@/components/form/password-input";
-import { useFieldErrors } from "@/components/form/use-field-errors";
-import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { useDictionary, useLocalePath } from "@/i18n/client";
@@ -34,8 +34,7 @@ export function DeleteAccount() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const { errors, fieldProps, errorId, validateForm, reset } =
-    useFieldErrors(FIELDS);
+  const { errors, fieldProps, errorId, validateForm, reset } = useFieldErrors(FIELDS);
   // Next.js hält die Seite beim Verlassen mit ihrem Zustand vor (Activity). Ein
   // eingetipptes Passwort soll beim Zurückkehren weder im Feld stehen noch sichtbar
   // geschaltet sein: Rückfrage schließen und mit neuem Schlüssel einhängen.
@@ -76,21 +75,12 @@ export function DeleteAccount() {
   return (
     // Neu eingehängt nach dem Verbergen: kommt geschlossen zurück, ohne Schließ-Animation.
     <AlertDialog key={dialogKey} open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogTrigger render={<Button variant="destructive" size="xl" />}>
-        {text.title}
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant="destructive" size="xl" />}>{text.title}</AlertDialogTrigger>
       <AlertDialogContent>
-        <form
-          method="post"
-          noValidate
-          onSubmit={handleSubmit}
-          className="grid gap-4"
-        >
+        <form method="post" noValidate onSubmit={handleSubmit} className="grid gap-4">
           <AlertDialogHeader>
             <AlertDialogTitle>{text.question}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {text.description}
-            </AlertDialogDescription>
+            <AlertDialogDescription>{text.description}</AlertDialogDescription>
           </AlertDialogHeader>
           <Field>
             <FieldLabel htmlFor="deletePassword">{text.password}</FieldLabel>

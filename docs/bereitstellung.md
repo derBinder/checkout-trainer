@@ -6,13 +6,13 @@ Dieses Dokument beschreibt die Einrichtung, den Ablauf eines Deploys und die Pr�
 
 ## Überblick
 
-| Teil | Einrichtung |
-| --- | --- |
+| Teil           | Einrichtung                                                                           |
+| -------------- | ------------------------------------------------------------------------------------- |
 | Vercel-Projekt | Team `team_L16ekIiXaBpa4vlg7m0xQUbg`, Tarif Hobby, Adresse `<projektname>.vercel.app` |
-| Git-Anbindung | Seit dem 2026-11-20 mit `derBinder/checkout-trainer` verbunden |
-| Neon-Projekt | Tarif Free, über den Vercel Marketplace angelegt und mit dem Vercel-Projekt verbunden |
-| Regionen | Funktionen in Frankfurt (`fra1`), Datenbank in Frankfurt (`aws-eu-central-1`) |
-| Node | `package.json` legt `"engines": { "node": "24.x" }` fest |
+| Git-Anbindung  | Seit dem 2026-11-20 mit `derBinder/checkout-trainer` verbunden                        |
+| Neon-Projekt   | Tarif Free, über den Vercel Marketplace angelegt und mit dem Vercel-Projekt verbunden |
+| Regionen       | Funktionen in Frankfurt (`fra1`), Datenbank in Frankfurt (`aws-eu-central-1`)         |
+| Node           | `package.json` legt `"engines": { "node": "24.x" }` fest                              |
 
 ## Ablauf eines Deploys
 
@@ -71,14 +71,14 @@ Die Variablen der Neon-Integration sind bei Vercel als geheim markiert. Sie lass
 
 ## Umgebungsvariablen
 
-| Variable | Wert |
-| --- | --- |
-| `DATABASE_URL` | gepoolte Neon-Adresse, setzt die Integration |
-| `DATABASE_URL_UNPOOLED` | direkte Neon-Adresse, setzt die Integration |
-| `BETTER_AUTH_SECRET` | eigener Zufallswert, etwa aus `openssl rand -base64 32`, nicht der lokale Wert |
-| `BETTER_AUTH_URL` | `https://<projektname>.vercel.app`, ohne Schrägstrich am Ende |
-| `ADMIN_EMAIL` | echte Adresse des Administrators. Die Registrierung sperrt diese Adresse, deshalb muss sie bei Vercel gesetzt sein. |
-| `ADMIN_INITIAL_PASSWORD` | nur für das erste Anlegen des Administratorkontos, danach wieder entfernen |
+| Variable                 | Wert                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`           | gepoolte Neon-Adresse, setzt die Integration                                                                        |
+| `DATABASE_URL_UNPOOLED`  | direkte Neon-Adresse, setzt die Integration                                                                         |
+| `BETTER_AUTH_SECRET`     | eigener Zufallswert, etwa aus `openssl rand -base64 32`, nicht der lokale Wert                                      |
+| `BETTER_AUTH_URL`        | `https://<projektname>.vercel.app`, ohne Schrägstrich am Ende                                                       |
+| `ADMIN_EMAIL`            | echte Adresse des Administrators. Die Registrierung sperrt diese Adresse, deshalb muss sie bei Vercel gesetzt sein. |
+| `ADMIN_INITIAL_PASSWORD` | nur für das erste Anlegen des Administratorkontos, danach wieder entfernen                                          |
 
 ## Administratorkonto anlegen
 
@@ -195,11 +195,11 @@ Vercel Hobby ist nur für nicht kommerzielle Nutzung vorgesehen. Bringt die App 
 
 ## Kosten
 
-| Teil | Tarif | Zahlungsart nötig |
-| --- | --- | --- |
-| Vercel-Projekt mit Funktionen und Deploys | Hobby | nein |
-| Neon-Datenbank | Free | nein |
-| Web Analytics und Speed Insights | Freikontingent in Hobby | nein |
+| Teil                                      | Tarif                   | Zahlungsart nötig |
+| ----------------------------------------- | ----------------------- | ----------------- |
+| Vercel-Projekt mit Funktionen und Deploys | Hobby                   | nein              |
+| Neon-Datenbank                            | Free                    | nein              |
+| Web Analytics und Speed Insights          | Freikontingent in Hobby | nein              |
 
 Es gibt keine weiteren Dienste, keinen E-Mail-Versand und keine eigene Domain. Erreicht die App ein Limit des Tarifs Free oder Hobby, drosselt oder pausiert der Anbieter den Dienst. Er bucht nichts ab. Schlägt ein Dialog bei Vercel oder Neon eine kostenpflichtige Option vor, wird abgebrochen und mit dem Auftraggeber gesprochen.
 

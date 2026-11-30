@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { createTestDb } from "../db/test-db";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "../db";
 import { user } from "../db/schema";
+import { createTestDb } from "../db/test-db";
 import { AUTH_ERRORS } from "./constants";
 import { createAuth, seedAdmin } from "./index";
 
@@ -205,11 +205,7 @@ describe("update-user als wartender Nutzer", () => {
   });
 
   it("kann status, role und newPerDay weiterhin nicht setzen", async () => {
-    for (const body of [
-      { name: "Neu", status: "active" },
-      { role: "admin" },
-      { newPerDay: 500 },
-    ]) {
+    for (const body of [{ name: "Neu", status: "active" }, { role: "admin" }, { newPerDay: 500 }]) {
       const res = await post("/update-user", body, cookie);
       expect(res.status).toBeLessThan(500);
     }

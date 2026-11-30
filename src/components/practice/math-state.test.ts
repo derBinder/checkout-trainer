@@ -32,8 +32,16 @@ describe("mathReducer", () => {
   });
 
   it("zählt eine richtige Antwort und keine falsche", () => {
-    expect(run(initMath(TASKS), digit(8), digit(9), { type: "check" })).toMatchObject({ revealed: true, correct: 1, right: true });
-    expect(run(initMath(TASKS), digit(9), digit(8), { type: "check" })).toMatchObject({ revealed: true, correct: 0, right: false });
+    expect(run(initMath(TASKS), digit(8), digit(9), { type: "check" })).toMatchObject({
+      revealed: true,
+      correct: 1,
+      right: true,
+    });
+    expect(run(initMath(TASKS), digit(9), digit(8), { type: "check" })).toMatchObject({
+      revealed: true,
+      correct: 0,
+      right: false,
+    });
   });
 
   it("nimmt nach dem Prüfen keine Ziffern mehr an und prüft nicht doppelt", () => {
@@ -62,8 +70,13 @@ describe("mathReducer", () => {
   it("ist nach der letzten Aufgabe fertig", () => {
     const s = run(
       initMath(TASKS),
-      digit(8), digit(9), { type: "check" }, { type: "next" },
-      digit(1), { type: "check" }, { type: "next" },
+      digit(8),
+      digit(9),
+      { type: "check" },
+      { type: "next" },
+      digit(1),
+      { type: "check" },
+      { type: "next" },
     );
     expect(s.index).toBe(2);
     expect(s.correct).toBe(1);

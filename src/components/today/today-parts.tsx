@@ -22,7 +22,7 @@ export function Counts({ children }: { children: React.ReactNode }) {
 export function Count({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex w-36 flex-col gap-2">
-      <dt className="type-label order-2">{label}</dt>
+      <dt className="order-2 type-label">{label}</dt>
       <dd className="type-display text-6xl tabular-nums">{children}</dd>
     </div>
   );

@@ -17,9 +17,7 @@ function renderDe(element: ReactElement): string {
 
 describe("PasswordInput", () => {
   it("schaltet Rechtschreibprüfung, Autokorrektur und Großschreibung immer ab", () => {
-    const tag = inputTag(
-      renderDe(createElement(PasswordInput, { id: "pw", name: "pw" })),
-    );
+    const tag = inputTag(renderDe(createElement(PasswordInput, { id: "pw", name: "pw" })));
     expect(tag).toContain('type="password"');
     expect(tag).toContain('spellcheck="false"');
     expect(tag).toContain('autocorrect="off"');

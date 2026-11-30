@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { createTestDb } from "@/lib/db/test-db";
-import type { Db } from "@/lib/db";
-import { session, user } from "@/lib/db/schema";
+import { beforeEach, describe, expect, it } from "vitest";
 import { createAuth, seedAdmin } from "@/lib/auth";
 import type { SessionUser } from "@/lib/auth/guard";
+import type { Db } from "@/lib/db";
+import { session, user } from "@/lib/db/schema";
+import { createTestDb } from "@/lib/db/test-db";
 import { listUsers, setUserPassword, setUserStatus } from "./admin-users";
 
 const OLD = "das-alte-passwort";
@@ -82,9 +82,7 @@ describe("setUserStatus", () => {
     expect(await setUserStatus(db, auth, admin, id, "blocked")).toEqual({ ok: true });
     expect(await statusOf(id)).toBe("blocked");
     expect(await sessionCount(id)).toBe(0);
-    await expect(
-      auth.api.signInEmail({ body: { email: "a@x.test", password: OLD } }),
-    ).rejects.toThrow();
+    await expect(auth.api.signInEmail({ body: { email: "a@x.test", password: OLD } })).rejects.toThrow();
   });
 
   it("entsperrt einen gesperrten Nutzer", async () => {
@@ -123,9 +121,7 @@ describe("setUserPassword", () => {
     expect(await sessionCount(id)).toBeGreaterThan(0);
     expect(await setUserPassword(auth, admin, id, NEW)).toEqual({ ok: true });
     expect(await sessionCount(id)).toBe(0);
-    await expect(
-      auth.api.signInEmail({ body: { email: "a@x.test", password: OLD } }),
-    ).rejects.toThrow();
+    await expect(auth.api.signInEmail({ body: { email: "a@x.test", password: OLD } })).rejects.toThrow();
     const res = await auth.api.signInEmail({ body: { email: "a@x.test", password: NEW } });
     expect(res.user.id).toBe(id);
   });
@@ -147,9 +143,7 @@ describe("setUserPassword", () => {
   it("lehnt einen Akteur ohne Adminrolle ab", async () => {
     const id = await register("a@x.test", "active");
     expect(await setUserPassword(auth, { ...admin, role: "user" }, id, NEW)).toEqual({ ok: false });
-    await expect(
-      auth.api.signInEmail({ body: { email: "a@x.test", password: NEW } }),
-    ).rejects.toThrow();
+    await expect(auth.api.signInEmail({ body: { email: "a@x.test", password: NEW } })).rejects.toThrow();
   });
 
   it("ändert das Passwort eines anderen Admins nicht und kennt keine fremden IDs", async () => {
@@ -168,10 +162,22 @@ describe("listUsers", () => {
     const c = await register("c@x.test", "blocked");
     const d = await register("d@x.test", "pending");
     const day = (n: number) => new Date(Date.UTC(2026, 0, n));
-    await db.update(user).set({ createdAt: day(1) }).where(eq(user.id, a));
-    await db.update(user).set({ createdAt: day(2) }).where(eq(user.id, b));
-    await db.update(user).set({ createdAt: day(3) }).where(eq(user.id, c));
-    await db.update(user).set({ createdAt: day(4) }).where(eq(user.id, d));
+    await db
+      .update(user)
+      .set({ createdAt: day(1) })
+      .where(eq(user.id, a));
+    await db
+      .update(user)
+      .set({ createdAt: day(2) })
+      .where(eq(user.id, b));
+    await db
+      .update(user)
+      .set({ createdAt: day(3) })
+      .where(eq(user.id, c));
+    await db
+      .update(user)
+      .set({ createdAt: day(4) })
+      .where(eq(user.id, d));
     const list = await listUsers(db);
     expect(list.map((u) => u.email)).toEqual([
       "d@x.test",

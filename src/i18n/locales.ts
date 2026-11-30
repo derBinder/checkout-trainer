@@ -43,10 +43,7 @@ function languagesByWeight(header: string): string[] {
     .map((item) => item.language);
 }
 
-export function pickLocale(input: {
-  cookie?: string | null;
-  acceptLanguage?: string | null;
-}): Locale {
+export function pickLocale(input: { cookie?: string | null; acceptLanguage?: string | null }): Locale {
   if (isLocale(input.cookie)) return input.cookie;
   const match = languagesByWeight(input.acceptLanguage ?? "").find(isLocale);
   return match ?? DEFAULT_LOCALE;

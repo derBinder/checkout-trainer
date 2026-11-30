@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARDS, cardById } from "@/lib/cards";
+import { cardById, CARDS } from "@/lib/cards";
 import {
   ALL_EXTRA_CARDS,
   EXTRA_CARD_COUNTS,
@@ -22,7 +22,10 @@ describe("extraKindOf", () => {
 
   it("knows the number of cards behind each switch", () => {
     for (const kind of EXTRA_KINDS) {
-      expect(CARDS.filter((c) => extraKindOf(c) === kind), kind).toHaveLength(EXTRA_CARD_COUNTS[kind]);
+      expect(
+        CARDS.filter((c) => extraKindOf(c) === kind),
+        kind,
+      ).toHaveLength(EXTRA_CARD_COUNTS[kind]);
     }
     expect(EXTRA_CARD_COUNTS).toEqual({ singleDouble: 19, neighbours: 202, over170: 60 });
   });

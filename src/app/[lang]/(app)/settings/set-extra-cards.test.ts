@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { createTestDb } from "@/lib/db/test-db";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
+import { createTestDb } from "@/lib/db/test-db";
 import { EXTRA_KINDS, NO_EXTRA_CARDS } from "@/lib/extra-cards";
 import { loadExtraCards } from "@/lib/extra-cards-db";
 import { setExtraCards } from "./set-extra-cards";

@@ -7,12 +7,7 @@ import { db, type Db } from "../db";
 import * as schema from "../db/schema";
 import { user as userTable } from "../db/schema";
 import { parseName } from "../validation/schemas";
-import {
-  AUTH_ERRORS,
-  MAX_EMAIL_LENGTH,
-  MAX_PENDING_USERS,
-  MIN_PASSWORD_LENGTH,
-} from "./constants";
+import { AUTH_ERRORS, MAX_EMAIL_LENGTH, MAX_PENDING_USERS, MIN_PASSWORD_LENGTH } from "./constants";
 
 function operatorEmail(): string | undefined {
   return process.env.ADMIN_EMAIL?.trim().toLowerCase() || undefined;
@@ -20,11 +15,7 @@ function operatorEmail(): string | undefined {
 
 function isOperatorEmail(email: unknown): boolean {
   const operator = operatorEmail();
-  return (
-    !!operator &&
-    typeof email === "string" &&
-    email.trim().toLowerCase() === operator
-  );
+  return !!operator && typeof email === "string" && email.trim().toLowerCase() === operator;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -43,11 +34,7 @@ function checkProfileInput(path: "/sign-up/email" | "/update-user", body: unknow
       message: AUTH_ERRORS.imageNotAllowed,
     });
   }
-  if (
-    path === "/sign-up/email" &&
-    typeof body.email === "string" &&
-    body.email.length > MAX_EMAIL_LENGTH
-  ) {
+  if (path === "/sign-up/email" && typeof body.email === "string" && body.email.length > MAX_EMAIL_LENGTH) {
     throw new APIError("BAD_REQUEST", { message: AUTH_ERRORS.emailTooLong });
   }
   // Bei der Profiländerung ist der Name optional, bei der Registrierung Pflicht.
@@ -97,11 +84,7 @@ export function createAuth(database: Db) {
       before: createAuthMiddleware(async (ctx) => {
         // Ohne ADMIN_EMAIL ließe sich die Betreiberadresse nicht schützen:
         // in Produktion dann keine öffentliche Registrierung (fail closed).
-        if (
-          ctx.path === "/sign-up/email" &&
-          !operatorEmail() &&
-          process.env.NODE_ENV === "production"
-        ) {
+        if (ctx.path === "/sign-up/email" && !operatorEmail() && process.env.NODE_ENV === "production") {
           throw new APIError("FORBIDDEN", {
             message: AUTH_ERRORS.signUpClosed,
           });
@@ -198,24 +181,16 @@ export const auth: Auth = createAuth(db);
  * schon, bleibt das Passwort unverändert; nur ein fehlendes Passwortkonto wird
  * ergänzt (bei einem Konto ohne Adminrolle Fehler statt stiller Beförderung).
  */
-export async function seedAdmin(
-  authInstance: Auth,
-  email: string,
-  password: string,
-): Promise<void> {
+export async function seedAdmin(authInstance: Auth, email: string, password: string): Promise<void> {
   const normalized = email.trim().toLowerCase();
   const ctx = await authInstance.$context;
   if (password.length < MIN_PASSWORD_LENGTH) {
-    throw new Error(
-      `Das Startpasswort braucht mindestens ${MIN_PASSWORD_LENGTH} Zeichen.`,
-    );
+    throw new Error(`Das Startpasswort braucht mindestens ${MIN_PASSWORD_LENGTH} Zeichen.`);
   }
   const existing = await ctx.internalAdapter.findUserByEmail(normalized);
   if (existing) {
     if ((existing.user as { role?: string | null }).role !== "admin") {
-      throw new Error(
-        "Unter dieser Adresse existiert bereits ein Konto ohne Adminrolle.",
-      );
+      throw new Error("Unter dieser Adresse existiert bereits ein Konto ohne Adminrolle.");
     }
     // createUser und linkAccount laufen ohne Transaktion: Brach ein früherer
     // Lauf dazwischen ab, holt dieser das Passwortkonto nach.

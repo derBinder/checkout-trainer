@@ -21,8 +21,7 @@ import { cardState, reviewLog, user } from "../src/lib/db/schema";
 import { applyReview } from "../src/lib/review/queries";
 
 async function close() {
-  const client = (db as unknown as { $client: { end?: () => Promise<void>; close?: () => Promise<void> } })
-    .$client;
+  const client = (db as unknown as { $client: { end?: () => Promise<void>; close?: () => Promise<void> } }).$client;
   await (client.end?.() ?? client.close?.());
 }
 

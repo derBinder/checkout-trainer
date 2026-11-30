@@ -47,11 +47,7 @@ describe("FieldError", () => {
   });
 
   it("listet mehrere Meldungen auf und überspringt leere", () => {
-    render(
-      <FieldError
-        errors={[{ message: "Zu kurz." }, undefined, { message: "Keine Zahl." }]}
-      />,
-    );
+    render(<FieldError errors={[{ message: "Zu kurz." }, undefined, { message: "Keine Zahl." }]} />);
     const items = screen.getAllByRole("listitem").map((item) => item.textContent);
     expect(items).toEqual(["Zu kurz.", "Keine Zahl."]);
   });

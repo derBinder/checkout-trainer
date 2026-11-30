@@ -7,7 +7,5 @@ export default defineConfig({
   schema: "./src/lib/db/schema.ts",
   out: "./drizzle",
   dialect: "postgresql",
-  ...(url
-    ? { dbCredentials: { url } }
-    : { driver: "pglite", dbCredentials: { url: ".data/pglite" } }),
+  ...(url ? { dbCredentials: { url } } : { driver: "pglite", dbCredentials: { url: ".data/pglite" } }),
 });

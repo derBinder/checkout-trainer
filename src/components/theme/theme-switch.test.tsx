@@ -33,11 +33,7 @@ describe("ThemeSwitch", () => {
   it("bietet System, Hell und Dunkel an und wählt ohne Speicher System", async () => {
     await renderSwitch();
     expect(screen.getByRole("radiogroup", { name: "Darstellung" })).toBeTruthy();
-    expect(screen.getAllByRole("radio").map((r) => r.getAttribute("value"))).toEqual([
-      "system",
-      "light",
-      "dark",
-    ]);
+    expect(screen.getAllByRole("radio").map((r) => r.getAttribute("value"))).toEqual(["system", "light", "dark"]);
     expect(radio("System").checked).toBe(true);
   });
 
@@ -45,8 +41,8 @@ describe("ThemeSwitch", () => {
     localStorage.setItem("theme", "dark");
     vi.resetModules();
     // Nach resetModules gehören Provider und Komponente zur selben frischen Modulkopie.
-  const { I18nProvider } = await import("@/i18n/client");
-  const { ThemeSwitch } = await import("./theme-switch");
+    const { I18nProvider } = await import("@/i18n/client");
+    const { ThemeSwitch } = await import("./theme-switch");
     const html = renderToString(
       <I18nProvider locale="de">
         <ThemeSwitch labelledBy="theme-label" />
@@ -90,8 +86,8 @@ describe("ThemeSwitch", () => {
   it("beschriftet die Wahl auf Englisch", async () => {
     vi.resetModules();
     // Nach resetModules gehören Provider und Komponente zur selben frischen Modulkopie.
-  const { I18nProvider } = await import("@/i18n/client");
-  const { ThemeSwitch } = await import("./theme-switch");
+    const { I18nProvider } = await import("@/i18n/client");
+    const { ThemeSwitch } = await import("./theme-switch");
     render(
       <I18nProvider locale="en">
         <ThemeSwitch labelledBy="theme-label" />
