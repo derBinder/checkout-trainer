@@ -53,9 +53,7 @@ describe("useActionMessage", () => {
     const user = userEvent.setup();
     render(<Save action={async () => ({ ok: false })} undo={undo} />, { wrapper });
     await user.click(screen.getByRole("button", { name: "Speichern" }));
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Das hat nicht geklappt. Versuche es erneut.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Das hat nicht geklappt. Versuche es erneut.");
     expect(screen.getByRole("status").textContent).toBe("");
     expect(undo).toHaveBeenCalledTimes(1);
   });
@@ -65,9 +63,7 @@ describe("useActionMessage", () => {
     const user = userEvent.setup();
     render(<Save action={() => Promise.reject(new Error("offline"))} undo={undo} />, { wrapper });
     await user.click(screen.getByRole("button", { name: "Speichern" }));
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Keine Verbindung. Versuche es erneut.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Keine Verbindung. Versuche es erneut.");
     expect(undo).toHaveBeenCalledTimes(1);
   });
 

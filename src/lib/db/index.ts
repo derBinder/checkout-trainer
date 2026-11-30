@@ -4,9 +4,9 @@ import { mkdirSync } from "node:fs";
 // importiert drizzle-orm/pglite selbst PGlite statisch. Geladen wird damit nur der
 // Modulcode (serverExternalPackages); die Datenbank entsteht erst mit new PGlite().
 import { PGlite } from "@electric-sql/pglite";
-import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { createPgPool, resolveDbTarget } from "./driver";
 import * as schema from "./schema";
 

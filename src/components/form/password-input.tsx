@@ -10,10 +10,7 @@ import { cn } from "@/lib/utils";
 import { PASSWORD_TOGGLE_ATTRIBUTE } from "./form-values";
 
 /** Passwortfeld mit Auge-Knopf rechts im Feld. */
-export function PasswordInput({
-  className,
-  ...props
-}: React.ComponentProps<typeof Input>) {
+export function PasswordInput({ className, ...props }: React.ComponentProps<typeof Input>) {
   const t = useDictionary().form;
   const [visible, setVisible] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);

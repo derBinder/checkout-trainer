@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARDS, cardById } from "@/lib/cards";
+import { cardById, CARDS } from "@/lib/cards";
 import { BOGEYS, isBogey } from "@/lib/darts/checkouts";
 import { dartValue, parseDart } from "@/lib/darts/model";
 import { MATH_ROUND_SIZE, mathRound, mathSolutions, mathTask, THROW_POOL } from "./math";
@@ -80,15 +80,20 @@ describe("mathSolutions", () => {
   const solutions = mathSolutions(CARDS);
 
   it("kennt jeden Rest von 2 bis 170", () => {
-    expect(Object.keys(solutions).map(Number).sort((a, b) => a - b)).toEqual(
-      Array.from({ length: 169 }, (_, i) => i + 2),
-    );
+    expect(
+      Object.keys(solutions)
+        .map(Number)
+        .sort((a, b) => a - b),
+    ).toEqual(Array.from({ length: 169 }, (_, i) => i + 2));
   });
 
   it("nennt für checkbare Reste den besten Weg der Rest-Karte", () => {
     expect(solutions[170]).toEqual({ kind: "finish", route: ["T20", "T20", "Bull"] });
     const r89 = cardById("r-89");
-    expect(r89?.kind === "rest" && solutions[89]).toEqual({ kind: "finish", route: r89?.kind === "rest" ? r89.best : [] });
+    expect(r89?.kind === "rest" && solutions[89]).toEqual({
+      kind: "finish",
+      route: r89?.kind === "rest" ? r89.best : [],
+    });
   });
 
   it("nennt für Bogey-Zahlen den Stellwurf der Bogey-Karte", () => {

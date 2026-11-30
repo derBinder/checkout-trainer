@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { Activity } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/i18n/client";
+
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale="de">{children}</I18nProvider>;
@@ -57,11 +58,9 @@ describe("ChangePasswordForm", () => {
       newPassword: STRONG,
       revokeOtherSessions: true,
     });
-    expect(
-      (await screen.findByText("Passwort geändert. Andere Geräte sind abgemeldet.")).getAttribute(
-        "role",
-      ),
-    ).toBe("status");
+    expect((await screen.findByText("Passwort geändert. Andere Geräte sind abgemeldet.")).getAttribute("role")).toBe(
+      "status",
+    );
     expect(current().value).toBe("");
     expect(next().value).toBe("");
     expect(next().type).toBe("password");
@@ -82,17 +81,13 @@ describe("ChangePasswordForm", () => {
     expect(changePassword).not.toHaveBeenCalled();
     expect(screen.getByText("Das Passwort braucht mindestens 10 Zeichen.")).toBeTruthy();
     expect(document.activeElement).toBe(next());
-    expect(next().getAttribute("aria-describedby")?.startsWith("newPassword-hint ")).toBe(
-      true,
-    );
+    expect(next().getAttribute("aria-describedby")?.startsWith("newPassword-hint ")).toBe(true);
   });
 
   it("zeigt einen falschen aktuellen Wert auf Deutsch und behält die Eingaben", async () => {
     changePassword.mockResolvedValue({ error: { status: 400, code: "INVALID_PASSWORD" } });
     await fillAndSubmit("falsch-falsch", STRONG);
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Das Passwort stimmt nicht.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Das Passwort stimmt nicht.");
     expect(current().value).toBe("falsch-falsch");
     expect(submitButton().hasAttribute("disabled")).toBe(false);
   });
@@ -100,9 +95,7 @@ describe("ChangePasswordForm", () => {
   it("meldet eine fehlende Verbindung", async () => {
     changePassword.mockRejectedValue(new Error("offline"));
     await fillAndSubmit("alt-geheim", STRONG);
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Keine Verbindung. Versuche es erneut.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Keine Verbindung. Versuche es erneut.");
     expect(submitButton().hasAttribute("disabled")).toBe(false);
   });
 

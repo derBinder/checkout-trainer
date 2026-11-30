@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { StudySkeleton } from "./study-skeleton";
 import { I18nProvider } from "@/i18n/client";
+import { StudySkeleton } from "./study-skeleton";
 
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {

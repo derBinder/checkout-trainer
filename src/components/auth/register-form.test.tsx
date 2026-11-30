@@ -69,9 +69,7 @@ describe("RegisterForm", () => {
     const ids = password.getAttribute("aria-describedby")?.split(" ") ?? [];
     expect(ids[0]).toBe("password-hint");
     expect(ids).toHaveLength(2);
-    expect(document.getElementById(ids[1])?.textContent).toBe(
-      "Das Passwort braucht mindestens 10 Zeichen.",
-    );
+    expect(document.getElementById(ids[1])?.textContent).toBe("Das Passwort braucht mindestens 10 Zeichen.");
   });
 
   it("zeigt die Passwortstärke beim Tippen", async () => {
@@ -86,33 +84,23 @@ describe("RegisterForm", () => {
   it("zeigt den Fehler der Registrierung auf Deutsch und gibt den Knopf wieder frei", async () => {
     signUp.mockResolvedValue({ error: { status: 422, code: "USER_ALREADY_EXISTS" } });
     await fillAndSubmit("Felix", "name@beispiel.de", STRONG);
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Unter dieser E-Mail-Adresse gibt es schon ein Konto.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Unter dieser E-Mail-Adresse gibt es schon ein Konto.");
     expect(router.replace).not.toHaveBeenCalled();
-    expect(
-      screen.getByRole("button", { name: "Registrieren" }).hasAttribute("disabled"),
-    ).toBe(false);
+    expect(screen.getByRole("button", { name: "Registrieren" }).hasAttribute("disabled")).toBe(false);
   });
 
   it("meldet eine fehlende Verbindung", async () => {
     signUp.mockRejectedValue(new Error("offline"));
     await fillAndSubmit("Felix", "name@beispiel.de", STRONG);
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Keine Verbindung. Versuche es erneut.",
-    );
-    expect(
-      screen.getByRole("button", { name: "Registrieren" }).hasAttribute("disabled"),
-    ).toBe(false);
+    expect((await screen.findByRole("alert")).textContent).toBe("Keine Verbindung. Versuche es erneut.");
+    expect(screen.getByRole("button", { name: "Registrieren" }).hasAttribute("disabled")).toBe(false);
   });
 
   it("sperrt den Knopf, solange die Registrierung läuft", async () => {
     let finish: (value: { error: null }) => void = () => {};
     signUp.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     await fillAndSubmit("Felix", "name@beispiel.de", STRONG);
-    expect(
-      screen.getByRole("button", { name: "Registrieren" }).hasAttribute("disabled"),
-    ).toBe(true);
+    expect(screen.getByRole("button", { name: "Registrieren" }).hasAttribute("disabled")).toBe(true);
     finish({ error: null });
     await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith("/de/pending"));
   });
@@ -134,9 +122,7 @@ describe("RegisterForm", () => {
     render(<RegisterForm />, { wrapper });
     await user.click(screen.getByLabelText("Passwort"));
     await user.tab();
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "Passwort anzeigen" }),
-    );
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Passwort anzeigen" }));
     expect(screen.getByLabelText("Passwort").getAttribute("aria-invalid")).toBe("false");
   });
 
@@ -177,8 +163,6 @@ describe("RegisterForm", () => {
     expect((screen.getByLabelText("E-Mail") as HTMLInputElement).value).toBe("");
     expect(screen.getByText("Mindestens 10 Zeichen.")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(
-      screen.getByRole("button", { name: "Registrieren" }).hasAttribute("disabled"),
-    ).toBe(false);
+    expect(screen.getByRole("button", { name: "Registrieren" }).hasAttribute("disabled")).toBe(false);
   });
 });

@@ -16,9 +16,7 @@ describe("proxy", () => {
   it("leitet die Startseite ohne Sprache nach der Vorgabe um", () => {
     const response = proxy(request("/"));
     expect(response.headers.get("location")).toBe("http://localhost:3000/en");
-    expect(proxy(request("/sign-in?x=1")).headers.get("location")).toBe(
-      "http://localhost:3000/en/sign-in?x=1",
-    );
+    expect(proxy(request("/sign-in?x=1")).headers.get("location")).toBe("http://localhost:3000/en/sign-in?x=1");
   });
 
   it("nimmt die Sprache aus dem Cookie des Umschalters", () => {

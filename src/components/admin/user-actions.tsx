@@ -2,6 +2,13 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
+import { changeUserPassword, changeUserStatus } from "@/app/[lang]/(app)/admin/actions";
+import { USER_ACTIONS_ROW } from "@/components/admin/admin-parts";
+import { FormMessage, type Message } from "@/components/form/form-message";
+import { type FieldSpec } from "@/components/form/form-values";
+import { NewPasswordField } from "@/components/form/new-password-field";
+import { useFieldErrors } from "@/components/form/use-field-errors";
+import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,21 +19,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { FormMessage, type Message } from "@/components/form/form-message";
-import { type FieldSpec } from "@/components/form/form-values";
-import { NewPasswordField } from "@/components/form/new-password-field";
-import { useFieldErrors } from "@/components/form/use-field-errors";
-import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { USER_ACTIONS_ROW } from "@/components/admin/admin-parts";
 import { useDictionary } from "@/i18n/client";
 import { MAX_PASSWORD_LENGTH } from "@/lib/auth/constants";
 import { newPasswordSchema } from "@/lib/validation/schemas";
-import {
-  changeUserPassword,
-  changeUserStatus,
-} from "@/app/[lang]/(app)/admin/actions";
 
 type Props = { userId: string; name: string; status: string };
 
@@ -39,8 +36,7 @@ export function UserActions({ userId, name, status }: Props) {
   const [message, setMessage] = useState<Message>(null);
   const [open, setOpen] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
-  const { errors, fieldProps, errorId, validateForm, reset } =
-    useFieldErrors(FIELDS);
+  const { errors, fieldProps, errorId, validateForm, reset } = useFieldErrors(FIELDS);
   const passwordId = `pw-${userId}`;
   // Next.js hält die Seite beim Verlassen mit ihrem Zustand vor (Activity). Ein
   // eingetipptes Passwort soll beim Zurückkehren weder im Feld stehen noch sichtbar
@@ -117,17 +113,10 @@ export function UserActions({ userId, name, status }: Props) {
             {text.setPassword}
           </AlertDialogTrigger>
           <AlertDialogContent>
-            <form
-              method="post"
-              noValidate
-              onSubmit={handlePassword}
-              className="grid gap-4"
-            >
+            <form method="post" noValidate onSubmit={handlePassword} className="grid gap-4">
               <AlertDialogHeader>
                 <AlertDialogTitle>{text.passwordFor(name)}</AlertDialogTitle>
-                <AlertDialogDescription>
-                  {text.passwordDescription}
-                </AlertDialogDescription>
+                <AlertDialogDescription>{text.passwordDescription}</AlertDialogDescription>
               </AlertDialogHeader>
               <Field>
                 <FieldLabel htmlFor={passwordId}>{text.newPassword}</FieldLabel>

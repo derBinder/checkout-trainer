@@ -73,9 +73,7 @@ describe("getSessionUser", () => {
   it("verlängert die Sitzung nicht serverseitig, weil hier kein Cookie gesetzt werden kann", async () => {
     getSession.mockResolvedValue(sessionOf("active", "user"));
     await requireActiveUser();
-    expect(getSession).toHaveBeenCalledWith(
-      expect.objectContaining({ query: { disableRefresh: true } }),
-    );
+    expect(getSession).toHaveBeenCalledWith(expect.objectContaining({ query: { disableRefresh: true } }));
   });
 });
 

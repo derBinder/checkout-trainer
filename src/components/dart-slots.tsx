@@ -34,9 +34,10 @@ export const SLOT_BOX =
 export function DartSlots({ slots, tone, missSlots = [], next, size, label, spent = 0 }: DartSlotsProps) {
   const t = useDictionary().study.slots;
   const answer = tone !== undefined;
-  const shown = Array.from({ length: SLOT_COUNT }, (_, i) => ({ i, dart: i < spent ? null : (slots[i] ?? null) })).filter(
-    ({ i, dart }) => !answer || dart !== null || i < spent,
-  );
+  const shown = Array.from({ length: SLOT_COUNT }, (_, i) => ({
+    i,
+    dart: i < spent ? null : (slots[i] ?? null),
+  })).filter(({ i, dart }) => !answer || dart !== null || i < spent);
   return (
     <ol aria-label={label ?? t.darts} className={SLOTS_ROW}>
       {shown.map(({ i, dart }) => {

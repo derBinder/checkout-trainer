@@ -32,7 +32,10 @@ function call(method: "GET" | "POST", path: string, cookie = "", body?: unknown)
 async function signedInCookie() {
   await call("POST", "/sign-up/email", "", { email: "a@example.test", password: PASSWORD, name: "A" });
   const res = await call("POST", "/sign-in/email", "", { email: "a@example.test", password: PASSWORD });
-  return res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+  return res.headers
+    .getSetCookie()
+    .map((c) => c.split(";")[0])
+    .join("; ");
 }
 
 it("bremst das Raten des Passworts beim Konto löschen nach fünf Versuchen pro Minute", async () => {

@@ -50,9 +50,9 @@ describe("resolveDbTarget", () => {
 
 describe("withVerifiedSsl", () => {
   it.each(["require", "prefer", "verify-ca"])("macht aus sslmode=%s verify-full", (mode) => {
-    expect(
-      withVerifiedSsl(`postgresql://u:p@host.neon.tech/db?sslmode=${mode}&channel_binding=require`),
-    ).toBe("postgresql://u:p@host.neon.tech/db?sslmode=verify-full&channel_binding=require");
+    expect(withVerifiedSsl(`postgresql://u:p@host.neon.tech/db?sslmode=${mode}&channel_binding=require`)).toBe(
+      "postgresql://u:p@host.neon.tech/db?sslmode=verify-full&channel_binding=require",
+    );
   });
 
   it("lässt Adressen ohne sslmode und mit anderen Modi unverändert", () => {

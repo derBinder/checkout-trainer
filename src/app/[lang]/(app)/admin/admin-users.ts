@@ -16,21 +16,20 @@ type Result = { ok: boolean };
  */
 
 export async function listUsers(db: Db) {
-  return db
-    .select({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      status: user.status,
-      role: user.role,
-      createdAt: user.createdAt,
-    })
-    .from(user)
-    // Wartende zuerst, dann neueste zuerst.
-    .orderBy(
-      asc(sql`case when ${user.status} = 'pending' then 0 else 1 end`),
-      desc(user.createdAt),
-    );
+  return (
+    db
+      .select({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        status: user.status,
+        role: user.role,
+        createdAt: user.createdAt,
+      })
+      .from(user)
+      // Wartende zuerst, dann neueste zuerst.
+      .orderBy(asc(sql`case when ${user.status} = 'pending' then 0 else 1 end`), desc(user.createdAt))
+  );
 }
 
 export async function setUserStatus(
@@ -46,10 +45,7 @@ export async function setUserStatus(
   // Der Betreiber sperrt sich nicht selbst aus.
   if (userId === actor.id) return { ok: false };
 
-  const [target] = await db
-    .select({ id: user.id, role: user.role })
-    .from(user)
-    .where(eq(user.id, userId));
+  const [target] = await db.select({ id: user.id, role: user.role }).from(user).where(eq(user.id, userId));
   // Andere Adminkonten sind über diese Seite unantastbar.
   if (!target || target.role === "admin") return { ok: false };
 
@@ -69,10 +65,7 @@ export async function setUserPassword(
 ): Promise<Result> {
   if (!isActiveOperator(actor)) return { ok: false };
   if (typeof userId !== "string" || userId === "") return { ok: false };
-  if (
-    typeof password !== "string" ||
-    validateField(newPasswordSchema, password) !== null
-  ) {
+  if (typeof password !== "string" || validateField(newPasswordSchema, password) !== null) {
     return { ok: false };
   }
   if (userId === actor.id) return { ok: false };

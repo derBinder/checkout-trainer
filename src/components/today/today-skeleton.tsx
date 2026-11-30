@@ -29,9 +29,7 @@ export function TodayOverviewSkeleton({ t }: { t: Dictionary }) {
       />
 
       <div className={LEARN_ACTIONS}>
-        <Skeleton className={cn(buttonShape("xl"), "text-transparent", LEARN_BUTTON_LAYOUT)}>
-          {t.today.learn}
-        </Skeleton>
+        <Skeleton className={cn(buttonShape("xl"), "text-transparent", LEARN_BUTTON_LAYOUT)}>{t.today.learn}</Skeleton>
         <Skeleton className={cn(buttonShape("xl"), "text-transparent", LEARN_BUTTON_LAYOUT)}>
           {t.today.practice}
         </Skeleton>

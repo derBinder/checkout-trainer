@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffectEvent, useLayoutEffect, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useState, type RefObject } from "react";
 
 /**
  * Next.js hält eine verlassene Seite mit ihrem Zustand versteckt vor (Activity).

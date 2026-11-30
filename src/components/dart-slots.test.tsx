@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { DartSlots } from "./dart-slots";
 import { I18nProvider } from "@/i18n/client";
+import { DartSlots } from "./dart-slots";
+
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale="de">{children}</I18nProvider>;
@@ -70,7 +71,9 @@ describe("DartSlots", () => {
         <>
           <DartSlots slots={["S3", "D1"]} tone="none" size="sm" label="Dein Weg" />
           <DartSlots slots={["S1", "D2"]} tone="best" size="sm" label="Bester Weg" />
-        </>, { wrapper });
+        </>,
+        { wrapper },
+      );
       expect(texts("Dein Weg")).toEqual(["S3", "D1"]);
       expect(texts("Bester Weg")).toEqual(["S1", "D2"]);
       expect(screen.queryByRole("list", { name: "Darts" })).toBeNull();

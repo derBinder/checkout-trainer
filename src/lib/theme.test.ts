@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  THEME_COLORS,
-  THEME_SETTINGS,
-  THEME_CHOICE_META_ID,
-  THEME_STORAGE_KEY,
   parseThemeSetting,
   resolveTheme,
+  THEME_CHOICE_META_ID,
+  THEME_COLORS,
+  THEME_SETTINGS,
+  THEME_STORAGE_KEY,
   themeAttribute,
   themeChoiceColor,
   themeInitScript,

@@ -11,7 +11,15 @@ describe("isProtectedPath (Pfad ohne Sprache)", () => {
   });
 
   it("deckt genau die sieben Bereiche ab", () => {
-    expect([...PROTECTED_ROUTES]).toEqual(["/today", "/study", "/practice", "/stats", "/settings", "/admin", "/pending"]);
+    expect([...PROTECTED_ROUTES]).toEqual([
+      "/today",
+      "/study",
+      "/practice",
+      "/stats",
+      "/settings",
+      "/admin",
+      "/pending",
+    ]);
   });
 
   it("schützt die Übungsseite samt Unterpfaden", () => {
@@ -36,18 +44,30 @@ describe("proxyDecision", () => {
 
   it("setzt ohne Sprache die gewählte Sprache vor den Pfad", () => {
     expect(proxyDecision({ ...base, pathname: "/" })).toEqual({ type: "redirect", location: "/en" });
-    expect(proxyDecision({ ...base, pathname: "/today", acceptLanguage: "de" })).toEqual({ type: "redirect", location: "/de/today" });
-    expect(proxyDecision({ ...base, pathname: "/today", cookieLocale: "en", acceptLanguage: "de" })).toEqual({ type: "redirect", location: "/en/today" });
+    expect(proxyDecision({ ...base, pathname: "/today", acceptLanguage: "de" })).toEqual({
+      type: "redirect",
+      location: "/de/today",
+    });
+    expect(proxyDecision({ ...base, pathname: "/today", cookieLocale: "en", acceptLanguage: "de" })).toEqual({
+      type: "redirect",
+      location: "/en/today",
+    });
   });
 
   it("leitet geschützte Pfade ohne Sitzungs-Cookie zur Anmeldung in derselben Sprache", () => {
     expect(proxyDecision({ ...base, pathname: "/en/today" })).toEqual({ type: "redirect", location: "/en/sign-in" });
-    expect(proxyDecision({ ...base, method: "HEAD", pathname: "/de/admin" })).toEqual({ type: "redirect", location: "/de/sign-in" });
+    expect(proxyDecision({ ...base, method: "HEAD", pathname: "/de/admin" })).toEqual({
+      type: "redirect",
+      location: "/de/sign-in",
+    });
     expect(proxyDecision({ ...base, pathname: "/de/practice" })).toEqual({ type: "redirect", location: "/de/sign-in" });
   });
 
   it("lässt durch, was keine Umleitung braucht", () => {
-    expect(proxyDecision({ ...base, pathname: "/de/today", hasSessionCookie: true })).toEqual({ type: "next", locale: "de" });
+    expect(proxyDecision({ ...base, pathname: "/de/today", hasSessionCookie: true })).toEqual({
+      type: "next",
+      locale: "de",
+    });
     expect(proxyDecision({ ...base, pathname: "/en/sign-in" })).toEqual({ type: "next", locale: "en" });
     expect(proxyDecision({ ...base, pathname: "/en/todayx" })).toEqual({ type: "next", locale: "en" });
   });
