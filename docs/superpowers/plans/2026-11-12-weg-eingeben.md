@@ -33,141 +33,108 @@
 
 ## Dateien
 
-| Datei                                       | Aufgabe                                                                        |
-| ------------------------------------------- | ------------------------------------------------------------------------------ |
-| `src/lib/darts/judge.ts` (neu)              | `Check`, `Answer`, `Verdict`, `checkFor`, `judge`, `isDoubleOut`. Reine Logik. |
-| `src/components/study/route-input.ts` (neu) | Reducer der Eingabe (Ring, Darts, Grenzen, automatischer Wechsel auf D).       |
-| `src/components/study/route-pad.tsx` (neu)  | Umschalter S/D/T und Tastenfeld, rein darstellend.                             |
-| `src/components/study/verdict.tsx` (neu)    | Ergebniszeile: Texte und Farben je Stufe.                                      |
-| `src/components/study/study-state.ts`       | `reveal` trägt die Antwort, `rate` verwirft sie.                               |
-| `src/components/study/card-view.ts`         | Kurzform der Erklärungen.                                                      |
-| `src/components/study/study-card.tsx`       | Kleinere Zahl in Frage und Auflösung, „Dein Weg“ / „Bester Weg“.               |
-| `src/components/study/study-session.tsx`    | Eingabe einbinden, neue Fußzeile.                                              |
-| `src/components/study/study-data.tsx`       | `check: checkFor(card)` in jedes `StudyItem`.                                  |
-| `src/components/study/study-skeleton.tsx`   | Gerüst im neuen Maß (Tastenfeld, zwei Knöpfe).                                 |
-| `src/app/globals.css`                       | Token für Zahlengrößen und Ergebnisfarben.                                     |
+| Datei | Aufgabe |
+|---|---|
+| `src/lib/darts/judge.ts` (neu) | `Check`, `Answer`, `Verdict`, `checkFor`, `judge`, `isDoubleOut`. Reine Logik. |
+| `src/components/study/route-input.ts` (neu) | Reducer der Eingabe (Ring, Darts, Grenzen, automatischer Wechsel auf D). |
+| `src/components/study/route-pad.tsx` (neu) | Umschalter S/D/T und Tastenfeld, rein darstellend. |
+| `src/components/study/verdict.tsx` (neu) | Ergebniszeile: Texte und Farben je Stufe. |
+| `src/components/study/study-state.ts` | `reveal` trägt die Antwort, `rate` verwirft sie. |
+| `src/components/study/card-view.ts` | Kurzform der Erklärungen. |
+| `src/components/study/study-card.tsx` | Kleinere Zahl in Frage und Auflösung, „Dein Weg“ / „Bester Weg“. |
+| `src/components/study/study-session.tsx` | Eingabe einbinden, neue Fußzeile. |
+| `src/components/study/study-data.tsx` | `check: checkFor(card)` in jedes `StudyItem`. |
+| `src/components/study/study-skeleton.tsx` | Gerüst im neuen Maß (Tastenfeld, zwei Knöpfe). |
+| `src/app/globals.css` | Token für Zahlengrößen und Ergebnisfarben. |
 
 ---
 
 ### Task 1: Prüflogik
 
 **Files:**
-
 - Create: `src/lib/darts/judge.ts`
 - Test: `src/lib/darts/judge.test.ts`
 
 **Interfaces:**
-
 - Consumes: `Card` aus `@/lib/darts/cards`; `parseDart`, `parseSteps`, `expandSteps`, `formatDart`, `dartValue` aus `@/lib/darts/model`; `cardById` aus `@/lib/cards` (nur Tests). Geteilte Wege kommen in `best`, `alternatives`, `twoDarts` und `follow.route` vor (z. B. `r-61`: Folgeweg `6/10 · D20/D18`); alle über `expandSteps(parseSteps(route.join(' ')))` auflösen.
 - Produces:
-
   ```ts
   export type Check =
-    | { kind: "rest"; rest: number; best: string[][]; good: string[][] }
-    | { kind: "bogey"; rest: number }
-    | { kind: "follow"; rest: number; maxDarts: 1 | 2; best: string[][] }
-    | { kind: "setup"; rest: number; maxDarts: 1 | 2; throws: string[] };
-  export type Answer = { kind: "darts"; darts: string[] } | { kind: "notCheckable" };
+    | { kind: 'rest'; rest: number; best: string[][]; good: string[][] }
+    | { kind: 'bogey'; rest: number }
+    | { kind: 'follow'; rest: number; maxDarts: 1 | 2; best: string[][] }
+    | { kind: 'setup'; rest: number; maxDarts: 1 | 2; throws: string[] }
+  export type Answer = { kind: 'darts'; darts: string[] } | { kind: 'notCheckable' }
   export type VerdictCode =
-    "best" | "alternative" | "notRecommended" | "noCheckout" | "checkable" | "bogeyRight" | "setupRight" | "setupOther";
-  export type Verdict = { code: VerdictCode; detail?: string };
-  export function checkFor(card: Card): Check;
-  export function maxDarts(check: Check): 1 | 2 | 3;
-  export function offersNotCheckable(check: Check): boolean;
-  export function isDoubleOut(remaining: number): boolean;
-  export function judge(check: Check, answer: Answer): Verdict;
+    | 'best' | 'alternative' | 'notRecommended' | 'noCheckout'
+    | 'checkable' | 'bogeyRight' | 'setupRight' | 'setupOther'
+  export type Verdict = { code: VerdictCode; detail?: string }
+  export function checkFor(card: Card): Check
+  export function maxDarts(check: Check): 1 | 2 | 3
+  export function offersNotCheckable(check: Check): boolean
+  export function isDoubleOut(remaining: number): boolean
+  export function judge(check: Check, answer: Answer): Verdict
   ```
-
   `best`/`good`/`throws` sind ausgeschriebene Wege in Feldschreibweise (geteilte Wege schon über `expandSteps` in zwei Wege aufgelöst). `rest` ist bei `follow`/`setup` der neue Rest (`card.newRest`).
 
 - [ ] **Step 1: Write the failing tests** in `judge.test.ts`:
 
 ```ts
-const check = (id: string) => checkFor(cardById(id)!);
-const darts = (...d: string[]): Answer => ({ kind: "darts", darts: d });
-const notCheckable: Answer = { kind: "notCheckable" };
+const check = (id: string) => checkFor(cardById(id)!)
+const darts = (...d: string[]): Answer => ({ kind: 'darts', darts: d })
+const notCheckable: Answer = { kind: 'notCheckable' }
 
-it("builds a rest check from best, alternatives and twoDarts", () => {
-  expect(check("r-121")).toEqual({
-    kind: "rest",
-    rest: 121,
-    best: [["T20", "T11", "D14"]],
-    good: [["T17", "T20", "D5"]],
-  });
-});
-it("expands a split best route into both routes", () => {
+it('builds a rest check from best, alternatives and twoDarts', () => {
+  expect(check('r-121')).toEqual({ kind: 'rest', rest: 121, best: [['T20', 'T11', 'D14']], good: [['T17', 'T20', 'D5']] })
+})
+it('expands a split best route into both routes', () => {
   // r-42: best "10/6 · D16/D18"
-  expect(check("r-42")).toEqual({
-    kind: "rest",
-    rest: 42,
-    best: [
-      ["S10", "D16"],
-      ["S6", "D18"],
-    ],
-    good: [],
-  });
-  expect(judge(check("r-42"), darts("S10", "D16")).code).toBe("best");
-  expect(judge(check("r-42"), darts("S6", "D18")).code).toBe("best");
-});
-it("judges the best route as best", () =>
-  expect(judge(check("r-121"), darts("T20", "T11", "D14"))).toEqual({ code: "best" }));
-it("judges an alternative as alternative", () =>
-  expect(judge(check("r-121"), darts("T17", "T20", "D5")).code).toBe("alternative"));
-it("counts the two-dart column as alternative", () => {
+  expect(check('r-42')).toEqual({ kind: 'rest', rest: 42, best: [['S10', 'D16'], ['S6', 'D18']], good: [] })
+  expect(judge(check('r-42'), darts('S10', 'D16')).code).toBe('best')
+  expect(judge(check('r-42'), darts('S6', 'D18')).code).toBe('best')
+})
+it('judges the best route as best', () => expect(judge(check('r-121'), darts('T20', 'T11', 'D14'))).toEqual({ code: 'best' }))
+it('judges an alternative as alternative', () => expect(judge(check('r-121'), darts('T17', 'T20', 'D5')).code).toBe('alternative'))
+it('counts the two-dart column as alternative', () => {
   // r-61: best T15 · D8, Alternative T7 · D20, mit 2 Darts T11 · D14
-  expect(check("r-61")).toMatchObject({
-    good: [
-      ["T7", "D20"],
-      ["T11", "D14"],
-    ],
-  });
-  expect(judge(check("r-61"), darts("T11", "D14")).code).toBe("alternative");
-});
-it("order matters: a reordered best route is not recommended", () =>
-  expect(judge(check("r-121"), darts("T11", "T20", "D14")).code).toBe("notRecommended"));
-it("a wrong total does not check out", () =>
-  expect(judge(check("r-121"), darts("T20", "T20", "D14"))).toEqual({
-    code: "noCheckout",
-    detail: "Ergibt 148 statt 121",
-  }));
-it("a last dart that is no double does not check out", () =>
-  expect(judge(check("r-100"), darts("T20", "S20", "S20"))).toEqual({
-    code: "noCheckout",
-    detail: "Letzter Dart ist kein Doppel",
-  }));
-it("Bull counts as double", () =>
-  expect(judge(check("r-100"), darts("S20", "T10", "Bull")).code).toBe("notRecommended"));
-it("Nicht checkbar on a rest card is wrong", () => expect(judge(check("r-121"), notCheckable).code).toBe("checkable"));
-it("Nicht checkbar on a bogey is right", () => expect(judge(check("b-169"), notCheckable).code).toBe("bogeyRight"));
-it("any route on a bogey does not check out", () =>
-  expect(judge(check("b-169"), darts("T20", "T19", "Bull"))).toEqual({
-    code: "noCheckout",
-    detail: "Rest ist nicht checkbar",
-  }));
-it("builds a follow check from a miss card with finish", () =>
-  expect(check("m-121-0")).toEqual({ kind: "follow", rest: 101, maxDarts: 2, best: [["T17", "Bull"]] }));
-it("judges a miss follow-up", () => {
-  expect(judge(check("m-121-0"), darts("T17", "Bull")).code).toBe("best");
+  expect(check('r-61')).toMatchObject({ good: [['T7', 'D20'], ['T11', 'D14']] })
+  expect(judge(check('r-61'), darts('T11', 'D14')).code).toBe('alternative')
+})
+it('order matters: a reordered best route is not recommended', () =>
+  expect(judge(check('r-121'), darts('T11', 'T20', 'D14')).code).toBe('notRecommended'))
+it('a wrong total does not check out', () =>
+  expect(judge(check('r-121'), darts('T20', 'T20', 'D14'))).toEqual({ code: 'noCheckout', detail: 'Ergibt 148 statt 121' }))
+it('a last dart that is no double does not check out', () =>
+  expect(judge(check('r-100'), darts('T20', 'S20', 'S20'))).toEqual({ code: 'noCheckout', detail: 'Letzter Dart ist kein Doppel' }))
+it('Bull counts as double', () => expect(judge(check('r-100'), darts('S20', 'T10', 'Bull')).code).toBe('notRecommended'))
+it('Nicht checkbar on a rest card is wrong', () => expect(judge(check('r-121'), notCheckable).code).toBe('checkable'))
+it('Nicht checkbar on a bogey is right', () => expect(judge(check('b-169'), notCheckable).code).toBe('bogeyRight'))
+it('any route on a bogey does not check out', () =>
+  expect(judge(check('b-169'), darts('T20', 'T19', 'Bull'))).toEqual({ code: 'noCheckout', detail: 'Rest ist nicht checkbar' }))
+it('builds a follow check from a miss card with finish', () =>
+  expect(check('m-121-0')).toEqual({ kind: 'follow', rest: 101, maxDarts: 2, best: [['T17', 'Bull']] }))
+it('judges a miss follow-up', () => {
+  expect(judge(check('m-121-0'), darts('T17', 'Bull')).code).toBe('best')
   // m-100-0: neuer Rest 80, 2 Darts, empfohlen T20 · D10
-  expect(judge(check("m-100-0"), darts("T16", "D16")).code).toBe("notRecommended");
-  expect(judge(check("m-100-0"), darts("T20", "S10")).code).toBe("noCheckout");
-});
-it("judges a miss setup without ever saying noCheckout", () => {
+  expect(judge(check('m-100-0'), darts('T16', 'D16')).code).toBe('notRecommended')
+  expect(judge(check('m-100-0'), darts('T20', 'S10')).code).toBe('noCheckout')
+})
+it('judges a miss setup without ever saying noCheckout', () => {
   // m-125-1: neuer Rest 52, 1 Dart, Stellwurf S20 → Rest 32
-  expect(check("m-125-1")).toEqual({ kind: "setup", rest: 52, maxDarts: 1, throws: ["S20"] });
-  expect(judge(check("m-125-1"), darts("S20"))).toEqual({ code: "setupRight" });
-  expect(judge(check("m-125-1"), darts("S12"))).toEqual({ code: "setupOther" });
-  expect(judge(check("m-125-1"), darts("T20"))).toEqual({ code: "setupOther" });
-});
-it("isDoubleOut", () => {
-  expect([2, 32, 40, 50].map(isDoubleOut)).toEqual([true, true, true, true]);
-  expect([1, 33, 42, 0, 25].map(isDoubleOut)).toEqual([false, false, false, false, false]);
-});
-it("offersNotCheckable only on rest and bogey", () => {
-  expect(offersNotCheckable(check("r-121"))).toBe(true);
-  expect(offersNotCheckable(check("b-169"))).toBe(true);
-  expect(offersNotCheckable(check("m-121-0"))).toBe(false);
-});
+  expect(check('m-125-1')).toEqual({ kind: 'setup', rest: 52, maxDarts: 1, throws: ['S20'] })
+  expect(judge(check('m-125-1'), darts('S20'))).toEqual({ code: 'setupRight' })
+  expect(judge(check('m-125-1'), darts('S12'))).toEqual({ code: 'setupOther' })
+  expect(judge(check('m-125-1'), darts('T20'))).toEqual({ code: 'setupOther' })
+})
+it('isDoubleOut', () => {
+  expect([2, 32, 40, 50].map(isDoubleOut)).toEqual([true, true, true, true])
+  expect([1, 33, 42, 0, 25].map(isDoubleOut)).toEqual([false, false, false, false, false])
+})
+it('offersNotCheckable only on rest and bogey', () => {
+  expect(offersNotCheckable(check('r-121'))).toBe(true)
+  expect(offersNotCheckable(check('b-169'))).toBe(true)
+  expect(offersNotCheckable(check('m-121-0'))).toBe(false)
+})
 ```
 
 Alle Kennungen stammen aus `src/data/cards.generated.json` (Stand 2026-11-12).
@@ -185,27 +152,24 @@ Alle Kennungen stammen aus `src/data/cards.generated.json` (Stand 2026-11-12).
 ### Task 2: Eingabe-Reducer
 
 **Files:**
-
 - Create: `src/components/study/route-input.ts`
 - Test: `src/components/study/route-input.test.ts`
 
 **Interfaces:**
-
 - Consumes: `Check`, `maxDarts`, `isDoubleOut` (Task 1); `Ring`, `parseDart`, `dartValue` aus `@/lib/darts/model`.
 - Produces:
-
   ```ts
-  export type InputState = { ring: Ring; darts: string[]; rest: number; max: 1 | 2 | 3 };
+  export type InputState = { ring: Ring; darts: string[]; rest: number; max: 1 | 2 | 3 }
   export type InputAction =
-    | { type: "ring"; ring: Ring }
-    | { type: "number"; n: number } // 1..20, mit aktuellem Ring
-    | { type: "outer" } // „25“
-    | { type: "bull" } // „Bull“
-    | { type: "undo" };
-  export function initInput(check: Check): InputState;
-  export function inputReducer(s: InputState, a: InputAction): InputState;
-  export function remaining(s: InputState): number;
-  export function isFull(s: InputState): boolean;
+    | { type: 'ring'; ring: Ring }
+    | { type: 'number'; n: number }   // 1..20, mit aktuellem Ring
+    | { type: 'outer' }               // „25“
+    | { type: 'bull' }                // „Bull“
+    | { type: 'undo' }
+  export function initInput(check: Check): InputState
+  export function inputReducer(s: InputState, a: InputAction): InputState
+  export function remaining(s: InputState): number
+  export function isFull(s: InputState): boolean
   ```
 
 - [ ] **Step 1: Write the failing tests:**
@@ -219,7 +183,7 @@ Alle Kennungen stammen aus `src/data/cards.generated.json` (Stand 2026-11-12).
 
 - [ ] **Step 2: Run** `npx vitest run src/components/study/route-input.test.ts` → FAIL.
 
-- [ ] **Step 3: Implement.** Startring (Entscheidung dieses Plans, im Entwurf nicht festgelegt): `isDoubleOut(rest)` → `'D'`, sonst `rest > 60` → `'T'`, sonst `'S'`. Nach jedem Hinzufügen und nach `undo`: `isDoubleOut(remaining)` → Ring `'D'`, sonst Ring unverändert. _(Später geändert: Der Ring startet immer auf `'S'`, springt nicht bei 50 auf D, und `undo` stellt den vorigen Ring wieder her; maßgeblich ist der Entwurf.)_
+- [ ] **Step 3: Implement.** Startring (Entscheidung dieses Plans, im Entwurf nicht festgelegt): `isDoubleOut(rest)` → `'D'`, sonst `rest > 60` → `'T'`, sonst `'S'`. Nach jedem Hinzufügen und nach `undo`: `isDoubleOut(remaining)` → Ring `'D'`, sonst Ring unverändert. *(Später geändert: Der Ring startet immer auf `'S'`, springt nicht bei 50 auf D, und `undo` stellt den vorigen Ring wieder her; maßgeblich ist der Entwurf.)*
 
 - [ ] **Step 4: Run** → PASS.
 
@@ -230,12 +194,10 @@ Alle Kennungen stammen aus `src/data/cards.generated.json` (Stand 2026-11-12).
 ### Task 3: Antwort im Sitzungszustand
 
 **Files:**
-
 - Modify: `src/components/study/study-state.ts` (`StudyState`, `StudyAction`, `studyReducer`)
 - Test: `src/components/study/study-state.test.ts`
 
 **Interfaces:**
-
 - Consumes: `Answer` (Task 1).
 - Produces: `StudyState.answer: Answer | null`; Aktion `{ type: 'reveal'; at?: number; answer?: Answer }`.
 
@@ -253,7 +215,6 @@ Alle Kennungen stammen aus `src/data/cards.generated.json` (Stand 2026-11-12).
 ### Task 4: Kurzform der Erklärungen
 
 **Files:**
-
 - Modify: `src/components/study/card-view.ts` (`singleCaseNote`, `setupText`)
 - Test: `src/components/study/card-view.test.ts` (Zeilen 13, 51, 55, 66–75, 85–86 anpassen)
 
@@ -274,14 +235,12 @@ Alle Kennungen stammen aus `src/data/cards.generated.json` (Stand 2026-11-12).
 ### Task 5: Fragebildschirm mit Tastenfeld
 
 **Files:**
-
 - Modify: `src/app/globals.css` (Token)
 - Create: `src/components/study/route-pad.tsx`
 - Modify: `src/components/study/study-card.tsx`, `study-session.tsx`, `study-data.tsx`, `study-skeleton.tsx`
 - Test: `src/components/study/route-pad.test.ts`, bestehender `src/components/skeletons.test.ts` bleibt grün
 
 **Interfaces:**
-
 - Consumes: Tasks 1–3.
 - Produces:
   - `StudyItem.check: Check` (in `study-session.tsx`, befüllt in `study-data.tsx` mit `checkFor(card)`).
@@ -306,32 +265,29 @@ Alle Kennungen stammen aus `src/data/cards.generated.json` (Stand 2026-11-12).
 ### Task 6: Auflösung mit Ergebniszeile
 
 **Files:**
-
 - Modify: `src/app/globals.css` (Farbtoken)
 - Create: `src/components/study/verdict.tsx`
 - Modify: `src/components/study/study-card.tsx`, `study-session.tsx`
 - Test: `src/components/study/verdict.test.ts`
 
 **Interfaces:**
-
 - Consumes: `judge`, `Verdict`, `VerdictCode` (Task 1); `StudyState.answer` (Task 3).
 - Produces: `verdictCopy(v: Verdict): { tone: 'strong' | 'soft' | 'bad'; title: string; note: string }`, `VerdictLine({ verdict }: { verdict: Verdict })`.
 
 - [ ] **Step 1: Write the failing test** — `verdictCopy` liefert genau diese Texte (`note` = `detail`, wenn vorhanden, sonst der feste Text):
 
-| code           | tone   | title                      | note                              |
-| -------------- | ------ | -------------------------- | --------------------------------- |
-| best           | strong | Bester Weg                 | genau richtig                     |
-| alternative    | soft   | Alternative                | auch richtig                      |
-| notRecommended | soft   | Geht, aber nicht empfohlen | Finish stimmt, Weg ist schlechter |
-| noCheckout     | bad    | Geht nicht auf             | (detail)                          |
-| checkable      | bad    | Ist checkbar               | Es gibt einen Weg                 |
-| bogeyRight     | strong | Richtig: nicht checkbar    | Stellwurf siehe unten             |
-| setupRight     | strong | Richtiger Stellwurf        | genau richtig                     |
-| setupOther     | soft   | Anderer Stellwurf          | empfohlen siehe unten             |
+| code | tone | title | note |
+|---|---|---|---|
+| best | strong | Bester Weg | genau richtig |
+| alternative | soft | Alternative | auch richtig |
+| notRecommended | soft | Geht, aber nicht empfohlen | Finish stimmt, Weg ist schlechter |
+| noCheckout | bad | Geht nicht auf | (detail) |
+| checkable | bad | Ist checkbar | Es gibt einen Weg |
+| bogeyRight | strong | Richtig: nicht checkbar | Stellwurf siehe unten |
+| setupRight | strong | Richtiger Stellwurf | genau richtig |
+| setupOther | soft | Anderer Stellwurf | empfohlen siehe unten |
 
-Dazu: `VerdictLine` rendert `role="status"`.
-
+  Dazu: `VerdictLine` rendert `role="status"`.
 - [ ] **Step 2: Run** `npx vitest run src/components/study/verdict.test.ts` → FAIL.
 - [ ] **Step 3: Implement.**
   - Farbtoken (hell / dunkel): `--verdict-soft: #fff6c2` / `#332b00`, `--verdict-soft-foreground: #0b0b0c` / `#ffd400`, `--verdict-bad: #fde3e0` / `#3a1411`, `--verdict-bad-foreground: #9a2318` / `#ff6b5e`; in `@theme inline` als `--color-verdict-*` verdrahten. `strong` nutzt `bg-primary text-primary-foreground`. Kontrast mindestens 4,5 : 1 prüfen und als Kommentar vermerken wie bei den bestehenden Token.

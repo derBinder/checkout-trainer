@@ -22,14 +22,14 @@ Der Grund: `2026-11-28-weg-begruendung-design.md` nimmt das erste Kriterium der 
 
 Geprüft wird in dieser Reihenfolge, wenn das erste Kriterium nicht gegen die Eingabe spricht. Die Reihenfolge und die Texte sind Festlegungen von Claude.
 
-| Punkt                                                                                 | Wege                                | Text                                                 |
-| ------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------- |
-| Die Eingabe ist der Weg, der nach dem Single eines Triples des besten Wegs bleibt     | 46                                  | „T16 lässt D4, das Single lässt D20“                 |
-| Ein Doppel, Bull oder 25 als Stelldart                                                | 1.254                               | „D3 ist als Stelldart schwer zu treffen“             |
-| Nach dem Single statt Triple bleibt beim besten Weg ein Finish, bei der Eingabe nicht | 987 mit dem schon vorhandenen Grund | „Nach S14 bleibt Bull, nach S16 kein Finish“         |
-| Der beste Weg braucht weniger Triples                                                 | 45 mit dem schon vorhandenen Grund  | „Braucht mehr Triples“                               |
-| Bull allein statt Single und Doppel                                                   | 3                                   | „Bull lässt sich nicht halbieren, D20 schon“         |
-| Der beste Weg gewinnt in keinem Punkt                                                 | 232                                 | „Der Checkout stimmt, empfohlen ist ein anderer Weg“ |
+| Punkt | Wege | Text |
+|---|---|---|
+| Die Eingabe ist der Weg, der nach dem Single eines Triples des besten Wegs bleibt | 46 | „T16 lässt D4, das Single lässt D20“ |
+| Ein Doppel, Bull oder 25 als Stelldart | 1.254 | „D3 ist als Stelldart schwer zu treffen“ |
+| Nach dem Single statt Triple bleibt beim besten Weg ein Finish, bei der Eingabe nicht | 987 mit dem schon vorhandenen Grund | „Nach S14 bleibt Bull, nach S16 kein Finish“ |
+| Der beste Weg braucht weniger Triples | 45 mit dem schon vorhandenen Grund | „Braucht mehr Triples“ |
+| Bull allein statt Single und Doppel | 3 | „Bull lässt sich nicht halbieren, D20 schon“ |
+| Der beste Weg gewinnt in keinem Punkt | 232 | „Der Checkout stimmt, empfohlen ist ein anderer Weg“ |
 
 Einzelheiten zum Single statt Triple:
 

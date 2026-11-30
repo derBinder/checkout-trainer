@@ -28,7 +28,7 @@ Der Auftraggeber hat Ansatz 1 mit dem Entwurf freigegeben.
 ## Entwurf
 
 - `src/app/[lang]/(app)/settings/page.tsx`: als letztes Element in `SETTINGS_BODY` eine Zeile `<p className="text-sm text-muted-foreground">{t.settings.version(version)}</p>`, `version` aus `package.json`.
-- Wörterbücher: `settings.version: (v: string) => \`Version ${v}\``in`de.ts`und`en.ts`.
+- Wörterbücher: `settings.version: (v: string) => \`Version ${v}\`` in `de.ts` und `en.ts`.
 - Test: Komponententest der Seite bzw. des Bausteins, der die Zeile mit der Nummer aus `package.json` sichtbar prüft.
 
 ## Dem Umsetzer überlassen

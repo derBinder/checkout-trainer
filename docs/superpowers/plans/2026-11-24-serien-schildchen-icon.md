@@ -3,7 +3,6 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 > **Stand nach dem Code-Review:** Das Review hat drei Punkte dieses Plans geändert. Aktuell ist der Entwurf.
->
 > - Screenreader bekommen den ganzen Satz als `aria-label` am Schildchen mit `role="img"`. `streak.label` und `streak.pausedLabel` gibt es nicht mehr, dafür `streak.spokenPrefix` und `streak.spokenPaused`.
 > - Die Tests prüfen Rolle, Beschriftung, Text und `data-state`. Klassen wie `sr-only`, `lucide-flame` und `fill-current` prüft kein Test.
 > - Pausiert heißt für Screenreader „, pausiert“ statt „· pausiert“.
@@ -38,13 +37,11 @@
 ### Task 1: Schildchen, Skeleton und Texte
 
 **Dateien:**
-
 - Ändern: `src/i18n/dictionaries/de.ts`, `src/i18n/dictionaries/en.ts`
 - Ändern: `src/components/streak-chip.tsx`
 - Tests: `src/i18n/dictionaries/dictionaries.test.ts`, `src/components/streak-chip.test.tsx`, `src/components/skeletons.test.tsx`
 
 **Schnittstellen:**
-
 - Neu: `streak.days: (n: number) => string` in beiden Wörterbüchern
 - Unverändert: `streak.label`, `streak.pausedLabel`, die Props von `StreakChip` und `StreakChipSkeleton`, `data-state` am `<p>`
 
@@ -64,25 +61,25 @@ In `skeletons.test.tsx` Zeile 169 die Erwartung auf `"00 days"` ändern.
 
 `streak-chip.test.tsx` anpassen. Die Fälle bleiben, die Erwartungen ändern sich:
 
-| Fall                         | Erwartung                                                                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `days: 0`                    | nichts gerendert, wie bisher                                                                                                                    |
-| `days: 1`, deutsch           | sichtbar `"1 Tag"`, Screenreader `"Serie: 1 Tag"`                                                                                               |
-| `days: 12`, deutsch          | sichtbar `"12 Tage"`, Screenreader `"Serie: 12 Tage"`                                                                                           |
-| `days: 365`, deutsch         | sichtbar `"365 Tage"`                                                                                                                           |
-| `days: 1` und `12`, englisch | sichtbar `"1 day"` und `"12 days"`, Screenreader `"1-day streak"` und `"12-day streak"`                                                         |
-| pausiert, `days: 5`          | sichtbar `"5 Tage"`, Screenreader `"Serie: 5 Tage · pausiert"`, englisch `"5-day streak · paused"`. Der Text `"· pausiert"` ist nicht sichtbar. |
-| Skeleton                     | `aria-busy="true"`, `textContent` ist `"00 Tage"`                                                                                               |
+| Fall | Erwartung |
+|---|---|
+| `days: 0` | nichts gerendert, wie bisher |
+| `days: 1`, deutsch | sichtbar `"1 Tag"`, Screenreader `"Serie: 1 Tag"` |
+| `days: 12`, deutsch | sichtbar `"12 Tage"`, Screenreader `"Serie: 12 Tage"` |
+| `days: 365`, deutsch | sichtbar `"365 Tage"` |
+| `days: 1` und `12`, englisch | sichtbar `"1 day"` und `"12 days"`, Screenreader `"1-day streak"` und `"12-day streak"` |
+| pausiert, `days: 5` | sichtbar `"5 Tage"`, Screenreader `"Serie: 5 Tage · pausiert"`, englisch `"5-day streak · paused"`. Der Text `"· pausiert"` ist nicht sichtbar. |
+| Skeleton | `aria-busy="true"`, `textContent` ist `"00 Tage"` |
 
 Für jeden der drei Zustände mit `days: 5`:
 
 ```tsx
 const chip = screen.getByText("5 Tage").closest("p")!;
-expect(chip.getAttribute("data-state")).toBe(state); // "extended" | "open" | "paused"
+expect(chip.getAttribute("data-state")).toBe(state);          // "extended" | "open" | "paused"
 for (const color of colors.split(" ")) expect(chip.classList).toContain(color);
 const icon = chip.querySelector("svg")!;
 expect(icon.getAttribute("aria-hidden")).toBe("true");
-expect(icon.classList.contains(iconClass)).toBe(true); // "lucide-flame" | "lucide-flame" | "lucide-pause"
+expect(icon.classList.contains(iconClass)).toBe(true);        // "lucide-flame" | "lucide-flame" | "lucide-pause"
 expect(icon.classList.contains("fill-current")).toBe(state === "extended");
 expect(screen.getByText("5 Tage").getAttribute("aria-hidden")).toBe("true");
 expect(screen.getByText(srText).classList).toContain("sr-only");

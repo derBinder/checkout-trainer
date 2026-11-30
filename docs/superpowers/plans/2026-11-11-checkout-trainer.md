@@ -66,12 +66,10 @@ src/components/...            dart-slots, study-card, rest-grid, app-nav, Formul
 ### Task 1: Projektgerüst
 
 **Files:**
-
 - Create: Next.js-Projekt im Repository-Stamm, `vitest.config.ts`, `src/lib/smoke.test.ts`
 - Modify: `.gitignore`
 
 **Interfaces:**
-
 - Produces: Skripte `npm run dev`, `npm run build`, `npm run lint`, `npm test` (Vitest, einmaliger Lauf), `npm run typecheck`. Pfadalias `@/*` auf `src/*`.
 
 - [ ] **Step 1:** Next.js mit `create-next-app@latest` anlegen (TypeScript, App Router, `src/`-Verzeichnis, Tailwind, ESLint, Alias `@/*`). Da der Ordner schon `docs/` und `.git` enthält: in einen temporären Unterordner erzeugen und den Inhalt in den Stamm verschieben. `.gitignore` zusammenführen, `.superpowers/` und `.data/` bleiben bzw. kommen hinein.
@@ -84,14 +82,11 @@ src/components/...            dart-slots, study-card, rest-grid, app-nav, Formul
 ### Task 2: Dart-Modell und Aufzählung der Wege
 
 **Files:**
-
 - Create: `src/lib/darts/model.ts`, `src/lib/darts/checkouts.ts`
 - Test: `src/lib/darts/model.test.ts`, `src/lib/darts/checkouts.test.ts`
 
 **Interfaces:**
-
 - Produces:
-
   ```ts
   type Ring = 'S' | 'D' | 'T'
   type Dart = { ring: Ring; n: number }           // n 1..20, 25 nur mit 'S' oder 'D'
@@ -113,32 +108,32 @@ src/components/...            dart-slots, study-card, rest-grid, app-nav, Formul
 
 ```ts
 // model.test.ts
-expect(dartValue({ ring: "T", n: 20 })).toBe(60);
-expect(dartValue({ ring: "D", n: 25 })).toBe(50);
-expect(formatDart({ ring: "D", n: 25 })).toBe("Bull");
-expect(formatDart({ ring: "S", n: 25 })).toBe("25");
-expect(formatDart({ ring: "S", n: 20 })).toBe("S20");
-expect(formatRoute(parseRoute("T20 T11 D14"))).toBe("T20 · T11 · D14");
-expect(routeTotal(parseRoute("T20 T11 D14"))).toBe(121);
-expect(() => parseDart("T25")).toThrow();
-expect(() => parseDart("S21")).toThrow();
-expect(ALL_DARTS).toHaveLength(62);
+expect(dartValue({ ring: 'T', n: 20 })).toBe(60)
+expect(dartValue({ ring: 'D', n: 25 })).toBe(50)
+expect(formatDart({ ring: 'D', n: 25 })).toBe('Bull')
+expect(formatDart({ ring: 'S', n: 25 })).toBe('25')
+expect(formatDart({ ring: 'S', n: 20 })).toBe('S20')
+expect(formatRoute(parseRoute('T20 T11 D14'))).toBe('T20 · T11 · D14')
+expect(routeTotal(parseRoute('T20 T11 D14'))).toBe(121)
+expect(() => parseDart('T25')).toThrow()
+expect(() => parseDart('S21')).toThrow()
+expect(ALL_DARTS).toHaveLength(62)
 
 // checkouts.test.ts
-expect(allCheckouts(170, 3).map(formatRoute)).toEqual(["T20 · T20 · Bull"]);
-expect(allCheckouts(2, 1).map(formatRoute)).toEqual(["D1"]);
-expect(allCheckouts(1, 3)).toEqual([]);
-for (const b of BOGEYS) expect(allCheckouts(b, 3)).toEqual([]);
-for (let r = 2; r <= 170; r++) expect(allCheckouts(r, 3).length > 0).toBe(!isBogey(r));
+expect(allCheckouts(170, 3).map(formatRoute)).toEqual(['T20 · T20 · Bull'])
+expect(allCheckouts(2, 1).map(formatRoute)).toEqual(['D1'])
+expect(allCheckouts(1, 3)).toEqual([])
+for (const b of BOGEYS) expect(allCheckouts(b, 3)).toEqual([])
+for (let r = 2; r <= 170; r++) expect(allCheckouts(r, 3).length > 0).toBe(!isBogey(r))
 for (const r of allCheckouts(101, 3)) {
-  expect(routeTotal(r)).toBe(101);
-  expect(r.at(-1)!.ring).toBe("D");
+  expect(routeTotal(r)).toBe(101)
+  expect(r.at(-1)!.ring).toBe('D')
 }
-expect(minDarts(50)).toBe(1);
-expect(minDarts(100)).toBe(2);
-expect(minDarts(101)).toBe(2);
-expect(minDarts(99)).toBe(3);
-expect(minDarts(169)).toBeNull();
+expect(minDarts(50)).toBe(1)
+expect(minDarts(100)).toBe(2)
+expect(minDarts(101)).toBe(2)
+expect(minDarts(99)).toBe(3)
+expect(minDarts(169)).toBeNull()
 ```
 
 - [ ] **Step 2:** `npm test -- src/lib/darts` ausführen. Erwartet: FAIL (Module fehlen).
@@ -149,12 +144,10 @@ expect(minDarts(169)).toBeNull();
 ### Task 3: Bewertung, bestes Finish, Stellwurf
 
 **Files:**
-
 - Create: `src/lib/darts/scoring.ts`
 - Test: `src/lib/darts/scoring.test.ts`
 
 **Interfaces:**
-
 - Consumes: alles aus Task 2.
 - Produces:
   ```ts
@@ -168,7 +161,6 @@ expect(minDarts(169)).toBeNull();
   ```
 
 Regeln für `compareRoutes`, in dieser Reihenfolge (aus der Spec):
-
 1. weniger Darts,
 2. mehr `halvings` des letzten Doppels, bei Gleichstand das höhere Doppel,
 3. mehr „gerettete" Triples: Triples im Weg, bei denen nach Single desselben Felds mit den verbleibenden Darts noch ein Finish möglich ist. Ein dabei mögliches Finish über Bull zählt wie jedes andere,
@@ -176,7 +168,6 @@ Regeln für `compareRoutes`, in dieser Reihenfolge (aus der Spec):
 5. höhere Felder zuerst (stabile, deterministische Reihenfolge).
 
 Regeln für `bestSetup`:
-
 - Erlaubte Würfe: S1 bis S20, T20, T19, T18, T17. Bis zu `darts` Würfe.
 - Der gelassene Rest ist mindestens 2 und keine Bogey-Zahl.
 - Bevorzugte Reste in dieser Reihenfolge: `[32, 40, 36, 24, 16, 20]`. Ist einer erreichbar, gewinnt der früheste. Gleichstand: weniger Triples, dann mehr Würfe auf die 20, dann höhere Felder.
@@ -187,27 +178,27 @@ Regeln für `bestSetup`:
 - [ ] **Step 1: Tests schreiben**
 
 ```ts
-expect(halvings(parseDart("D16"))).toBe(4);
-expect(halvings(parseDart("D20"))).toBe(2);
-expect(halvings(parseDart("Bull"))).toBe(0);
+expect(halvings(parseDart('D16'))).toBe(4)
+expect(halvings(parseDart('D20'))).toBe(2)
+expect(halvings(parseDart('Bull'))).toBe(0)
 // weniger Darts schlägt besseres Doppel
-expect(formatRoute(rankCheckouts(100, 3)[0])).toBe("T20 · D20");
-expect(compareRoutes(parseRoute("T20 D20"), parseRoute("T20 S8 D16"))).toBeLessThan(0);
+expect(formatRoute(rankCheckouts(100, 3)[0])).toBe('T20 · D20')
+expect(compareRoutes(parseRoute('T20 D20'), parseRoute('T20 S8 D16'))).toBeLessThan(0)
 // bei gleicher Dartzahl gewinnt das besser teilbare Doppel
-expect(compareRoutes(parseRoute("S8 D16"), parseRoute("S20 D10"))).toBeLessThan(0);
-expect(formatRoute(rankCheckouts(32, 3)[0])).toBe("D16");
+expect(compareRoutes(parseRoute('S8 D16'), parseRoute('S20 D10'))).toBeLessThan(0)
+expect(formatRoute(rankCheckouts(32, 3)[0])).toBe('D16')
 // Folgewege
-expect(followUp(101, 2)).toEqual({ kind: "finish", route: parseRoute("T17 Bull") });
-expect(followUp(50, 1)).toEqual({ kind: "finish", route: parseRoute("Bull") });
-expect(followUp(61, 1)).toEqual({ kind: "setup", setup: { throws: parseRoute("S20"), leaves: 41 } });
+expect(followUp(101, 2)).toEqual({ kind: 'finish', route: parseRoute('T17 Bull') })
+expect(followUp(50, 1)).toEqual({ kind: 'finish', route: parseRoute('Bull') })
+expect(followUp(61, 1)).toEqual({ kind: 'setup', setup: { throws: parseRoute('S20'), leaves: 41 } })
 // Stellwürfe
-expect(bestSetup(169, 3).leaves).toBe(32);
-expect(bestSetup(159, 3)).toEqual({ throws: parseRoute("T20 T20 S7"), leaves: 32 });
+expect(bestSetup(169, 3).leaves).toBe(32)
+expect(bestSetup(159, 3)).toEqual({ throws: parseRoute('T20 T20 S7'), leaves: 32 })
 for (const b of BOGEYS) {
-  const s = bestSetup(b, 3);
-  expect(b - routeTotal(s.throws)).toBe(s.leaves);
-  expect(isBogey(s.leaves)).toBe(false);
-  expect(s.leaves).toBeGreaterThanOrEqual(2);
+  const s = bestSetup(b, 3)
+  expect(b - routeTotal(s.throws)).toBe(s.leaves)
+  expect(isBogey(s.leaves)).toBe(false)
+  expect(s.leaves).toBeGreaterThanOrEqual(2)
 }
 ```
 
@@ -219,30 +210,25 @@ for (const b of BOGEYS) {
 ### Task 4: Referenztabelle
 
 **Files:**
-
 - Create: `src/lib/darts/reference.ts`
 - Test: `src/lib/darts/reference.test.ts`
 
 **Interfaces:**
-
 - Produces: `REFERENCE: Record<number, string>` (Rest → Weg in Parser-Schreibweise, z. B. `121: 'T20 T11 D14'`), `referenceRoute(rest: number): Route | undefined`.
 
 - [ ] **Step 1: Test schreiben**
 
 ```ts
 for (let rest = 2; rest <= 170; rest++) {
-  if (isBogey(rest)) {
-    expect(REFERENCE[rest]).toBeUndefined();
-    continue;
-  }
-  const route = referenceRoute(rest)!;
-  expect(routeTotal(route)).toBe(rest);
-  expect(route.at(-1)!.ring).toBe("D");
-  expect(route.length).toBe(minDarts(rest)); // weniger Darts gewinnt
+  if (isBogey(rest)) { expect(REFERENCE[rest]).toBeUndefined(); continue }
+  const route = referenceRoute(rest)!
+  expect(routeTotal(route)).toBe(rest)
+  expect(route.at(-1)!.ring).toBe('D')
+  expect(route.length).toBe(minDarts(rest))        // weniger Darts gewinnt
 }
-expect(REFERENCE[170]).toBe("T20 T20 Bull");
-expect(REFERENCE[100]).toBe("T20 D20");
-expect(REFERENCE[32]).toBe("D16");
+expect(REFERENCE[170]).toBe('T20 T20 Bull')
+expect(REFERENCE[100]).toBe('T20 D20')
+expect(REFERENCE[32]).toBe('D16')
 ```
 
 - [ ] **Step 2:** Test laufen lassen. Erwartet: FAIL.
@@ -253,13 +239,11 @@ expect(REFERENCE[32]).toBe("D16");
 ### Task 5: Karten erzeugen
 
 **Files:**
-
 - Create: `src/lib/darts/cards.ts`, `scripts/generate-cards.ts`, `src/data/cards.generated.json`, `src/lib/cards.ts`
 - Modify: `package.json` (Skript `generate:cards`)
 - Test: `src/lib/darts/cards.test.ts`
 
 **Interfaces:**
-
 - Consumes: Task 2 bis 4.
 - Produces:
   ```ts
@@ -283,42 +267,29 @@ expect(REFERENCE[32]).toBe("D16");
 - [ ] **Step 1: Tests schreiben**
 
 ```ts
-const cards = buildCards();
-const byId = new Map(cards.map((c) => [c.id, c]));
-expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
-expect(cards.filter((c) => c.kind === "rest")).toHaveLength(162);
-expect(cards.filter((c) => c.kind === "bogey").map((c) => c.rest)).toEqual([159, 162, 163, 165, 166, 168, 169]);
-expect(cards[0].id).toBe("r-2");
+const cards = buildCards()
+const byId = new Map(cards.map(c => [c.id, c]))
+expect(new Set(cards.map(c => c.id)).size).toBe(cards.length)
+expect(cards.filter(c => c.kind === 'rest')).toHaveLength(162)
+expect(cards.filter(c => c.kind === 'bogey').map(c => c.rest)).toEqual([159,162,163,165,166,168,169])
+expect(cards[0].id).toBe('r-2')
 // Reihenfolge: aufsteigend, Rest-Karte vor ihren Fehlwurf-Karten
-const rests = cards.map((c) => c.rest);
-expect(rests).toEqual([...rests].sort((a, b) => a - b));
-expect(cards.findIndex((c) => c.id === "r-121")).toBeLessThan(cards.findIndex((c) => c.id === "m-121-0"));
+const rests = cards.map(c => c.rest)
+expect(rests).toEqual([...rests].sort((a, b) => a - b))
+expect(cards.findIndex(c => c.id === 'r-121')).toBeLessThan(cards.findIndex(c => c.id === 'm-121-0'))
 // Beispiel aus der Spec (setzt REFERENCE[121] === 'T20 T11 D14' voraus; sonst Erwartung an den Referenzweg anpassen)
-expect(byId.get("m-121-0")).toMatchObject({
-  thrown: ["S20"],
-  aimed: "T20",
-  hit: "S20",
-  newRest: 101,
-  dartsLeft: 2,
-  follow: { kind: "finish", route: ["T17", "Bull"] },
-});
-expect(byId.get("m-121-1")).toMatchObject({
-  thrown: ["T20", "S11"],
-  newRest: 50,
-  dartsLeft: 1,
-  follow: { kind: "finish", route: ["Bull"] },
-});
+expect(byId.get('m-121-0')).toMatchObject({ thrown: ['S20'], aimed: 'T20', hit: 'S20', newRest: 101, dartsLeft: 2, follow: { kind: 'finish', route: ['T17', 'Bull'] } })
+expect(byId.get('m-121-1')).toMatchObject({ thrown: ['T20', 'S11'], newRest: 50, dartsLeft: 1, follow: { kind: 'finish', route: ['Bull'] } })
 // jede Fehlwurf-Karte rechnet richtig
-for (const c of cards)
-  if (c.kind === "miss") {
-    expect(c.rest - c.thrown.map(parseDart).reduce((s, d) => s + dartValue(d), 0)).toBe(c.newRest);
-    expect(c.newRest).toBeGreaterThanOrEqual(2);
-  }
+for (const c of cards) if (c.kind === 'miss') {
+  expect(c.rest - c.thrown.map(parseDart).reduce((s, d) => s + dartValue(d), 0)).toBe(c.newRest)
+  expect(c.newRest).toBeGreaterThanOrEqual(2)
+}
 // keine Fehlwurf-Karten zu Bogey-Zahlen, keine Emojis, Begründung vorhanden
-expect(cards.some((c) => c.kind === "miss" && isBogey(c.rest))).toBe(false);
-for (const c of cards) if (c.kind === "rest") expect(c.reason.length).toBeGreaterThan(5);
+expect(cards.some(c => c.kind === 'miss' && isBogey(c.rest))).toBe(false)
+for (const c of cards) if (c.kind === 'rest') expect(c.reason.length).toBeGreaterThan(5)
 // generierte Datei ist aktuell
-expect(CARDS).toEqual(cards);
+expect(CARDS).toEqual(cards)
 ```
 
 Hinweis: 162 Rest-Karten = 169 Reste (2 bis 170) minus 7 Bogey-Zahlen.
@@ -331,12 +302,10 @@ Hinweis: 162 Rest-Karten = 169 Reste (2 bis 170) minus 7 Bogey-Zahlen.
 ### Task 6: Datenbank
 
 **Files:**
-
 - Create: `src/lib/db/schema.ts`, `src/lib/db/index.ts`, `src/lib/db/test-db.ts`, `drizzle.config.ts`, `drizzle/` (Migrationen), `.env.example`
 - Test: `src/lib/db/schema.test.ts`
 
 **Interfaces:**
-
 - Produces:
   ```ts
   db                                   // Drizzle-Instanz; DATABASE_URL gesetzt → pg, sonst PGlite unter .data/pglite
@@ -360,12 +329,10 @@ Hinweis: 162 Rest-Karten = 169 Reste (2 bis 170) minus 7 Bogey-Zahlen.
 ### Task 7: Konten
 
 **Files:**
-
 - Create: `src/lib/auth/index.ts`, `src/lib/auth/client.ts`, `src/lib/auth/guard.ts`, `src/app/api/auth/[...all]/route.ts`, `scripts/seed-admin.ts`
 - Test: `src/lib/auth/auth.test.ts`
 
 **Interfaces:**
-
 - Consumes: `db`, `createTestDb` (Task 6).
 - Produces:
   ```ts
@@ -395,12 +362,10 @@ Hinweis: 162 Rest-Karten = 169 Reste (2 bis 170) minus 7 Bogey-Zahlen.
 ### Task 8: Wiederholungslogik
 
 **Files:**
-
 - Create: `src/lib/time.ts`, `src/lib/srs/fsrs.ts`, `src/lib/srs/queue.ts`, `src/lib/srs/session.ts`
 - Test: je eine `.test.ts` daneben
 
 **Interfaces:**
-
 - Produces:
   ```ts
   // time.ts
@@ -427,48 +392,40 @@ Hinweis: 162 Rest-Karten = 169 Reste (2 bis 170) minus 7 Bogey-Zahlen.
 
 ```ts
 // time.test.ts (Zeitumstellung 2026: 29. März)
-expect(dayKey(new Date("2026-03-28T22:59:00Z"))).toBe("2026-03-28");
-expect(dayKey(new Date("2026-03-28T23:01:00Z"))).toBe("2026-03-29");
-expect(dayKey(new Date("2026-03-29T21:59:00Z"))).toBe("2026-03-29");
-expect(dayKey(new Date("2026-03-29T22:01:00Z"))).toBe("2026-03-30");
+expect(dayKey(new Date('2026-03-28T22:59:00Z'))).toBe('2026-03-28')
+expect(dayKey(new Date('2026-03-28T23:01:00Z'))).toBe('2026-03-29')
+expect(dayKey(new Date('2026-03-29T21:59:00Z'))).toBe('2026-03-29')
+expect(dayKey(new Date('2026-03-29T22:01:00Z'))).toBe('2026-03-30')
 
 // fsrs.test.ts
-const now = new Date("2026-11-11T10:00:00Z");
-const good = rate(null, 3, now),
-  again = rate(null, 1, now),
-  easy = rate(null, 4, now);
-expect(again.due.getTime()).toBeLessThan(good.due.getTime());
-expect(good.due.getTime()).toBeLessThan(easy.due.getTime());
-expect(good.reps).toBe(1);
-expect(rate(null, 3, now)).toEqual(good); // deterministisch
-expect(Object.keys(previewIntervals(null, now))).toEqual(["1", "2", "3", "4"]);
+const now = new Date('2026-11-11T10:00:00Z')
+const good = rate(null, 3, now), again = rate(null, 1, now), easy = rate(null, 4, now)
+expect(again.due.getTime()).toBeLessThan(good.due.getTime())
+expect(good.due.getTime()).toBeLessThan(easy.due.getTime())
+expect(good.reps).toBe(1)
+expect(rate(null, 3, now)).toEqual(good)                     // deterministisch
+expect(Object.keys(previewIntervals(null, now))).toEqual(['1', '2', '3', '4'])
 
 // queue.test.ts
-const order = ["r-2", "r-3", "r-4", "r-5"];
-const q = buildQueue({
-  order,
-  states: [
-    { cardId: "r-3", due: new Date("2026-11-10T08:00:00Z") },
-    { cardId: "r-2", due: new Date("2026-11-11T20:00:00Z") }, // heute fällig
-    { cardId: "r-9999", due: new Date("2026-11-01T00:00:00Z") }, // unbekannte Karte wird ignoriert
-  ],
-  now,
-  newPerDay: 2,
-  introducedToday: 1,
-});
-expect(q).toEqual({ due: ["r-3", "r-2"], fresh: ["r-4"] });
-expect(buildQueue({ order, states: [], now, newPerDay: 2, introducedToday: 5 }).fresh).toEqual([]);
+const order = ['r-2', 'r-3', 'r-4', 'r-5']
+const q = buildQueue({ order, states: [
+  { cardId: 'r-3', due: new Date('2026-11-10T08:00:00Z') },
+  { cardId: 'r-2', due: new Date('2026-11-11T20:00:00Z') },   // heute fällig
+  { cardId: 'r-9999', due: new Date('2026-11-01T00:00:00Z') }, // unbekannte Karte wird ignoriert
+], now, newPerDay: 2, introducedToday: 1 })
+expect(q).toEqual({ due: ['r-3', 'r-2'], fresh: ['r-4'] })
+expect(buildQueue({ order, states: [], now, newPerDay: 2, introducedToday: 5 }).fresh).toEqual([])
 
 // session.test.ts
-let s = initSession(["a", "b", "c", "d", "e"]);
-expect(sessionReducer(s, { type: "rate", rating: 3, reps: 0 })).toEqual(s); // nicht aufgedeckt → nichts passiert
-s = sessionReducer(sessionReducer(s, { type: "reveal" }), { type: "rate", rating: 1, reps: 0 });
-expect(s.queue).toEqual(["b", "c", "d", "a", "e"]);
-expect(s.revealed).toBe(false);
-expect(s.total).toBe(6);
-expect(s.unsynced).toEqual([{ cardId: "a", rating: 1, reps: 0 }]);
-expect(sessionReducer(s, { type: "saveFailed", cardId: "a" }).unsynced).toHaveLength(1);
-expect(sessionReducer(s, { type: "saved", cardId: "a" }).unsynced).toHaveLength(0);
+let s = initSession(['a', 'b', 'c', 'd', 'e'])
+expect(sessionReducer(s, { type: 'rate', rating: 3, reps: 0 })).toEqual(s)   // nicht aufgedeckt → nichts passiert
+s = sessionReducer(sessionReducer(s, { type: 'reveal' }), { type: 'rate', rating: 1, reps: 0 })
+expect(s.queue).toEqual(['b', 'c', 'd', 'a', 'e'])
+expect(s.revealed).toBe(false)
+expect(s.total).toBe(6)
+expect(s.unsynced).toEqual([{ cardId: 'a', rating: 1, reps: 0 }])
+expect(sessionReducer(s, { type: 'saveFailed', cardId: 'a' }).unsynced).toHaveLength(1)
+expect(sessionReducer(s, { type: 'saved', cardId: 'a' }).unsynced).toHaveLength(0)
 ```
 
 - [ ] **Step 2:** Tests laufen lassen. Erwartet: FAIL.
@@ -479,12 +436,10 @@ expect(sessionReducer(s, { type: "saved", cardId: "a" }).unsynced).toHaveLength(
 ### Task 9: Bewertungen speichern und Warteschlange laden
 
 **Files:**
-
 - Create: `src/lib/review/queries.ts`, `src/lib/review/actions.ts`
 - Test: `src/lib/review/review.test.ts`
 
 **Interfaces:**
-
 - Consumes: `db`, `createTestDb`, `rate`, `buildQueue`, `CARD_ORDER`, `cardById`, `getSessionUser`.
 - Produces:
   ```ts
@@ -514,12 +469,10 @@ expect(sessionReducer(s, { type: "saved", cardId: "a" }).unsynced).toHaveLength(
 ### Task 10: Gestaltung, öffentliche Seiten, Anmeldung, App-Rahmen
 
 **Files:**
-
 - Create: `src/app/page.tsx`, `src/app/registrieren/page.tsx`, `src/app/anmelden/page.tsx`, `src/app/warten/page.tsx`, `src/app/(app)/layout.tsx`, `src/components/app-nav.tsx`, `src/components/auth/register-form.tsx`, `src/components/auth/login-form.tsx`
 - Modify: `src/app/globals.css`, `src/app/layout.tsx`
 
 **Interfaces:**
-
 - Consumes: `authClient`, `requireActiveUser`, `getSessionUser`.
 - Produces: Layout-Gruppe `(app)`, die `requireActiveUser()` aufruft und die Navigation rendert. `AppNav` mit genau drei Einträgen: Heute, Statistik, Einstellungen (plus Verwaltung nur für `role === 'admin'`). Am Smartphone unten fixiert, auf breiten Bildschirmen oben. Farb- und Schrift-Tokens in `globals.css`.
 
@@ -534,15 +487,12 @@ expect(sessionReducer(s, { type: "saved", cardId: "a" }).unsynced).toHaveLength(
 ### Task 11: Heute und Lernen
 
 **Files:**
-
 - Create: `src/app/(app)/heute/page.tsx`, `src/app/(app)/lernen/page.tsx`, `src/components/study/study-session.tsx`, `src/components/study/study-card.tsx`, `src/components/dart-slots.tsx`
 - Test: `src/components/study/card-view.test.ts`
 
 **Interfaces:**
-
 - Consumes: `loadQueue`, `submitReview`, `cardById`, `sessionReducer`, `initSession`, `previewIntervals`, `Card`.
 - Produces:
-
   ```ts
   // reine Abbildung Karte → Anzeige, getrennt von React, damit testbar
   type CardView = {
@@ -556,28 +506,21 @@ expect(sessionReducer(s, { type: "saved", cardId: "a" }).unsynced).toHaveLength(
 - [ ] **Step 1: Tests für `cardView` schreiben**
 
 ```ts
-const rest = cardView(cardById("r-121")!);
-expect(rest.question).toEqual({ label: "Rest", big: "121", slots: [null, null, null] });
-expect(rest.answer.slots).toEqual(["T20", "T11", "D14"]);
-expect(rest.answer.notes.map((n) => n.title)).toEqual(
-  expect.arrayContaining(["Warum", "Alternative", "Nur Single 20 getroffen"]),
-);
+const rest = cardView(cardById('r-121')!)
+expect(rest.question).toEqual({ label: 'Rest', big: '121', slots: [null, null, null] })
+expect(rest.answer.slots).toEqual(['T20', 'T11', 'D14'])
+expect(rest.answer.notes.map(n => n.title)).toEqual(expect.arrayContaining(['Warum', 'Alternative', 'Nur Single 20 getroffen']))
 
-const miss = cardView(cardById("m-121-0")!);
-expect(miss.question).toMatchObject({
-  label: "Rest war 121",
-  big: "?",
-  slots: ["S20", null, null],
-  hint: "Ziel war T20, getroffen: Single 20",
-});
-expect(miss.answer).toMatchObject({ label: "Neuer Rest", big: "101", slots: ["S20", "T17", "Bull"], missSlots: [0] });
+const miss = cardView(cardById('m-121-0')!)
+expect(miss.question).toMatchObject({ label: 'Rest war 121', big: '?', slots: ['S20', null, null], hint: 'Ziel war T20, getroffen: Single 20' })
+expect(miss.answer).toMatchObject({ label: 'Neuer Rest', big: '101', slots: ['S20', 'T17', 'Bull'], missSlots: [0] })
 
 // Bogey-Frage ist von einer Rest-Frage nicht zu unterscheiden
-const bogey = cardView(cardById("b-169")!);
-expect(bogey.question).toEqual({ label: "Rest", big: "169", slots: [null, null, null] });
-expect(bogey.answer.big).toBe("Nicht checkbar");
-expect(bogey.answer.notes[0]).toMatchObject({ title: "Stellwurf" });
-expect(bogey.answer.notes[0].text).toContain("Rest 32");
+const bogey = cardView(cardById('b-169')!)
+expect(bogey.question).toEqual({ label: 'Rest', big: '169', slots: [null, null, null] })
+expect(bogey.answer.big).toBe('Nicht checkbar')
+expect(bogey.answer.notes[0]).toMatchObject({ title: 'Stellwurf' })
+expect(bogey.answer.notes[0].text).toContain('Rest 32')
 ```
 
 - [ ] **Step 2:** Tests laufen lassen. Erwartet: FAIL.
@@ -591,13 +534,11 @@ expect(bogey.answer.notes[0].text).toContain("Rest 32");
 ### Task 12: Statistik
 
 **Files:**
-
 - Create: `src/lib/stats.ts`, `src/app/(app)/statistik/page.tsx`, `src/components/rest-grid.tsx`
 - Modify: `src/lib/review/queries.ts` (`loadStatsData`)
 - Test: `src/lib/stats.test.ts`
 
 **Interfaces:**
-
 - Produces:
   ```ts
   type Level = 'new' | 'learning' | 'known'
@@ -625,12 +566,10 @@ expect(bogey.answer.notes[0].text).toContain("Rest 32");
 ### Task 13: Einstellungen
 
 **Files:**
-
 - Create: `src/app/(app)/einstellungen/page.tsx`, `src/app/(app)/einstellungen/actions.ts`, `src/components/settings/*.tsx`
 - Test: `src/app/(app)/einstellungen/actions.test.ts`
 
 **Interfaces:**
-
 - Produces: `setNewPerDay(db: Db, userId: string, value: unknown): Promise<{ ok: true } | { ok: false }>` (Kern) und die Server Action `updateNewPerDay(value: number)`.
 - `newPerDay` ist eine ganze Zahl von 0 bis 50.
 
@@ -645,14 +584,11 @@ expect(bogey.answer.notes[0].text).toContain("Rest 32");
 ### Task 14: Verwaltung und Pflichtseiten
 
 **Files:**
-
 - Create: `src/app/(app)/verwaltung/page.tsx`, `src/app/(app)/verwaltung/actions.ts`, `src/app/impressum/page.tsx`, `src/app/datenschutz/page.tsx`, `README.md`
 - Test: `src/app/(app)/verwaltung/actions.test.ts`
 
 **Interfaces:**
-
 - Produces (Kernfunktionen mit injizierter Datenbank und Auth, dazu je eine Server Action, die zuerst `requireAdmin()` aufruft):
-
   ```ts
   setUserStatus(db: Db, auth: Auth, actor: SessionUser, userId: string, status: 'active' | 'blocked'): Promise<{ ok: boolean }>
   setUserPassword(auth: Auth, actor: SessionUser, userId: string, password: string): Promise<{ ok: boolean }>
@@ -676,7 +612,6 @@ expect(bogey.answer.notes[0].text).toContain("Rest 32");
 ### Task 15: Abschlussprüfung und Bereitstellungsvorschlag
 
 **Files:**
-
 - Create: `docs/bereitstellung.md`
 
 - [ ] **Step 1:** Gesamtlauf: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`. Erwartet: alle ohne Fehler.

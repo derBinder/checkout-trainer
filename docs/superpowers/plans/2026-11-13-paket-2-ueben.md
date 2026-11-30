@@ -65,7 +65,6 @@
 **Files:** Create `src/lib/practice/filter.ts`, `src/lib/practice/filter.test.ts`
 
 **Interfaces:**
-
 - Produces:
   - `export const RANGES: readonly { id: RangeId; from: number; to: number }[]` mit `RangeId = "2-40" | "41-60" | "61-80" | "81-100" | "101-120" | "121-140" | "141-170"`.
   - `export const PRACTICE_KINDS = ["all", "ways", "misses", "setups"] as const; type PracticeKind`.
@@ -88,7 +87,6 @@
 **Files:** Create `src/lib/practice/selection.ts` (+test), `src/components/practice/selection-store.ts` (+test, jsdom)
 
 **Interfaces:**
-
 - Consumes: `RANGES`, `PRACTICE_KINDS`, `RangeId`, `PracticeKind`.
 - Produces: `export type Exercise = "routes" | "math"`; `export type PracticeSelection = { exercise: Exercise; ranges: RangeId[]; kind: PracticeKind }`; `DEFAULT_SELECTION` (routes, alle Bereiche, all); `PRACTICE_STORAGE_KEY = "practice"`; `parsePracticeSelection(raw: string | null): PracticeSelection`. Store: `readPracticeSelection(): PracticeSelection` (gleiche Referenz bei unverändertem Rohwert, sonst Endlosschleife in `useSyncExternalStore`), `savePracticeSelection(s: PracticeSelection): void`, `subscribePracticeSelection(cb): () => void`.
 
@@ -100,7 +98,6 @@
 **Files:** Create `src/lib/practice/math.ts` (+test)
 
 **Interfaces:**
-
 - Consumes: `BOGEYS`, `isBogey` aus `checkouts.ts`; `parseDart`, `dartValue` aus `model.ts`; `Card`; `Rng`.
 - Produces: `THROW_POOL = ["S20","T20","S1","T1","S5","T5","S19","T19","S3","T3","S7","T7"] as const`; `export type MathTask = { start: number; throws: [string, string, string]; rest: number }`; `MATH_ROUND_SIZE = 10`; `mathTask(rng: Rng): MathTask`; `mathRound(rng: Rng, n = MATH_ROUND_SIZE): MathTask[]`; `export type MathSolution = { kind: "finish"; route: string[] } | { kind: "bogey"; throws: string[]; leaves: number }`; `mathSolutions(cards: readonly Card[]): Record<number, MathSolution>` (aus `r-<n>.best` bzw. `b-<n>.setup`).
 
@@ -116,12 +113,10 @@
 ### Task 5: Lernbildschirm herauslösen, Übungszweig im Reducer
 
 **Files:**
-
 - Create: `src/components/study/session-screen.tsx`
 - Modify: `src/components/study/study-session.tsx`, `study-state.ts` (+test), `study-close-link.tsx`, `verdict.tsx` (+test)
 
 **Interfaces:**
-
 - Produces:
   - `export type SessionCard = { id: string; view: CardView; check: Check }`; `StudyItem = SessionCard & { reps; labels }`.
   - `SessionScreen({ current, session, answer, close, progressText, hints, revealedFooter, onReveal })` mit `current: SessionCard`, `session: SessionState`, `answer: Answer | null`, `close: React.ReactNode`, `progressText: (done: number, total: number) => string`, `hints?: React.ReactNode`, `revealedFooter: React.ReactNode`, `onReveal: (answer?: Answer) => void`. Ruft `useWakeLock(true)`.
@@ -136,7 +131,6 @@
 **Files:** Create `src/components/practice/practice-routes-round.tsx` (+ `.test.tsx`), Modify `de.ts`, `en.ts` (Abschnitt `practice`, Texte laut Entscheidung 12)
 
 **Interfaces:**
-
 - Consumes: `SessionScreen`, `SessionCard`, `studyReducer`/`initStudy({ save: false })`, `StudyCloseButton`, `StudySurface`.
 - Produces: `PracticeRoutesRound({ items, onClose, onRestart }: { items: SessionCard[]; onClose: () => void; onRestart: () => void })`.
 
@@ -153,7 +147,6 @@
 **Files:** Create `src/components/practice/math-state.ts` (+test), `math-round.tsx` (+ `.test.tsx`), `math-pad.tsx`; Modify `de.ts`, `en.ts`
 
 **Interfaces:**
-
 - Consumes: `MathTask`, `MathSolution`, `TAP_GUARD_MS`, `ResultLine`, `DartSlots`, `NoteList`, `StudySurface`, Kopfzeilen-Klassen aus `study-parts.tsx`, `useWakeLock`.
 - Produces: `MathState = { tasks; index; input: string; revealed: boolean; correct: number; lastFlipAt: number | null }`, `MathAction = { type: "digit"; d: number } | { type: "delete" } | { type: "check"; at?: number } | { type: "next"; at?: number }`, `initMath(tasks)`, `mathReducer`; `MathRound({ tasks, solutions, onClose, onRestart })`.
 
@@ -178,12 +171,10 @@
 ### Task 9: Übungsseite mit Auswahl
 
 **Files:**
-
 - Create: `src/app/[lang]/(app)/practice/page.tsx`, `src/components/practice/practice-data.tsx` (+test), `practice-host.tsx` (+test), `practice-select.tsx` (+test), `practice-skeleton.tsx`, `practice-parts.tsx`
 - Modify: `src/components/loaders-guard.test.ts`, `src/app/[lang]/(app)/app-pages.test.tsx`, `src/components/skeletons.test.tsx`, `de.ts`, `en.ts`
 
 **Interfaces:**
-
 - Consumes: alles aus Task 2–8.
 - Produces: `PracticeCard = SessionCard & { rest: number; groups: PracticeGroup[] }`; `PracticeData()` (Server: `requireActiveUser()`, dann `CARDS` → `PracticeCard[]` und `mathSolutions(CARDS)`); `PracticeHost({ cards, solutions })` (`key={bfcacheId}`, Phasen `select | routes | math`, `useMarkRoundActive(phase !== "select")`); `PracticeSelect({ cards, onStart })`; `PracticeSkeleton()`.
 

@@ -44,17 +44,17 @@ WARUM   D16 lässt sich öfter halbieren als D20
 
 Eine Zählung über alle 165 Stellwurf-Aufgaben und alle eingebbaren Würfe zeigt, welche Kriterien tatsächlich entscheiden. Nur dafür gibt es Texte. Die Texte sind Festlegungen von Claude und stehen in `de.ts` und `en.ts`.
 
-| Entscheidend                                                      | Beispiel             | Text                                                             |
-| ----------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------- |
-| Empfohlener Rest braucht weniger Darts                            | 98 statt 32          | „98 braucht noch zwei Darts, 32 nur einen“                       |
-| Eingegebener Rest ist mit zwei Darts nicht zu checken             | 99 statt 32          | „99 ist mit zwei Darts nicht zu checken“                         |
-| Empfohlen ist ein bevorzugtes Doppel, eingegeben nicht            | 50 statt 32          | „D16 ist ein bevorzugtes Doppel, Bull nicht“                     |
-| Beide bevorzugt, das empfohlene Doppel lässt sich öfter halbieren | 40 statt 32          | „D16 lässt sich öfter halbieren als D20“                         |
-| Beide bevorzugt, das Halbieren erklärt es nicht                   | 16 statt 40          | „D20 geht vor D8“                                                |
-| Doppel vor Bull                                                   | 50 statt 38          | „Ein Doppel ist besser als das Bull“                             |
-| Beide brauchen zwei Darts                                         | 110 statt 39         | „Beide brauchen mehr als einen Dart, 39 ist der niedrigere Rest“ |
-| Gleicher Rest, mehr Triples                                       | T5 T20 statt T20 S15 | „Gleicher Rest, aber mehr Triples nötig“                         |
-| Gleicher Rest, weniger Darts auf der 20                           | S10 T19 statt T20 S7 | „Gleicher Rest, aber weniger Darts auf die 20“                   |
+| Entscheidend | Beispiel | Text |
+|---|---|---|
+| Empfohlener Rest braucht weniger Darts | 98 statt 32 | „98 braucht noch zwei Darts, 32 nur einen“ |
+| Eingegebener Rest ist mit zwei Darts nicht zu checken | 99 statt 32 | „99 ist mit zwei Darts nicht zu checken“ |
+| Empfohlen ist ein bevorzugtes Doppel, eingegeben nicht | 50 statt 32 | „D16 ist ein bevorzugtes Doppel, Bull nicht“ |
+| Beide bevorzugt, das empfohlene Doppel lässt sich öfter halbieren | 40 statt 32 | „D16 lässt sich öfter halbieren als D20“ |
+| Beide bevorzugt, das Halbieren erklärt es nicht | 16 statt 40 | „D20 geht vor D8“ |
+| Doppel vor Bull | 50 statt 38 | „Ein Doppel ist besser als das Bull“ |
+| Beide brauchen zwei Darts | 110 statt 39 | „Beide brauchen mehr als einen Dart, 39 ist der niedrigere Rest“ |
+| Gleicher Rest, mehr Triples | T5 T20 statt T20 S15 | „Gleicher Rest, aber mehr Triples nötig“ |
+| Gleicher Rest, weniger Darts auf der 20 | S10 T19 statt T20 S7 | „Gleicher Rest, aber weniger Darts auf die 20“ |
 
 Das Kriterium „weniger Würfe“ entscheidet in der Zählung nie. Für den Fall steht trotzdem ein Text bereit: „Gleicher Rest, aber mehr Darts nötig“.
 
