@@ -31,6 +31,7 @@ npm test               # Vitest, einmaliger Lauf
 npm run test:coverage  # Vitest mit Coverage, bricht unter 80 % im Backend oder Frontend ab
 npm run typecheck
 npm run lint
+npm run format         # Prettier über alle Dateien, sonst formatiert der pre-commit-Hook nur gestagte Dateien
 npm run build
 npm run generate:cards # src/data/cards.generated.json neu erzeugen
 npm run generate:icons # Favicon und App-Icons aus src/app/icon.svg neu erzeugen
@@ -101,6 +102,7 @@ Lokal bleibt `DATABASE_URL` leer. Die App nutzt dann PGlite unter `.data/pglite`
 - Kein Zugriff auf Vercel, Neon oder andere fremde Dienste ohne vorherige Absprache mit dem Auftraggeber. Ausgenommen ist alles, was der Abschnitt "Git-Flow und Ablauf bis Produktion" beschreibt. Das hat der Auftraggeber dauerhaft freigegeben. Dazu gehören auf GitHub Issues, Labels, Branches, PRs, Merges, Releases mit Tags und das Lesen des Deploy-Status. Den Prod-Deploy selbst übernimmt die Vercel-Git-Anbindung.
 - `src/lib/db/schema.ts` von Hand pflegen und Migrationen mit `db:generate` erzeugen. Den Better-Auth-CLI-Generator nicht in diese Datei schreiben lassen, er überschreibt die Handänderungen.
 - Tests zuerst schreiben. Vor jedem Commit `npm run test:coverage`, `npm run typecheck` und `npm run lint` ausführen.
+- Prettier formatiert den Code. Husky startet im `pre-commit`-Hook lint-staged, das nur die gestagten Dateien formatiert. Der `pre-push`-Hook führt `format:check` aus. `npm ci` richtet die Hooks über das Skript `prepare` ein, auch in jedem neuen Worktree. Erzeugte Dateien stehen in `.prettierignore`. Die Plugins sortieren Imports und Tailwind-Klassen, auch in `cn()` und `cva()`.
 - Die Testabdeckung ist mindestens 80 % für Zeilen, Anweisungen, Zweige und Funktionen. Sie gilt getrennt für das Backend und das Frontend:
   - Backend: `src/lib`, `src/proxy.ts`, `src/app/api`, `src/app/**/*.ts`
   - Frontend: `src/components`, `src/app/**/*.tsx`
@@ -159,17 +161,17 @@ Kein Review brauchen PRs, die nur schon geprüften Inhalt verschieben. Das sind 
 
 ### CI
 
-Der Workflow `CI` in `.github/workflows/ci.yml` hat den Job `check` mit `test:coverage`, `typecheck` und `lint`. Er läuft gezielt:
+Der Workflow `CI` in `.github/workflows/ci.yml` hat den Job `check` mit `test:coverage`, `typecheck`, `lint` und `format:check`. Er läuft gezielt:
 
-| PR | CI | Grund |
-|---|---|---|
-| `feature/*` nach `develop` | ja | neuer Code |
-| `feature/*` nach `develop`, nur `docs/**` oder `*.md` | nein, wegen `paths-ignore` | Tests, Typen und Lint hängen nicht daran |
-| `release/*` nach `main` | ja | letzte Prüfung vor der Produktion, auch für die neue Versionsnummer |
-| `hotfix/*` nach `main` | ja | neuer Code, direkt vor der Produktion |
-| Rückführung `main` nach `develop`, `develop` hat keine Commits, die nicht in `main` sind | nein, der Job `scope` überspringt `check` | derselbe Stand war gerade in `main` grün |
-| `main` nach `develop`, `develop` ist weiter | ja | die Kombination mit neueren Features wurde noch nie getestet |
-| `merge/*` nach `develop` | ja | Konfliktlösung ist neuer Inhalt |
+| PR                                                                                       | CI                                        | Grund                                                               |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------- |
+| `feature/*` nach `develop`                                                               | ja                                        | neuer Code                                                          |
+| `feature/*` nach `develop`, nur `docs/**` oder `*.md`                                    | nein, wegen `paths-ignore`                | Tests, Typen und Lint hängen nicht daran                            |
+| `release/*` nach `main`                                                                  | ja                                        | letzte Prüfung vor der Produktion, auch für die neue Versionsnummer |
+| `hotfix/*` nach `main`                                                                   | ja                                        | neuer Code, direkt vor der Produktion                               |
+| Rückführung `main` nach `develop`, `develop` hat keine Commits, die nicht in `main` sind | nein, der Job `scope` überspringt `check` | derselbe Stand war gerade in `main` grün                            |
+| `main` nach `develop`, `develop` ist weiter                                              | ja                                        | die Kombination mit neueren Features wurde noch nie getestet        |
+| `merge/*` nach `develop`                                                                 | ja                                        | Konfliktlösung ist neuer Inhalt                                     |
 
 Wo CI läuft, wird nur gemergt, wenn `gh pr checks <pr> --watch` mit Exit-Code 0 endet. Nie rot mergen. Wo CI nicht läuft, meldet `gh pr checks` keine oder übersprungene Checks. Dann ohne Warten mergen.
 
