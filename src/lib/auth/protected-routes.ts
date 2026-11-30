@@ -1,6 +1,6 @@
 // Reine Logik ohne Next-Importe: Grundlage der Vorprüfung in src/proxy.ts.
 
-import { type Locale, pickLocale } from "@/i18n/locales";
+import { pickLocale, type Locale } from "@/i18n/locales";
 import { localePath, ROUTES, splitLocale } from "@/i18n/paths";
 
 /** Die Bereiche, die eine Anmeldung brauchen, ohne Sprache (/pending: wartende und gesperrte Konten). */
@@ -22,9 +22,7 @@ export function isProtectedPath(rest: string): boolean {
 /** Alles außer api, _next und Dateien mit Endung. Der Matcher in src/proxy.ts nennt denselben Ausdruck. */
 export const PROXY_MATCHER = "/((?!api|_next|.*\\..*).*)";
 
-export type ProxyDecision =
-  | { type: "redirect"; location: string }
-  | { type: "next"; locale: Locale | null };
+export type ProxyDecision = { type: "redirect"; location: string } | { type: "next"; locale: Locale | null };
 
 /**
  * Erst die Sprache, dann die Anmeldung. Ohne Sprache im Pfad wird auf

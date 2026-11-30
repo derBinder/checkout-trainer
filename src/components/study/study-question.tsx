@@ -87,12 +87,7 @@ export function QuestionFooter({
     <>
       {offersNotCheckable(check) ? (
         <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant="secondary"
-            size="xl"
-            className="w-full"
-            onClick={() => onReveal({ kind: "notCheckable" })}
-          >
+          <Button variant="secondary" size="xl" className="w-full" onClick={() => onReveal({ kind: "notCheckable" })}>
             {t.notCheckable}
           </Button>
           {verify}

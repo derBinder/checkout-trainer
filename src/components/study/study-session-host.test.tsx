@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "@/i18n/client";
+import { de } from "@/i18n/dictionaries/de";
 import { cardById } from "@/lib/cards";
 import { checkFor } from "@/lib/darts/judge";
-import { de } from "@/i18n/dictionaries/de";
 import { cardView } from "./card-view";
 import { REFRESH_TIMEOUT_MS } from "./study-load";
 import { drainDetached, initStudy, studyReducer } from "./study-state";
-import { I18nProvider } from "@/i18n/client";
 
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {
@@ -140,10 +140,9 @@ describe("StudySessionHost", () => {
     );
 
     // Diese Ladung entstand, bevor die alte Bewertung ankam: Sie kann r-5 mit alter Wiederholungszahl zeigen.
-    const { container, rerender } = render(
-      <StudySessionHost loadId={newLoadId()} items={items("r-5", "r-7")} />,
-      { wrapper },
-    );
+    const { container, rerender } = render(<StudySessionHost loadId={newLoadId()} items={items("r-5", "r-7")} />, {
+      wrapper,
+    });
     expect(screen.queryByRole("button", { name: "Prüfen" })).toBeNull();
     expect(container.querySelector('[aria-busy="true"]')).toBeTruthy();
     expect(router.refresh).not.toHaveBeenCalled();

@@ -43,19 +43,19 @@ Die Umsetzung ist gescheitert, auch wenn sie technisch funktioniert, wenn:
 
 Die Sprache ist das erste Segment jeder Seitenadresse. Die Seitennamen sind in beiden Sprachen gleich und englisch (Entscheidung des Auftraggebers):
 
-| bisher | neu |
-|---|---|
-| `/` | `/de`, `/en` |
-| `/anmelden` | `/de/sign-in`, `/en/sign-in` |
-| `/registrieren` | `/…/sign-up` |
-| `/warten` | `/…/pending` |
-| `/heute` | `/…/today` |
-| `/lernen` | `/…/study` |
-| `/statistik` | `/…/stats` |
-| `/einstellungen` | `/…/settings` |
-| `/verwaltung` | `/…/admin` |
-| `/impressum` | `/…/imprint` |
-| `/datenschutz` | `/…/privacy` |
+| bisher           | neu                          |
+| ---------------- | ---------------------------- |
+| `/`              | `/de`, `/en`                 |
+| `/anmelden`      | `/de/sign-in`, `/en/sign-in` |
+| `/registrieren`  | `/…/sign-up`                 |
+| `/warten`        | `/…/pending`                 |
+| `/heute`         | `/…/today`                   |
+| `/lernen`        | `/…/study`                   |
+| `/statistik`     | `/…/stats`                   |
+| `/einstellungen` | `/…/settings`                |
+| `/verwaltung`    | `/…/admin`                   |
+| `/impressum`     | `/…/imprint`                 |
+| `/datenschutz`   | `/…/privacy`                 |
 
 Die englischen Namen in dieser Tabelle sind mein Vorschlag. Der Auftraggeber hat nur festgelegt, dass sie englisch sind.
 

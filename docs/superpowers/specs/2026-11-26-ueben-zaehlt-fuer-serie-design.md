@@ -38,10 +38,10 @@ Festlegungen von Claude:
 
 Neue Tabelle `practice_day` in `src/lib/db/schema.ts`, Migration mit `db:generate`:
 
-| Spalte | Typ | Hinweis |
-|---|---|---|
+| Spalte    | Typ  | Hinweis                                           |
+| --------- | ---- | ------------------------------------------------- |
 | `user_id` | text | Fremdschlüssel auf `user.id`, `onDelete: cascade` |
-| `day` | text | Berliner Tag `YYYY-MM-DD` aus `dayKey(now)` |
+| `day`     | text | Berliner Tag `YYYY-MM-DD` aus `dayKey(now)`       |
 
 Der Primärschlüssel ist `(user_id, day)`. Geschrieben wird mit `onConflictDoNothing`. Die Migration ist rein additiv.
 
@@ -58,10 +58,10 @@ Nach einer Übung zeigen „Heute“ und „Statistik“ das Schildchen als „h
 
 Nur `today.streakPaused` ändert sich. Geprüft mit unslop-ui: Der zweite Satz verliert den Nachsatz, der den ersten wiederholt.
 
-| Sprache | Alt | Neu |
-|---|---|---|
-| de | Lerne heute, damit deine Serie weiterläuft. Pro Woche darfst du einen Tag auslassen, ohne dass die Serie endet. | Lerne oder übe heute, damit deine Serie weiterläuft. Pro Woche darfst du einen Tag auslassen. |
-| en | Study today to keep your streak going. You can skip one day per week without ending the streak. | Study or practice today to keep your streak going. You can skip one day per week. |
+| Sprache | Alt                                                                                                             | Neu                                                                                           |
+| ------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| de      | Lerne heute, damit deine Serie weiterläuft. Pro Woche darfst du einen Tag auslassen, ohne dass die Serie endet. | Lerne oder übe heute, damit deine Serie weiterläuft. Pro Woche darfst du einen Tag auslassen. |
+| en      | Study today to keep your streak going. You can skip one day per week without ending the streak.                 | Study or practice today to keep your streak going. You can skip one day per week.             |
 
 „Lerne“ und „übe“ sind die Wörter der beiden Knöpfe auf der Heute-Seite. Der Text zum Zurücksetzen („… und deine Serie werden gelöscht“) bleibt richtig.
 

@@ -5,10 +5,10 @@ import { judge, type Answer, type Check } from "@/lib/darts/judge";
 import type { SessionState } from "@/lib/srs/session";
 import type { CardView } from "./card-view";
 import { initInput, inputReducer, type InputAction, type InputState } from "./route-input";
-import { StudyCard } from "./study-card";
 import { SessionHeader, useContentFocus } from "./session-header";
+import { StudyCard } from "./study-card";
 import { STUDY_CONTENT, STUDY_FOOTER, StudySurface as Surface } from "./study-parts";
-import { QuestionFooter, StudyQuestion, fixedDarts } from "./study-question";
+import { fixedDarts, QuestionFooter, StudyQuestion } from "./study-question";
 import { useWakeLock } from "./use-wake-lock";
 
 /** Eine Karte einer Sitzung, fertig für die Anzeige, und wogegen eine Antwort geprüft wird. */
@@ -70,9 +70,7 @@ export function SessionScreen({
             <StudyCard
               view={current.view}
               result={
-                answer
-                  ? { verdict: judge(current.check, answer), answer, fixed: fixedDarts(current.view) }
-                  : undefined
+                answer ? { verdict: judge(current.check, answer), answer, fixed: fixedDarts(current.view) } : undefined
               }
             />
           ) : (
@@ -83,11 +81,7 @@ export function SessionScreen({
 
       <footer className={STUDY_FOOTER}>
         {hints}
-        {session.revealed ? (
-          revealedFooter
-        ) : (
-          <QuestionFooter check={current.check} input={input} onReveal={onReveal} />
-        )}
+        {session.revealed ? revealedFooter : <QuestionFooter check={current.check} input={input} onReveal={onReveal} />}
       </footer>
     </Surface>
   );

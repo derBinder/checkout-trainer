@@ -51,20 +51,20 @@ Warum Paket 1:
 
 Für die Zwei-Dart-Karten wurden drei Umfänge erwogen:
 
-| Ansatz | Umfang | Abwägung |
-|---|---|---|
-| Nur die 15 Tabellenwege | 15 Karten | klein, aber deckt sich fast mit dem bestehenden Hinweis „Mit 2 Darts“; die häufige Lage „zwei Darts, kein Finish mehr“ fehlt |
-| **15 Tabellenwege plus Stellwürfe** | 82 Karten | trainiert genau das Umrechnen mit zwei Darts; Stellwürfe aus dem eigenen Regelwerk |
-| Zusätzlich Ein-Dart-Karten | über 100 Karten | Ein-Dart-Lagen sind meist trivial (gerade Zahl halbieren) und blähen den Kartensatz auf |
+| Ansatz                              | Umfang          | Abwägung                                                                                                                     |
+| ----------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Nur die 15 Tabellenwege             | 15 Karten       | klein, aber deckt sich fast mit dem bestehenden Hinweis „Mit 2 Darts“; die häufige Lage „zwei Darts, kein Finish mehr“ fehlt |
+| **15 Tabellenwege plus Stellwürfe** | 82 Karten       | trainiert genau das Umrechnen mit zwei Darts; Stellwürfe aus dem eigenen Regelwerk                                           |
+| Zusätzlich Ein-Dart-Karten          | über 100 Karten | Ein-Dart-Lagen sind meist trivial (gerade Zahl halbieren) und blähen den Kartensatz auf                                      |
 
 Gewählt vom Auftraggeber: **15 Tabellenwege plus Stellwürfe.**
 
 Für die Muster wurden zwei Formen erwogen:
 
-| Ansatz | Abwägung |
-|---|---|
-| **Zerlegung**, automatisch aus dem besten Weg | lückenlos für jeden Rest, ohne Handarbeit, verknüpft große mit bekannten kleinen Resten |
-| Gruppen, von Hand festgelegt („101 bis 110: T20, danach Rest −60“) | anschaulicher, aber nicht für jeden Rest, Texte in zwei Sprachen von Hand zu pflegen |
+| Ansatz                                                             | Abwägung                                                                                |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| **Zerlegung**, automatisch aus dem besten Weg                      | lückenlos für jeden Rest, ohne Handarbeit, verknüpft große mit bekannten kleinen Resten |
+| Gruppen, von Hand festgelegt („101 bis 110: T20, danach Rest −60“) | anschaulicher, aber nicht für jeden Rest, Texte in zwei Sprachen von Hand zu pflegen    |
 
 Gewählt vom Auftraggeber: **Zerlegung.**
 

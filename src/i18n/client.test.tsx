@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { prerender } from "react-dom/static";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider, localeFromLocation, useDictionary, useLocale, useLocalePath } from "./client";
-import { ROUTES } from "./paths";
 import { LocaleProviderFor } from "./locale-provider";
+import { ROUTES } from "./paths";
 import { DeProvider } from "./providers/de";
 import { EnProvider } from "./providers/en";
 
@@ -20,12 +20,20 @@ function Probe() {
 
 describe("I18nProvider", () => {
   it("gibt Sprache, Wörterbuch und Pfade an die Hooks weiter", () => {
-    expect(renderToStaticMarkup(<I18nProvider locale="de"><Probe /></I18nProvider>)).toBe(
-      '<p data-locale="de" data-today="/de/today" data-home="/de">Sprache</p>',
-    );
-    expect(renderToStaticMarkup(<I18nProvider locale="en"><Probe /></I18nProvider>)).toBe(
-      '<p data-locale="en" data-today="/en/today" data-home="/en">Language</p>',
-    );
+    expect(
+      renderToStaticMarkup(
+        <I18nProvider locale="de">
+          <Probe />
+        </I18nProvider>,
+      ),
+    ).toBe('<p data-locale="de" data-today="/de/today" data-home="/de">Sprache</p>');
+    expect(
+      renderToStaticMarkup(
+        <I18nProvider locale="en">
+          <Probe />
+        </I18nProvider>,
+      ),
+    ).toBe('<p data-locale="en" data-today="/en/today" data-home="/en">Language</p>');
   });
 
   it("nimmt die Sprache des nächsten Providers", () => {
@@ -46,12 +54,20 @@ describe("I18nProvider", () => {
 
 describe("Provider je Sprache", () => {
   it("gibt Sprache, Wörterbuch und Pfade seiner Sprache weiter", () => {
-    expect(renderToStaticMarkup(<DeProvider><Probe /></DeProvider>)).toBe(
-      '<p data-locale="de" data-today="/de/today" data-home="/de">Sprache</p>',
-    );
-    expect(renderToStaticMarkup(<EnProvider><Probe /></EnProvider>)).toBe(
-      '<p data-locale="en" data-today="/en/today" data-home="/en">Language</p>',
-    );
+    expect(
+      renderToStaticMarkup(
+        <DeProvider>
+          <Probe />
+        </DeProvider>,
+      ),
+    ).toBe('<p data-locale="de" data-today="/de/today" data-home="/de">Sprache</p>');
+    expect(
+      renderToStaticMarkup(
+        <EnProvider>
+          <Probe />
+        </EnProvider>,
+      ),
+    ).toBe('<p data-locale="en" data-today="/en/today" data-home="/en">Language</p>');
   });
 });
 
@@ -61,7 +77,11 @@ describe("LocaleProviderFor", () => {
     ["de", "Sprache"],
     ["en", "Language"],
   ] as const)("wählt für %s den Provider der Sprache", async (locale, label) => {
-    const { prelude } = await prerender(<LocaleProviderFor locale={locale}><Probe /></LocaleProviderFor>);
+    const { prelude } = await prerender(
+      <LocaleProviderFor locale={locale}>
+        <Probe />
+      </LocaleProviderFor>,
+    );
     expect(await new Response(prelude).text()).toBe(
       `<p data-locale="${locale}" data-today="/${locale}/today" data-home="/${locale}">${label}</p>`,
     );

@@ -59,9 +59,7 @@ export function matchesFilter(
   card: { rest: number; groups: readonly PracticeGroup[] },
   filter: PracticeFilter,
 ): boolean {
-  const inRange = RANGES.some(
-    (r) => filter.ranges.includes(r.id) && card.rest >= r.from && card.rest <= r.to,
-  );
+  const inRange = RANGES.some((r) => filter.ranges.includes(r.id) && card.rest >= r.from && card.rest <= r.to);
   return inRange && (filter.kind === "all" || card.groups.includes(filter.kind));
 }
 

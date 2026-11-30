@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  DETACHED_FRESH_MS,
-  TAP_GUARD_MS,
   afterDetached,
+  DETACHED_FRESH_MS,
   detachedBusy,
   drainDetached,
   initStudy,
@@ -11,6 +10,7 @@ import {
   resultAction,
   retryDelayMs,
   studyReducer,
+  TAP_GUARD_MS,
   type StudyAction,
   type StudyState,
 } from "./study-state";

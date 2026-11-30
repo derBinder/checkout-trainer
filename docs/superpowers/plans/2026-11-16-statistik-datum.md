@@ -35,10 +35,12 @@ Eingaben, die der Entwurf nicht ausdrücklich nennt und die in der Praxis auftre
 ### Task 1: `formatDate` für Zahlenformat nach Sprache
 
 **Files:**
+
 - Modify: `src/lib/forecast.ts` (neben `formatDay`)
 - Test: `src/lib/forecast.test.ts`
 
 **Interfaces:**
+
 - Produces: `formatDate(day: string, locale: Locale): string`. `day` ist ein Berliner Tag `YYYY-MM-DD` (Ausgabe von `dayKey`), Rückgabe der numerische Tag mit Jahr.
 
 - [ ] **Step 1: Write the failing test** in `src/lib/forecast.test.ts`, `describe("formatDate")`:
@@ -67,10 +69,12 @@ git commit -m "feat: add formatDate for numeric day in both languages"
 ### Task 2: `restDates` und die geladenen Daten
 
 **Files:**
+
 - Create: `src/lib/rest-dates.ts`, `src/lib/rest-dates.test.ts`
 - Modify: `src/lib/stats.ts` (`levelOf` exportieren), `src/lib/review/queries.ts` (`loadStatsData`), `src/lib/srs/fsrs.ts` (Kommentar am Planer), `src/lib/stats.test.ts` (Test von `loadStatsData`)
 
 **Interfaces:**
+
 - Consumes: `levelOf(state: number, scheduledDays: number): Level` aus `src/lib/stats.ts` (jetzt exportiert), `rate(prev: SrsState | null, rating: Rating, now: Date): SrsState` und `Rating` aus `src/lib/srs/fsrs.ts`, `cardById` aus `@/lib/cards`, `dayKey` aus `@/lib/time`, `MIN_REST` und `MAX_REST` aus `@/lib/stats`.
 - Produces:
   - `type RestDates = { learned: string; known?: string }` (Berliner Tage `YYYY-MM-DD`).
@@ -116,10 +120,12 @@ git commit -m "feat: derive learned and known-since days per rest from the revie
 ### Task 3: Anzeige im Detailblatt und Verdrahtung
 
 **Files:**
+
 - Modify: `src/i18n/dictionaries/de.ts`, `src/i18n/dictionaries/en.ts` (Abschnitt `stats`), `src/components/rest-sheet.tsx`, `src/components/stats/stats-data.tsx`
 - Test: `src/components/rest-sheet.test.tsx`, `src/components/stats/stats-data.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `restDates` und `RestDates` (Task 2), `formatDate(day: string, locale: Locale): string` (Task 1), `getLocale()` aus `@/i18n/server`.
 - Produces:
   - `t.stats.learnedOn(date: string): string` und `t.stats.knownSince(date: string): string`.

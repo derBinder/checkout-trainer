@@ -59,9 +59,7 @@ export function mathRound(rng: Rng, n: number = MATH_ROUND_SIZE): MathTask[] {
 }
 
 /** Auflösung eines Rests: bester Weg der Rest-Karte bzw. Stellwurf der Bogey-Karte. */
-export type MathSolution =
-  | { kind: "finish"; route: string[] }
-  | { kind: "bogey"; throws: string[]; leaves: number };
+export type MathSolution = { kind: "finish"; route: string[] } | { kind: "bogey"; throws: string[]; leaves: number };
 
 export function mathSolutions(cards: readonly Card[]): Record<number, MathSolution> {
   const solutions: Record<number, MathSolution> = {};

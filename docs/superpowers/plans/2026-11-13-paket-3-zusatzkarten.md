@@ -61,6 +61,7 @@
 **Files:** Modify `src/lib/darts/judge.ts`, `src/components/study/verdict.tsx`, `src/i18n/dictionaries/de.ts`, `src/i18n/dictionaries/en.ts`; Tests `src/lib/darts/judge.test.ts`, `src/components/study/verdict.test.tsx`
 
 **Interfaces:**
+
 - Produces: `Check` Variante `{ kind: "setup"; rest: number; maxDarts: 1 | 2 | 3; throws: string[] }`; `VerdictCode` um `"setupBogey"`; `VerdictDetail` um `{ kind: "leavesBogey"; leaves: number }`.
 
 - [ ] **Step 1: Failing tests** in `judge.test.ts`:
@@ -79,6 +80,7 @@
 **Files:** Modify `src/lib/darts/cards.ts`, `src/lib/darts/judge.ts` (`checkFor` Fall `over`), `src/lib/cards.ts`, `src/lib/practice/filter.ts` (`practiceGroups` Fall `over`), `src/lib/practice/math.ts` (nur falls der Typ es verlangt), `src/components/study/card-view.ts` (Fall `over`), `src/lib/stats.ts` (`hardest` ≤ 170), regeneriert `src/data/cards.generated.json`; Create `src/lib/extra-cards.ts`; Tests `src/lib/darts/cards.test.ts`, `src/lib/darts/judge.test.ts`, `src/lib/extra-cards.test.ts`, `src/lib/cards.test.ts` (neu oder vorhandene Tests erweitern), `src/components/study/card-view.test.ts`, `src/lib/practice/filter.test.ts`, `src/lib/stats.test.ts`
 
 **Interfaces:**
+
 - Produces in `cards.ts`: `MissCard.variant?: "neighbour" | "singleDouble"`; `OverCard = { id: string; kind: "over"; rest: number; setup: { throws: string[]; leaves: number } }`; `Card = RestCard | MissCard | BogeyCard | TwoDartCard | OverCard`.
 - Produces in `src/lib/extra-cards.ts` (frei von Server-Abhängigkeiten): `EXTRA_KINDS = ["singleDouble","neighbours","over170"] as const`, `type ExtraKind`, `type ExtraCards = Record<ExtraKind, boolean>`, `NO_EXTRA_CARDS`, `ALL_EXTRA_CARDS`, `EXTRA_CARD_COUNTS = { singleDouble: 19, neighbours: 202, over170: 60 }`, `extraKindOf(card: Card): ExtraKind | null`, `isCardOn(card: Card, extras: ExtraCards): boolean`, `isExtraKind(v: unknown): v is ExtraKind`.
 - Produces in `src/lib/cards.ts`: `cardsFor(extras: ExtraCards): Card[]`, `cardOrderFor(extras: ExtraCards): string[]` (je Kombination einmal berechnet); `CARDS`, `CARD_ORDER`, `cardById` bleiben (alle Karten).
@@ -106,6 +108,7 @@
 **Files:** Modify `src/lib/db/schema.ts`; Generate `drizzle/0002_*.sql`, `drizzle/meta/0002_snapshot.json`, `drizzle/meta/_journal.json`; Create `src/lib/extra-cards-db.ts`, Test `src/lib/extra-cards-db.test.ts`; Modify `src/lib/db/schema.test.ts`, `src/lib/auth/auth.test.ts`
 
 **Interfaces:**
+
 - Produces: Spalten `user.extraSingleDouble`, `user.extraNeighbours`, `user.extraOver170`; `extraCardsOf(row: { extraSingleDouble: boolean; extraNeighbours: boolean; extraOver170: boolean }): ExtraCards`; `EXTRA_COLUMNS` (ExtraKind → Spalte, für `select`/`set`); `loadExtraCards(db: Db, userId: string): Promise<ExtraCards>` (unbekannter Nutzer → `NO_EXTRA_CARDS`).
 
 - [ ] **Step 1: Failing tests:**
@@ -123,6 +126,7 @@
 **Files:** Modify `src/lib/review/queries.ts`, `src/app/[lang]/(app)/today/grant-extra-cards.ts`, `src/components/study/study-session.tsx` (nur Kommentar/Behandlung `off`, falls nötig); Tests `src/lib/review/review.test.ts`, `src/app/[lang]/(app)/today/grant-extra-cards.test.ts`, `src/components/study/study-session.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `cardOrderFor`, `isCardOn`, `extraCardsOf`, `EXTRA_COLUMNS`.
 - Produces: `queueFromRows(rows, allowance, now, extras: ExtraCards)`; `loadQueue` liest die Schalter mit `extraNewDay`/`extraNewCount` aus der Nutzerzeile (Rückgabe unverändert plus `extras`); `ReviewResult.reason` um `"off"`.
 
@@ -144,6 +148,7 @@
 **Files:** Create `src/app/[lang]/(app)/settings/set-extra-cards.ts`; Modify `src/app/[lang]/(app)/settings/actions.ts`; Tests `src/app/[lang]/(app)/settings/actions.test.ts`, neu `src/app/[lang]/(app)/settings/server-actions.test.ts` (Muster wie `admin/server-actions.test.ts`)
 
 **Interfaces:**
+
 - Produces: `setExtraCards(db: Db, userId: string, kind: unknown, on: unknown): Promise<{ ok: true } | { ok: false }>`; Server Action `updateExtraCards(kind: ExtraKind, on: boolean): Promise<{ ok: true } | { ok: false }>`.
 
 - [ ] **Step 1: Failing tests:**
@@ -159,6 +164,7 @@
 **Files:** Create `src/components/ui/switch.tsx`, `src/components/settings/extra-cards-form.tsx`, Test `src/components/settings/extra-cards-form.test.tsx`; Modify `src/components/settings/settings-data.tsx`, `src/components/settings/settings-skeleton.tsx`, `src/components/settings/settings-parts.tsx`, `src/app/[lang]/(app)/settings/page.tsx`, beide Wörterbücher; Tests `src/components/settings/settings-data.test.tsx`, `src/components/skeletons.test.tsx`, `src/app/[lang]/(app)/app-pages.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `updateExtraCards`, `loadExtraCards`, `EXTRA_KINDS`, `EXTRA_CARD_COUNTS`.
 - Produces: `ExtraCardsSwitches({ initial }: { initial: ExtraCards })` (Client), `ExtraCardsField()` (Datenbaustein), `ExtraCardsSkeleton()`; Wörterbuch `settings.extraCards = { title, saved, kinds: Record<ExtraKind, { label, hint: (n: number) => string }> }`.
 
@@ -180,6 +186,7 @@
 **Files:** Modify `src/lib/practice/filter.ts`, `src/components/practice/practice-data.tsx`, `src/components/practice/practice-host.tsx`, `src/components/practice/practice-select.tsx`; Tests `src/lib/practice/filter.test.ts`, `src/components/practice/practice-data.test.tsx`, `src/components/practice/practice-host.test.tsx`, `src/components/practice/practice-select.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `cardsFor`, `loadExtraCards`.
 - Produces: `RANGES` mit `"171-230"`; `availableRanges(extras: ExtraCards): RangeId[]`; `PracticeHost` und `PracticeSelect` bekommen `ranges: readonly RangeId[]`.
 

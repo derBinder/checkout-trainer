@@ -84,9 +84,7 @@ export function studyReducer(s: StudyState, a: StudyAction): StudyState {
     case "reveal": {
       if (s.signedOut || s.session.revealed || tooSoon(s, a.at)) return s;
       const session = sessionReducer(s.session, a);
-      return session === s.session
-        ? s
-        : { ...s, session, lastFlipAt: a.at ?? null, answer: a.answer ?? null };
+      return session === s.session ? s : { ...s, session, lastFlipAt: a.at ?? null, answer: a.answer ?? null };
     }
     case "rate": {
       const cardId = s.session.queue[0];
@@ -117,9 +115,7 @@ export function studyReducer(s: StudyState, a: StudyAction): StudyState {
     }
     case "failed": {
       const head = s.session.unsynced[0];
-      const session = head
-        ? sessionReducer(s.session, { type: "saveFailed", cardId: head.cardId })
-        : s.session;
+      const session = head ? sessionReducer(s.session, { type: "saveFailed", cardId: head.cardId }) : s.session;
       return { ...s, session, sending: false, failed: true, failures: s.failures + 1 };
     }
     case "retry":

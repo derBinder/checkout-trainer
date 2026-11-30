@@ -23,7 +23,11 @@ function subscribe(listener: () => void) {
 }
 
 export function useRoundActive(): boolean {
-  return useSyncExternalStore(subscribe, () => active, () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => active,
+    () => false,
+  );
 }
 
 export function useMarkRoundActive(isActive: boolean) {

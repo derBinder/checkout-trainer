@@ -1,20 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { createTestDb } from "@/lib/db/test-db";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { SessionUser } from "@/lib/auth/guard";
+import { cardOrderFor, CARDS } from "@/lib/cards";
 import type { Db } from "@/lib/db";
 import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
-import { CARDS, cardOrderFor } from "@/lib/cards";
+import { createTestDb } from "@/lib/db/test-db";
 import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
+import { submitReview } from "./actions";
+import { applyReview, loadQueue, loadReviewedToday, loadStatsData } from "./queries";
 
 /** Lernreihenfolge ohne Zusatzkarten, wie sie jedes Konto anfangs hat. */
 const CARD_ORDER = cardOrderFor(NO_EXTRA_CARDS);
-import type { SessionUser } from "@/lib/auth/guard";
 
 const getActiveUser = vi.fn<() => Promise<SessionUser | null>>();
 vi.mock("@/lib/auth/guard", () => ({ getActiveUser: () => getActiveUser() }));
-
-import { applyReview, loadQueue, loadReviewedToday, loadStatsData } from "./queries";
-import { submitReview } from "./actions";
 
 const now = new Date("2026-11-11T10:00:00Z");
 let db: Db;
@@ -64,7 +63,6 @@ describe("loadQueue", () => {
     const tomorrow = new Date(now.getTime() + 24 * 3600_000);
     expect((await loadQueue(db, u, tomorrow)).cardIds).toContain("r-2");
   });
-
 
   it("lists due cards before new ones", async () => {
     const u = await addUser("u1", 3);
@@ -134,20 +132,32 @@ describe("applyReview", () => {
   it("rejects a repeated identical call as stale without writing", async () => {
     const u = await addUser("u1");
     await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 0 }, now);
-    expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 0 }, now)).toEqual({ ok: false, reason: "stale" });
+    expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 0 }, now)).toEqual({
+      ok: false,
+      reason: "stale",
+    });
     expect(await db.select().from(reviewLog)).toHaveLength(1);
   });
 
   it("records no day for a rejected review", async () => {
     const u = await addUser("u1");
-    expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 2 }, now)).toEqual({ ok: false, reason: "stale" });
-    expect(await applyReview(db, u, { cardId: "o-171", rating: 3, reps: 0 }, now)).toEqual({ ok: false, reason: "off" });
+    expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 2 }, now)).toEqual({
+      ok: false,
+      reason: "stale",
+    });
+    expect(await applyReview(db, u, { cardId: "o-171", rating: 3, reps: 0 }, now)).toEqual({
+      ok: false,
+      reason: "off",
+    });
     expect(await db.select().from(streakDay)).toEqual([]);
   });
 
   it("rejects a reps value above the stored one for an unseen card", async () => {
     const u = await addUser("u1");
-    expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 2 }, now)).toEqual({ ok: false, reason: "stale" });
+    expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 2 }, now)).toEqual({
+      ok: false,
+      reason: "stale",
+    });
     expect(await db.select().from(cardState)).toHaveLength(0);
   });
 
@@ -174,24 +184,38 @@ describe("applyReview", () => {
   it("rejects invalid ratings and reps", async () => {
     const u = await addUser("u1");
     for (const rating of [0, 5, 2.5, NaN]) {
-      expect(await applyReview(db, u, { cardId: "r-2", rating: rating as 1, reps: 0 }, now)).toEqual({ ok: false, reason: "invalid" });
+      expect(await applyReview(db, u, { cardId: "r-2", rating: rating as 1, reps: 0 }, now)).toEqual({
+        ok: false,
+        reason: "invalid",
+      });
     }
     for (const reps of [-1, 1.5, NaN]) {
-      expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps }, now)).toEqual({ ok: false, reason: "invalid" });
+      expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps }, now)).toEqual({
+        ok: false,
+        reason: "invalid",
+      });
     }
     expect(await db.select().from(reviewLog)).toHaveLength(0);
   });
 
   it("rejects unknown cards", async () => {
     const u = await addUser("u1");
-    expect(await applyReview(db, u, { cardId: "r-9999", rating: 3, reps: 0 }, now)).toEqual({ ok: false, reason: "unknown-card" });
+    expect(await applyReview(db, u, { cardId: "r-9999", rating: 3, reps: 0 }, now)).toEqual({
+      ok: false,
+      reason: "unknown-card",
+    });
   });
 
   it("enforces the daily limit on new cards but not on known ones", async () => {
     const u = await addUser("u1", 1);
     expect(await applyReview(db, u, { cardId: "r-2", rating: 1, reps: 0 }, now)).toEqual({ ok: true });
-    expect(await applyReview(db, u, { cardId: "r-3", rating: 3, reps: 0 }, now)).toEqual({ ok: false, reason: "limit" });
-    expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 1 }, new Date(now.getTime() + 60_000))).toEqual({ ok: true });
+    expect(await applyReview(db, u, { cardId: "r-3", rating: 3, reps: 0 }, now)).toEqual({
+      ok: false,
+      reason: "limit",
+    });
+    expect(await applyReview(db, u, { cardId: "r-2", rating: 3, reps: 1 }, new Date(now.getTime() + 60_000))).toEqual({
+      ok: true,
+    });
     // next Berlin day: budget is fresh again
     const tomorrow = new Date(now.getTime() + 24 * 3600_000);
     expect(await applyReview(db, u, { cardId: "r-3", rating: 3, reps: 0 }, tomorrow)).toEqual({ ok: true });
@@ -205,7 +229,10 @@ describe("applyReview", () => {
       results.push(await applyReview(db, u, { cardId, rating: 3, reps: 0 }, now));
     }
     expect(results.every((r) => r.ok)).toBe(true);
-    expect(await applyReview(db, u, { cardId: CARD_ORDER[15], rating: 3, reps: 0 }, now)).toEqual({ ok: false, reason: "limit" });
+    expect(await applyReview(db, u, { cardId: CARD_ORDER[15], rating: 3, reps: 0 }, now)).toEqual({
+      ok: false,
+      reason: "limit",
+    });
   });
 
   it("reads the allowance from the database, not from the passed user", async () => {
@@ -223,7 +250,10 @@ describe("applyReview", () => {
     for (const cardId of CARD_ORDER.slice(0, 10)) {
       expect(await applyReview(db, u, { cardId, rating: 3, reps: 0 }, tomorrow)).toEqual({ ok: true });
     }
-    expect(await applyReview(db, u, { cardId: CARD_ORDER[10], rating: 3, reps: 0 }, tomorrow)).toEqual({ ok: false, reason: "limit" });
+    expect(await applyReview(db, u, { cardId: CARD_ORDER[10], rating: 3, reps: 0 }, tomorrow)).toEqual({
+      ok: false,
+      reason: "limit",
+    });
   });
 });
 
@@ -290,7 +320,10 @@ describe("extra cards", () => {
 
   it("brings the extra cards of rests already learned first, in order of the rest", async () => {
     const u = await addUser("u1", 3);
-    await seen("u1", CARD_ORDER.filter((id) => (CARDS.find((c) => c.id === id)?.rest ?? 0) <= 40));
+    await seen(
+      "u1",
+      CARD_ORDER.filter((id) => (CARDS.find((c) => c.id === id)?.rest ?? 0) <= 40),
+    );
     await switchOn("u1", { extraSingleDouble: true, extraNeighbours: true });
     expect((await loadQueue(db, u, now)).cardIds).toEqual(["d-2", "d-3", "d-4"]);
   });
@@ -357,7 +390,12 @@ describe("loadQueue newLeftToday", () => {
 describe("submitReview", () => {
   const input = { cardId: "r-2", rating: 3, reps: 0 };
   const sessionUser = (status: SessionUser["status"]): SessionUser => ({
-    id: "u1", email: "u1@x.test", name: "u1", status, role: "user", newPerDay: 10,
+    id: "u1",
+    email: "u1@x.test",
+    name: "u1",
+    status,
+    role: "user",
+    newPerDay: 10,
   });
 
   it("rejects without an active account", async () => {
@@ -367,7 +405,16 @@ describe("submitReview", () => {
 
   it("rejects malformed input for an active user", async () => {
     getActiveUser.mockResolvedValue(sessionUser("active"));
-    for (const bad of [null, undefined, "x", {}, { cardId: 1, rating: 3, reps: 0 }, { cardId: "r-2", rating: "3", reps: 0 }, { cardId: "r-2", rating: 3, reps: "0" }, { cardId: "r-2", rating: 9, reps: 0 }]) {
+    for (const bad of [
+      null,
+      undefined,
+      "x",
+      {},
+      { cardId: 1, rating: 3, reps: 0 },
+      { cardId: "r-2", rating: "3", reps: 0 },
+      { cardId: "r-2", rating: 3, reps: "0" },
+      { cardId: "r-2", rating: 9, reps: 0 },
+    ]) {
       expect(await submitReview(bad as never)).toEqual({ ok: false, reason: "invalid" });
     }
   });

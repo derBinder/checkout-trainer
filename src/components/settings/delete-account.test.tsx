@@ -81,9 +81,7 @@ describe("DeleteAccount", () => {
   it("zeigt ein falsches Passwort auf Deutsch und lässt die Rückfrage offen", async () => {
     deleteUser.mockResolvedValue({ error: { status: 400, code: "INVALID_PASSWORD" } });
     await openAndSubmit("falsch");
-    expect((await screen.findByText("Das Passwort stimmt nicht.")).getAttribute("role")).toBe(
-      "alert",
-    );
+    expect((await screen.findByText("Das Passwort stimmt nicht.")).getAttribute("role")).toBe("alert");
     expect(screen.getByRole("alertdialog")).toBeTruthy();
     expect(router.replace).not.toHaveBeenCalled();
     expect(confirmButton().hasAttribute("disabled")).toBe(false);
@@ -92,9 +90,7 @@ describe("DeleteAccount", () => {
   it("meldet eine fehlende Verbindung und dass nichts gelöscht wurde", async () => {
     deleteUser.mockRejectedValue(new Error("offline"));
     await openAndSubmit("geheim");
-    expect(
-      await screen.findByText("Keine Verbindung. Dein Konto wurde nicht gelöscht."),
-    ).toBeTruthy();
+    expect(await screen.findByText("Keine Verbindung. Dein Konto wurde nicht gelöscht.")).toBeTruthy();
     expect(confirmButton().hasAttribute("disabled")).toBe(false);
   });
 

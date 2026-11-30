@@ -11,8 +11,7 @@ import { RoutePad } from "./route-pad";
 import { QuestionFooter, StudyQuestion } from "./study-question";
 
 const noop = () => {};
-const html = (element: React.ReactElement) =>
-  renderToStaticMarkup(<I18nProvider locale="de">{element}</I18nProvider>);
+const html = (element: React.ReactElement) => renderToStaticMarkup(<I18nProvider locale="de">{element}</I18nProvider>);
 const pad = (state: InputState) => html(createElement(RoutePad, { state, onAction: noop }));
 const count = (html: string, pattern: RegExp) => html.match(pattern)?.length ?? 0;
 
@@ -26,9 +25,7 @@ function question(id: string, state?: InputState) {
 
 function footer(id: string, state?: InputState) {
   const check = checkFor(cardById(id)!);
-  return html(
-    createElement(QuestionFooter, { check, input: state ?? initInput(check), onReveal: noop }),
-  );
+  return html(createElement(QuestionFooter, { check, input: state ?? initInput(check), onReveal: noop }));
 }
 
 describe("RoutePad", () => {

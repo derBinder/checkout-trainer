@@ -35,15 +35,18 @@
 ### Task 1: `today` in der Serie
 
 **Files:**
+
 - Modify: `src/lib/stats.ts` (Typ `Streak`, Kommentar an `Stats.streak`, `streakOf`)
 - Test: `src/lib/stats.test.ts`
 
 **Interfaces:**
+
 - Produces: `export type Streak = { days: number; paused: boolean; today: boolean }`. `today` ist `true`, wenn am Berliner Tag von `now` mindestens eine gültige Bewertung liegt. Dann ist `days` mindestens 1 und `paused` immer `false`.
 
 - [ ] **Step 1: Neue Tests schreiben**
 
 Im `describe` der Serie in `src/lib/stats.test.ts`:
+
 ```ts
 it("marks the streak as extended today after a rating today", () => {
   expect(summarize({ states: [], logs: logsOn(0, 1), now }).streak).toEqual({ days: 2, paused: false, today: true });
@@ -81,16 +84,19 @@ Expected: PASS. Typecheck meldet nur noch die Testobjekte in `src/components/str
 ### Task 2: Schildchen mit drei Zuständen
 
 **Files:**
+
 - Modify: `src/app/globals.css` (`@theme`-Block neben `--color-verdict-soft…`, hell neben `--verdict-soft`, dunkel im `@variant dark` neben `--verdict-soft`)
 - Modify: `src/components/streak-chip.tsx`
 - Test: `src/components/streak-chip.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `Streak` mit `today` (Task 1).
 
 - [ ] **Step 1: Tests schreiben**
 
 Bestehende Testobjekte ergänzen: nicht pausiert `today: true`, pausiert `today: false`. Neu:
+
 ```tsx
 describe("StreakChip heute", () => {
   it("zeigt die heute verlängerte Serie kräftig", () => {
@@ -131,6 +137,7 @@ Klasse: `paused` → pausiert, sonst `today` → verlängert, sonst offen (Klass
 
 Run: `npm run test:coverage && npm run typecheck && npm run lint`
 Expected: alles grün, Abdeckung über den Schwellen.
+
 ```bash
 git add src/lib/stats.ts src/lib/stats.test.ts src/app/globals.css src/components/streak-chip.tsx src/components/streak-chip.test.tsx docs/superpowers/specs/2026-11-19-serie-heute-offen-design.md docs/superpowers/plans/2026-11-19-serie-heute-offen.md
 git commit -m "feat: show a streak that is still open today in light yellow"
@@ -139,6 +146,7 @@ git commit -m "feat: show a streak that is still open today in light yellow"
 ### Task 3: Konfliktregel in der CLAUDE.md
 
 **Files:**
+
 - Modify: `CLAUDE.md` (Abschnitt „Regeln“, nach der Regel „Git und GitHub: …“ und der Regel zu englischen Texten auf GitHub)
 
 - [ ] **Step 1: Regel ergänzen**
@@ -149,6 +157,7 @@ Neuer Punkt: Merge-Konflikte (beim Nachziehen von `develop` in einen Branch, bei
 
 Run: `npm run test:coverage && npm run typecheck && npm run lint`
 Expected: alles grün.
+
 ```bash
 git add CLAUDE.md
 git commit -m "docs: resolve merge conflicts with the resolving-merge-conflicts skill"

@@ -1,7 +1,7 @@
-import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
 import { ThemeSync } from "@/components/theme/theme-sync";
 import { LocaleProviderFor } from "@/i18n/locale-provider";
 import { LOCALES } from "@/i18n/locales";

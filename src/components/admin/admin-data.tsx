@@ -37,9 +37,7 @@ export async function UserList() {
             email={u.email}
             meta={
               <>
-                <span className="font-semibold text-foreground">
-                  {t.admin.status[u.status] ?? u.status}
-                </span>
+                <span className="font-semibold text-foreground">{t.admin.status[u.status] ?? u.status}</span>
                 {" · "}
                 {t.admin.registered(formatCreated(u.createdAt, locale))}
               </>

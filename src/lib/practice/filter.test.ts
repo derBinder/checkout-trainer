@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARDS, cardById, cardsFor } from "@/lib/cards";
+import { cardById, CARDS, cardsFor } from "@/lib/cards";
 import type { Card } from "@/lib/darts/cards";
 import { ALL_EXTRA_CARDS, NO_EXTRA_CARDS } from "@/lib/extra-cards";
 import {

@@ -7,13 +7,7 @@ import { type FieldSpec } from "@/components/form/form-values";
 import { useActionMessage } from "@/components/form/use-action-message";
 import { useFieldErrors } from "@/components/form/use-field-errors";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useDictionary } from "@/i18n/client";
 import { MAX_NEW_PER_DAY } from "@/lib/settings";
@@ -43,28 +37,17 @@ export function NewPerDayForm({ children }: { children: React.ReactNode }) {
     if (!event.currentTarget.elements.namedItem("newPerDay")) return;
     clear();
     if (!validateForm(event.currentTarget)) return;
-    const value = Number(
-      String(new FormData(event.currentTarget).get("newPerDay")).trim(),
-    );
+    const value = Number(String(new FormData(event.currentTarget).get("newPerDay")).trim());
     run(() => updateNewPerDay(value), t.settings.newPerDay.saved);
   }
 
   return (
-    <form
-      method="post"
-      noValidate
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-8"
-    >
+    <form method="post" noValidate onSubmit={handleSubmit} className="flex flex-col gap-8">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="newPerDay">{t.settings.newPerDay.label}</FieldLabel>
-          <NewPerDayFieldProps value={fieldProps("newPerDay", "newPerDay-hint")}>
-            {children}
-          </NewPerDayFieldProps>
-          <FieldDescription id="newPerDay-hint">
-            {t.settings.newPerDay.hint(MAX_NEW_PER_DAY)}
-          </FieldDescription>
+          <NewPerDayFieldProps value={fieldProps("newPerDay", "newPerDay-hint")}>{children}</NewPerDayFieldProps>
+          <FieldDescription id="newPerDay-hint">{t.settings.newPerDay.hint(MAX_NEW_PER_DAY)}</FieldDescription>
           <FieldError id={errorId("newPerDay")}>{errors.newPerDay}</FieldError>
         </Field>
       </FieldGroup>

@@ -1,15 +1,15 @@
 import { relations } from "drizzle-orm";
 import {
-  pgTable,
-  text,
   bigint,
-  timestamp,
   boolean,
-  integer,
   index,
+  integer,
+  pgTable,
   primaryKey,
   real,
   serial,
+  text,
+  timestamp,
 } from "drizzle-orm/pg-core";
 
 export type UserStatus = "pending" | "active" | "blocked";
@@ -163,9 +163,7 @@ export const reviewLog = pgTable(
     rating: integer("rating").notNull(),
     reviewedAt: timestamp("reviewed_at").notNull(),
   },
-  (table) => [
-    index("review_log_user_reviewed_idx").on(table.userId, table.reviewedAt),
-  ],
+  (table) => [index("review_log_user_reviewed_idx").on(table.userId, table.reviewedAt)],
 );
 
 /** Berliner Tage (`YYYY-MM-DD`), an denen der Nutzer bewertet oder geübt hat. Sie zählen nur für die Serie. */

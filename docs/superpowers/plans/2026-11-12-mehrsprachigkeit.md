@@ -30,24 +30,24 @@
 
 Die englischen Texte schreibt der Umsetzer. Diese Begriffe sind gesetzt:
 
-| Deutsch | Englisch |
-|---|---|
-| Rest (Zahl, die noch fehlt) | score; im Satz „62 left“ |
-| Weg, bester Weg | route, best route |
-| Alternative | alternative |
-| Stellwurf, stellen auf | setup shot, set up |
-| Kein Finish möglich | no checkout |
-| Bogey-Zahlen | bogey numbers |
-| Doppel, Triple, Single | double, treble, single |
-| Bull (Doppel), 25 (Single Bull) | bull, 25 |
-| mit 2 Darts | with 2 darts |
-| Nochmal / Schwer / Gut / Leicht | Again / Hard / Good / Easy |
+| Deutsch                                                 | Englisch                                 |
+| ------------------------------------------------------- | ---------------------------------------- |
+| Rest (Zahl, die noch fehlt)                             | score; im Satz „62 left“                 |
+| Weg, bester Weg                                         | route, best route                        |
+| Alternative                                             | alternative                              |
+| Stellwurf, stellen auf                                  | setup shot, set up                       |
+| Kein Finish möglich                                     | no checkout                              |
+| Bogey-Zahlen                                            | bogey numbers                            |
+| Doppel, Triple, Single                                  | double, treble, single                   |
+| Bull (Doppel), 25 (Single Bull)                         | bull, 25                                 |
+| mit 2 Darts                                             | with 2 darts                             |
+| Nochmal / Schwer / Gut / Leicht                         | Again / Hard / Good / Easy               |
 | Heute / Lernen / Statistik / Einstellungen / Verwaltung | Today / Study / Stats / Settings / Admin |
-| Betreiber | operator |
-| Freischaltung (Konto) | approval |
-| Karteikarte, Karte | card |
-| Darstellung: System / Hell / Dunkel | Appearance: System / Light / Dark |
-| Sprache | Language |
+| Betreiber                                               | operator                                 |
+| Freischaltung (Konto)                                   | approval                                 |
+| Karteikarte, Karte                                      | card                                     |
+| Darstellung: System / Hell / Dunkel                     | Appearance: System / Light / Dark        |
+| Sprache                                                 | Language                                 |
 
 ## Review Focus
 
@@ -61,21 +61,21 @@ Die englischen Texte schreibt der Umsetzer. Diese Begriffe sind gesetzt:
 
 ## Dateien
 
-| Datei | Aufgabe |
-|---|---|
-| `src/i18n/locales.ts` (neu) | `LOCALES`, `Locale`, `isLocale`, `DEFAULT_LOCALE`, `LOCALE_COOKIE`, `LOCALE_HEADER`, `INTL_LOCALE`, `pickLocale`. Rein, auch im Client nutzbar. |
-| `src/i18n/paths.ts` (neu) | `ROUTES`, `localePath`, `splitLocale`, `switchLocalePath`. Rein. |
-| `src/i18n/dictionaries/de.ts`, `en.ts` (neu) | Wörterbücher, `en` vom Typ `Dictionary`. |
-| `src/i18n/dictionaries/index.ts` (neu) | `Dictionary`, `DICTIONARIES`, `dictionaryFor`. |
-| `src/i18n/server.ts` (neu) | `getLocale`, `getDictionary` (root params), `requestLocale` (Header). Nur Server. |
-| `src/i18n/client.tsx` (neu) | `I18nProvider`, `useLocale`, `useDictionary`, `useLocalePath`. |
-| `src/i18n/no-hardcoded-text.test.ts` (neu) | Wächter gegen harte Texte, mit Liste `PENDING`. |
-| `src/lib/auth/protected-routes.ts` | Geschützte Bereiche ohne Sprache, `proxyDecision`. |
-| `src/proxy.ts` | Sprachweiterleitung, Anmeldeweiterleitung, Header `x-locale`. |
-| `src/app/[lang]/…` | alle Seiten, umbenannt; Root-Layout mit `generateStaticParams`. |
-| `src/lib/darts/cards.ts` | `Reason` statt Satz; `src/data/cards.generated.json` neu erzeugt. |
-| `src/components/language/language-switch.tsx` (neu) | Schalter in zwei Formen. |
-| `src/components/public-footer.tsx` (neu) | Fußzeile der öffentlichen Seiten. |
+| Datei                                               | Aufgabe                                                                                                                                         |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/i18n/locales.ts` (neu)                         | `LOCALES`, `Locale`, `isLocale`, `DEFAULT_LOCALE`, `LOCALE_COOKIE`, `LOCALE_HEADER`, `INTL_LOCALE`, `pickLocale`. Rein, auch im Client nutzbar. |
+| `src/i18n/paths.ts` (neu)                           | `ROUTES`, `localePath`, `splitLocale`, `switchLocalePath`. Rein.                                                                                |
+| `src/i18n/dictionaries/de.ts`, `en.ts` (neu)        | Wörterbücher, `en` vom Typ `Dictionary`.                                                                                                        |
+| `src/i18n/dictionaries/index.ts` (neu)              | `Dictionary`, `DICTIONARIES`, `dictionaryFor`.                                                                                                  |
+| `src/i18n/server.ts` (neu)                          | `getLocale`, `getDictionary` (root params), `requestLocale` (Header). Nur Server.                                                               |
+| `src/i18n/client.tsx` (neu)                         | `I18nProvider`, `useLocale`, `useDictionary`, `useLocalePath`.                                                                                  |
+| `src/i18n/no-hardcoded-text.test.ts` (neu)          | Wächter gegen harte Texte, mit Liste `PENDING`.                                                                                                 |
+| `src/lib/auth/protected-routes.ts`                  | Geschützte Bereiche ohne Sprache, `proxyDecision`.                                                                                              |
+| `src/proxy.ts`                                      | Sprachweiterleitung, Anmeldeweiterleitung, Header `x-locale`.                                                                                   |
+| `src/app/[lang]/…`                                  | alle Seiten, umbenannt; Root-Layout mit `generateStaticParams`.                                                                                 |
+| `src/lib/darts/cards.ts`                            | `Reason` statt Satz; `src/data/cards.generated.json` neu erzeugt.                                                                               |
+| `src/components/language/language-switch.tsx` (neu) | Schalter in zwei Formen.                                                                                                                        |
+| `src/components/public-footer.tsx` (neu)            | Fußzeile der öffentlichen Seiten.                                                                                                               |
 
 ---
 
@@ -98,10 +98,12 @@ Die Dateien unter `src/components/study/` und `src/lib/darts/judge.ts` können v
 ### Task 1: Sprachen und Pfade
 
 **Files:**
+
 - Create: `src/i18n/locales.ts`, `src/i18n/paths.ts`
 - Test: `src/i18n/locales.test.ts`, `src/i18n/paths.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `LOCALES = ["de", "en"] as const`, `type Locale = (typeof LOCALES)[number]`, `isLocale(value: unknown): value is Locale`
   - `DEFAULT_LOCALE: Locale = "en"`, `LOCALE_COOKIE = "lang"`, `LOCALE_HEADER = "x-locale"`
@@ -118,13 +120,13 @@ Die Dateien unter `src/components/study/` und `src/lib/darts/judge.ts` können v
 // locales.test.ts
 expect(pickLocale({ cookie: "de", acceptLanguage: "en" })).toBe("de");
 expect(pickLocale({ cookie: "fr", acceptLanguage: "de-DE,de;q=0.9" })).toBe("de"); // ungültiges Cookie zählt nicht
-expect(pickLocale({ acceptLanguage: "de-AT;q=0.8, en-US" })).toBe("en");           // höheres Gewicht gewinnt
+expect(pickLocale({ acceptLanguage: "de-AT;q=0.8, en-US" })).toBe("en"); // höheres Gewicht gewinnt
 expect(pickLocale({ acceptLanguage: "fr, de;q=0.5" })).toBe("de");
 expect(pickLocale({ acceptLanguage: "fr, nl" })).toBe("en");
 expect(pickLocale({ acceptLanguage: "" })).toBe("en");
 expect(pickLocale({ acceptLanguage: ";;q=x,," })).toBe("en");
 expect(pickLocale({})).toBe("en");
-expect(pickLocale({ acceptLanguage: "DE-ch" })).toBe("de");                          // Groß-/Kleinschreibung egal
+expect(pickLocale({ acceptLanguage: "DE-ch" })).toBe("de"); // Groß-/Kleinschreibung egal
 
 // paths.test.ts
 expect(localePath("de", ROUTES.home)).toBe("/de");
@@ -152,10 +154,12 @@ expect(switchLocalePath("/en/stats", "en")).toBe("/en/stats");
 ### Task 2: Wörterbücher, Zugriff und Wächtertest
 
 **Files:**
+
 - Create: `src/i18n/dictionaries/de.ts`, `src/i18n/dictionaries/en.ts`, `src/i18n/dictionaries/index.ts`, `src/i18n/server.ts`, `src/i18n/client.tsx`
 - Test: `src/i18n/dictionaries/dictionaries.test.ts`, `src/i18n/no-hardcoded-text.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1.
 - Produces:
   - `de` als Objekt mit Namensräumen. Werte sind Strings oder Funktionen für Texte mit Werten (`(n: number) => string`). Zu Beginn nur `common: { appName: "Checkout-Trainer", titleSuffix: " · Checkout-Trainer", description }` und `language: { label: "Sprache" / "Language", names: { de: "Deutsch", en: "English" }, short: { de: "DE", en: "EN" } }`. Jede spätere Task ergänzt ihren Namensraum in beiden Dateien.
@@ -169,13 +173,14 @@ expect(switchLocalePath("/en/stats", "en")).toBe("/en/stats");
 ```ts
 // dictionaries.test.ts
 it("hat in beiden Sprachen dieselben Einträge", () => {
-  expect(keyPaths(en)).toEqual(keyPaths(de));       // keyPaths: sortierte Liste aller Blatt-Pfade
+  expect(keyPaths(en)).toEqual(keyPaths(de)); // keyPaths: sortierte Liste aller Blatt-Pfade
 });
 it("hat keinen leeren Text", () => {
   for (const d of [de, en]) for (const v of leaves(d)) if (typeof v === "string") expect(v.trim()).not.toBe("");
 });
 it("Funktionen nehmen in beiden Sprachen gleich viele Werte", () => {
-  for (const path of keyPaths(de)) if (typeof at(de, path) === "function") expect(at(en, path).length).toBe(at(de, path).length);
+  for (const path of keyPaths(de))
+    if (typeof at(de, path) === "function") expect(at(en, path).length).toBe(at(de, path).length);
 });
 ```
 
@@ -201,10 +206,12 @@ it("Funktionen nehmen in beiden Sprachen gleich viele Werte", () => {
 ### Task 3: Entscheidung im Proxy
 
 **Files:**
+
 - Modify: `src/lib/auth/protected-routes.ts`
 - Test: `src/lib/auth/protected-routes.test.ts`
 
 **Interfaces:**
+
 - Consumes: `pickLocale`, `splitLocale`, `localePath`, `ROUTES`, `LOCALE_COOKIE` (Task 1).
 - Produces:
   - `PROTECTED_ROUTES = [ROUTES.today, ROUTES.study, ROUTES.stats, ROUTES.settings, ROUTES.admin, ROUTES.pending] as const`
@@ -218,15 +225,27 @@ it("Funktionen nehmen in beiden Sprachen gleich viele Werte", () => {
 ```ts
 const base = { method: "GET", hasSessionCookie: false, cookieLocale: null, acceptLanguage: null };
 expect(proxyDecision({ ...base, pathname: "/" })).toEqual({ type: "redirect", location: "/en" });
-expect(proxyDecision({ ...base, pathname: "/today", acceptLanguage: "de" })).toEqual({ type: "redirect", location: "/de/today" });
-expect(proxyDecision({ ...base, pathname: "/today", cookieLocale: "en", acceptLanguage: "de" })).toEqual({ type: "redirect", location: "/en/today" });
+expect(proxyDecision({ ...base, pathname: "/today", acceptLanguage: "de" })).toEqual({
+  type: "redirect",
+  location: "/de/today",
+});
+expect(proxyDecision({ ...base, pathname: "/today", cookieLocale: "en", acceptLanguage: "de" })).toEqual({
+  type: "redirect",
+  location: "/en/today",
+});
 expect(proxyDecision({ ...base, pathname: "/en/today" })).toEqual({ type: "redirect", location: "/en/sign-in" });
-expect(proxyDecision({ ...base, pathname: "/de/today", hasSessionCookie: true })).toEqual({ type: "next", locale: "de" });
+expect(proxyDecision({ ...base, pathname: "/de/today", hasSessionCookie: true })).toEqual({
+  type: "next",
+  locale: "de",
+});
 expect(proxyDecision({ ...base, pathname: "/en/sign-in" })).toEqual({ type: "next", locale: "en" });
 expect(proxyDecision({ ...base, pathname: "/en/todayx" })).toEqual({ type: "next", locale: "en" });
 expect(proxyDecision({ ...base, method: "POST", pathname: "/en/today" })).toEqual({ type: "next", locale: "en" });
 expect(proxyDecision({ ...base, method: "POST", pathname: "/today" })).toEqual({ type: "next", locale: null });
-expect(proxyDecision({ ...base, method: "HEAD", pathname: "/de/admin" })).toEqual({ type: "redirect", location: "/de/sign-in" });
+expect(proxyDecision({ ...base, method: "HEAD", pathname: "/de/admin" })).toEqual({
+  type: "redirect",
+  location: "/de/sign-in",
+});
 expect(isProtectedPath("/today")).toBe(true);
 expect(isProtectedPath("/today/x")).toBe(true);
 expect(isProtectedPath("/sign-in")).toBe(false);
@@ -250,12 +269,14 @@ Der bisherige Test, der den Matcher mit den Bereichen vergleicht, wird zu: `prox
 Diese Task verschiebt Seiten und ändert alle Links in einem Schritt, sonst ist die App dazwischen kaputt. Die Texte bleiben hier noch deutsch.
 
 **Files:**
+
 - Move (mit `git mv`): `src/app/page.tsx` → `src/app/[lang]/page.tsx`; `anmelden` → `[lang]/sign-in`; `registrieren` → `[lang]/sign-up`; `warten` → `[lang]/pending`; `impressum` → `[lang]/imprint`; `datenschutz` → `[lang]/privacy`; `(app)` → `[lang]/(app)` mit `heute` → `today`, `lernen` → `study`, `statistik` → `stats`, `einstellungen` → `settings`, `verwaltung` → `admin`.
 - Move: `src/app/layout.tsx` → `src/app/[lang]/layout.tsx`. `src/app/globals.css`, `global-error.tsx`, `favicon.ico`, `api/` bleiben, wo sie sind.
 - Modify: `src/proxy.ts`, `src/lib/auth/guard.ts`, alle Dateien aus dem Abschnitt „Links und Umleitungen“ unten, alle Tests mit alten Pfaden (`app-nav.test.ts`, `loaders-guard.test.ts`, Actions-Tests).
 - Test: `src/lib/auth/guard.test.ts`, `src/app/[lang]/(app)/today/actions.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1 bis 3.
 - Produces: `Root-Layout` mit `generateStaticParams() → [{ lang: "de" }, { lang: "en" }]`, `<html lang={await getLocale()}>` und `<I18nProvider locale=…>` um `children`. `localeRedirectPath(route: Route): Promise<string>` in `src/i18n/server.ts` für Umleitungen in Zugriffsprüfung und Server Actions: Mit `requestLocale()` gesetzt `localePath(locale, route)`, sonst nur `route` (bzw. `/` für die Startseite), die Sprache ergänzt dann `proxy.ts`.
 
@@ -288,10 +309,12 @@ Diese Task verschiebt Seiten und ändert alle Links in einem Schritt, sonst ist 
 ### Task 5: Anmeldung, Registrierung und Prüfmeldungen
 
 **Files:**
+
 - Modify: `src/lib/auth/constants.ts`, `src/lib/auth/index.ts`, `src/components/auth/auth-error.ts`, `src/lib/validation/schemas.ts`, `src/lib/validation/password-strength.ts`, `src/components/form/*`, `src/components/auth/*`, `src/app/[lang]/sign-in/page.tsx`, `sign-up/page.tsx`, `pending/page.tsx`, Wörterbücher
 - Test: `auth-error.test.ts`, `schemas.test.ts`, `input-rules.test.ts`, `auth.test.ts`, `password-strength.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `AUTH_ERRORS` ersetzt `AUTH_MESSAGES`: gleiche Schlüssel, Wert ist jeweils der Schlüssel selbst (`operatorEmail: "operatorEmail"` …). Die Auth-Hooks werfen `APIError` mit `message: AUTH_ERRORS.x`. Typ `AuthErrorKey`.
   - Schemas tragen statt Text einen Schlüssel aus `type ValidationKey` (`"nameRequired" | "nameTooLong" | "nameInvalid" | "emailRequired" | "emailTooLong" | "emailInvalid" | "passwordRequired" | "currentPasswordRequired" | "passwordTooShort" | "passwordTooLong" | "newPerDayInvalid" | "invalid"`). `validateField` und `parseName` geben `ValidationKey` statt Text zurück.
@@ -309,37 +332,39 @@ Diese Task verschiebt Seiten und ändert alle Links in einem Schritt, sonst ist 
 ### Task 6: Begründungen als Fälle
 
 **Files:**
+
 - Modify: `src/lib/darts/cards.ts`, `src/data/cards.generated.json` (nur über `npm run generate:cards`), `src/components/stats/rest-details.ts`, Typ `RestDetail` in `src/components/study/card-view.ts`, Wörterbücher
 - Test: `src/lib/darts/cards.test.ts`, `src/i18n/dictionaries/dictionaries.test.ts`
 
 **Interfaces:**
+
 - Produces:
 
 ```ts
 export type Reason =
-  | { kind: 'only' }
-  | { kind: 'direct' }
-  | { kind: 'split'; a: number; b: number }
-  | { kind: 'singleFinish'; field: number; bull: boolean }
-  | { kind: 'halving'; double: string; times: 1 | 2 | 3 | 4 }
-  | { kind: 'chart' }
+  | { kind: "only" }
+  | { kind: "direct" }
+  | { kind: "split"; a: number; b: number }
+  | { kind: "singleFinish"; field: number; bull: boolean }
+  | { kind: "halving"; double: string; times: 1 | 2 | 3 | 4 }
+  | { kind: "chart" };
 ```
 
-  `RestCard.reason: Reason`. Wörterbuch: `study.reason(r: Reason): string` (im Namensraum `study`, weil `card-view.ts` in Task 7 nur `Dictionary["study"]` bekommt).
+`RestCard.reason: Reason`. Wörterbuch: `study.reason(r: Reason): string` (im Namensraum `study`, weil `card-view.ts` in Task 7 nur `Dictionary["study"]` bekommt).
 
 - [ ] **Step 1: Failing tests**
   - `cards.test.ts`: die bisherigen Erwartungen an Sätze auf `Reason` umstellen, `r-2` → `{ kind: 'only' }`, `r-4` → `{ kind: 'direct' }`, `r-48` → `{ kind: 'split', a: 16, b: 8 }`, `r-81` → `{ kind: 'singleFinish', field: 19, bull: false }`, `r-121` → `{ kind: 'singleFinish', field: 20, bull: true }`, `r-33` → `{ kind: 'halving', double: 'D16', times: 4 }`, `r-134` → `{ kind: 'chart' }`. Die IDs aller Karten sind gleich wie vor der Änderung (Liste aus der alten JSON-Datei im Test festhalten oder per `git show` vergleichen).
   - `dictionaries.test.ts`: `de.study.reason(...)` ergibt genau die bisherigen deutschen Sätze aus `reasonFor` (alle Fälle, z. B. „Endet auf D16, das sich viermal halbieren lässt.“). `en.study.reason`:
 
-| Fall | Englisch |
-|---|---|
-| only | `The only route.` |
-| direct | `Straight at the double.` |
-| split | `Aim between ${a} and ${b}: either one leaves a double.` |
-| singleFinish | `A single ${field} still leaves a finish.` |
-| singleFinish, bull | `A single ${field} still leaves the bull.` |
-| halving | `Ends on ${double}, which splits down ${once/twice/three times/four times}.` |
-| chart | `The usual chart route.` |
+| Fall               | Englisch                                                                     |
+| ------------------ | ---------------------------------------------------------------------------- |
+| only               | `The only route.`                                                            |
+| direct             | `Straight at the double.`                                                    |
+| split              | `Aim between ${a} and ${b}: either one leaves a double.`                     |
+| singleFinish       | `A single ${field} still leaves a finish.`                                   |
+| singleFinish, bull | `A single ${field} still leaves the bull.`                                   |
+| halving            | `Ends on ${double}, which splits down ${once/twice/three times/four times}.` |
+| chart              | `The usual chart route.`                                                     |
 
 - [ ] **Step 2: FAIL**
 - [ ] **Step 3: `reasonFor` gibt `Reason` zurück; `npm run generate:cards`**
@@ -351,10 +376,12 @@ export type Reason =
 ### Task 7: Lernen
 
 **Files:**
+
 - Modify: `src/components/study/*` (darunter `card-view.ts`, `study-card.tsx`, `study-session.tsx`, `study-session-host.tsx`, `study-parts.tsx`, `study-skeleton.tsx`, `study-data.tsx`, `route-pad.tsx`, `study-question.tsx`, `verdict.tsx`), `src/components/dart-slots.tsx`, `src/app/[lang]/(app)/study/page.tsx`, Wörterbücher
 - Test: `card-view.test.ts`, `verdict.test.ts`, vorhandene Study-Tests
 
 **Interfaces:**
+
 - Consumes: `Reason`, `study.reason` (Task 6).
 - Produces: Die Abbildungen in `card-view.ts` (`cardView`, `restDetailView` und die Kurzformen aus `feat/weg-eingeben`) bekommen als letzten Parameter `t: Dictionary["study"]` und liefern fertige Texte. Aufrufer ist der Datenbaustein `study-data.tsx` (Server, `getDictionary()`) bzw. in Task 8 die Statistik. Client-Komponenten holen ihre Texte über `useDictionary()`.
 
@@ -369,10 +396,12 @@ export type Reason =
 ### Task 8: Übrige Seiten
 
 **Files:**
+
 - Modify: `src/components/app-nav.tsx`, `admin-nav-item.tsx`, `streak-chip.tsx`, `rest-grid.tsx`, `rest-sheet.tsx`, `loading-region.tsx`, `level-style.ts`, `today/*`, `stats/*`, `settings/*` (ohne Sprachschalter), `admin/*`, `theme/theme-switch.tsx`, `src/app/[lang]/page.tsx`, `imprint`, `privacy`, `(app)/*/page.tsx`, `(app)/error.tsx`, `src/app/global-error.tsx`, `src/app/[lang]/layout.tsx` (`metadata` als `generateMetadata`), Wörterbücher
 - Test: vorhandene Tests der Bereiche, `skeletons.test.ts`
 
 **Interfaces:**
+
 - Consumes: `restDetailView(detail, t)` (Task 7), `INTL_LOCALE` (Task 1).
 
 - [ ] **Step 1: Failing tests:** `admin-data`: Datum mit `INTL_LOCALE[locale]` (ein Test mit festem Datum in beiden Sprachen). `app-nav.test.ts`: Beschriftungen „Today“, „Stats“, „Settings“ mit `locale = "en"` (Provider im Test um die Komponente legen). `global-error.tsx` liegt außerhalb des Providers: Es nimmt die Sprache aus `localeFromLocation(): Locale` (neu in `src/i18n/client.tsx`, liest `window.location.pathname` über `splitLocale`, sonst `DEFAULT_LOCALE`). Test: `localeFromLocation` mit gemocktem `window.location` für `/de/today`, `/en` und `/`.
@@ -386,11 +415,13 @@ export type Reason =
 ### Task 9: Sprachschalter
 
 **Files:**
+
 - Create: `src/components/language/language-switch.tsx`, `src/components/public-footer.tsx`
 - Modify: `src/app/[lang]/(app)/settings/page.tsx`, `src/app/[lang]/page.tsx`, `sign-in/page.tsx`, `sign-up/page.tsx`, `pending/page.tsx`
 - Test: `src/components/language/language-switch.test.ts`
 
 **Interfaces:**
+
 - Consumes: `useLocale`, `useDictionary`, `switchLocalePath`, `LOCALE_COOKIE`.
 - Produces:
   - `LanguageSwitch({ variant: "settings" | "compact"; labelledBy?: string })`. `settings`: wie `ThemeSwitch` (`role="radiogroup"`, zwei echte Radio-Knöpfe, `grid-cols-2`, gleiche Klassen), Texte „Deutsch“, „English“. `compact`: kleine Pille mit „DE“ und „EN“, aktive Sprache `bg-accent text-accent-foreground`, sonst `text-muted-foreground`, Form `rounded-pill`, Radio-Knöpfe mit `aria-label` „Deutsch“ bzw. „English“.
@@ -408,6 +439,7 @@ export type Reason =
 ### Task 10: Abschluss
 
 **Files:**
+
 - Modify: `src/i18n/no-hardcoded-text.test.ts` (`PENDING` leer, Test 2 entfällt), `CLAUDE.md`
 
 - [ ] **Step 1: `PENDING` ist leer; `npm run test:coverage`, `npm run typecheck`, `npm run lint` – PASS**

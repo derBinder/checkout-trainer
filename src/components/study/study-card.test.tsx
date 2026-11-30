@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { CARDS, cardById } from "@/lib/cards";
-import { checkFor, judge, type Answer } from "@/lib/darts/judge";
+import { I18nProvider } from "@/i18n/client";
 import { de } from "@/i18n/dictionaries/de";
 import { en } from "@/i18n/dictionaries/en";
+import { cardById, CARDS } from "@/lib/cards";
+import { checkFor, judge, type Answer } from "@/lib/darts/judge";
 import { cardView } from "./card-view";
 import { StudyCard } from "./study-card";
 import { fixedDarts } from "./study-question";
-import { I18nProvider } from "@/i18n/client";
+
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale="de">{children}</I18nProvider>;
@@ -29,7 +30,9 @@ function show(id: string) {
 function showWith(id: string, answer: Answer) {
   const { card, view } = viewOf(id);
   return render(
-    <StudyCard view={view} result={{ verdict: judge(checkFor(card), answer), answer, fixed: fixedDarts(view) }} />, { wrapper });
+    <StudyCard view={view} result={{ verdict: judge(checkFor(card), answer), answer, fixed: fixedDarts(view) }} />,
+    { wrapper },
+  );
 }
 
 const row = (name: string) =>
@@ -45,7 +48,10 @@ describe("Karten mit Stellwurf-Prüfung", () => {
     for (const card of CARDS) {
       if (checkFor(card).kind !== "setup") continue;
       const { notes } = cardView(card, de.study).answer;
-      expect(notes.map((n) => n.title), card.id).toEqual(["Stellwurf"]);
+      expect(
+        notes.map((n) => n.title),
+        card.id,
+      ).toEqual(["Stellwurf"]);
     }
   });
 });
@@ -179,7 +185,10 @@ describe("StudyCard", () => {
         const answer = over("T20", "T19", "S14");
         const view = cardView(card, en.study);
         render(
-          <StudyCard view={view} result={{ verdict: judge(checkFor(card), answer), answer, fixed: fixedDarts(view) }} />,
+          <StudyCard
+            view={view}
+            result={{ verdict: judge(checkFor(card), answer), answer, fixed: fixedDarts(view) }}
+          />,
           { wrapper: ({ children }) => <I18nProvider locale="en">{children}</I18nProvider> },
         );
         expect(screen.getByText("40 left (D20)")).toBeTruthy();

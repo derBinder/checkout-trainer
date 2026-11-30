@@ -52,10 +52,12 @@ src/components/<bereich>/*-skeleton.tsx     Skeletons je Datenbaustein
 ### Task 1: Fundament: Schalter, Vorprüfung, Skeleton-Baustein
 
 **Files:**
+
 - Create: `src/lib/auth/protected-routes.ts`, `src/lib/auth/protected-routes.test.ts`, `src/proxy.ts`, `src/components/ui/skeleton.tsx`
 - Modify: `next.config.ts`, alle `page.tsx` und `layout.tsx` unter `src/app/(app)/`, `src/app/warten/page.tsx`, bei Bedarf `src/app/layout.tsx`
 
 **Interfaces:**
+
 - Produces:
   ```ts
   // protected-routes.ts (rein, ohne Next-Importe)
@@ -71,14 +73,32 @@ src/components/<bereich>/*-skeleton.tsx     Skeletons je Datenbaustein
 
 ```ts
 // protected-routes.test.ts
-for (const p of ['/heute', '/lernen', '/statistik', '/einstellungen', '/verwaltung', '/warten', '/heute/', '/statistik/x'])
-  expect(isProtectedPath(p)).toBe(true)
-for (const p of ['/', '/anmelden', '/registrieren', '/impressum', '/datenschutz', '/api/auth/sign-in/email', '/heutemorgen', '/lernenx'])
-  expect(isProtectedPath(p)).toBe(false)
-expect(needsLoginRedirect('/heute', false)).toBe(true)
-expect(needsLoginRedirect('/heute', true)).toBe(false)
-expect(needsLoginRedirect('/anmelden', false)).toBe(false)
-expect(needsLoginRedirect('/', false)).toBe(false)
+for (const p of [
+  "/heute",
+  "/lernen",
+  "/statistik",
+  "/einstellungen",
+  "/verwaltung",
+  "/warten",
+  "/heute/",
+  "/statistik/x",
+])
+  expect(isProtectedPath(p)).toBe(true);
+for (const p of [
+  "/",
+  "/anmelden",
+  "/registrieren",
+  "/impressum",
+  "/datenschutz",
+  "/api/auth/sign-in/email",
+  "/heutemorgen",
+  "/lernenx",
+])
+  expect(isProtectedPath(p)).toBe(false);
+expect(needsLoginRedirect("/heute", false)).toBe(true);
+expect(needsLoginRedirect("/heute", true)).toBe(false);
+expect(needsLoginRedirect("/anmelden", false)).toBe(false);
+expect(needsLoginRedirect("/", false)).toBe(false);
 ```
 
 - [ ] **Step 2:** `npx vitest run src/lib/auth/protected-routes.test.ts`. Erwartet: FAIL (Modul fehlt).
@@ -91,10 +111,12 @@ expect(needsLoginRedirect('/', false)).toBe(false)
 ### Task 2: Layout, Navigation, Heute, Statistik
 
 **Files:**
+
 - Create: Datenbausteine und Skeletons unter `src/components/today/` und `src/components/stats/`, Betreiber-Eintrag der Navigation als eigener Baustein
 - Modify: `src/app/(app)/layout.tsx`, `src/components/app-nav.tsx`, `src/app/(app)/heute/page.tsx`, `src/app/(app)/statistik/page.tsx`, `src/components/rest-grid.tsx`, `src/components/rest-sheet.tsx`
 
 **Interfaces:**
+
 - Consumes: `Skeleton`, `requireActiveUser`, `getSessionUser`, `loadQueue`, `loadStatsData`, `summarize`, `progressView`, `StreakChip`.
 - Produces: Seiten `/heute` und `/statistik` ohne `instant = false`. Layout ohne blockierenden Sitzungsaufruf.
 
@@ -113,10 +135,12 @@ expect(needsLoginRedirect('/', false)).toBe(false)
 ### Task 3: Lernen und Einstellungen
 
 **Files:**
+
 - Create: Datenbausteine und Skeletons unter `src/components/study/` und `src/components/settings/`
 - Modify: `src/app/(app)/lernen/page.tsx`, `src/app/(app)/einstellungen/page.tsx`
 
 **Interfaces:**
+
 - Consumes: wie Task 2, dazu `StudySession`, `cardView`, `intervalLabelChain`, die Formulare der Einstellungen.
 - Produces: `/lernen` und `/einstellungen` ohne `instant = false`.
 
@@ -134,11 +158,13 @@ expect(needsLoginRedirect('/', false)).toBe(false)
 ### Task 4: Verwaltung, Zugriffsprüfung, Abschluss
 
 **Files:**
+
 - Create: Datenbaustein und Skeleton für die Nutzerliste unter `src/components/admin/`
 - Modify: `src/app/(app)/verwaltung/page.tsx`, `src/lib/auth/guard.ts`, `src/lib/auth/protected-routes.ts` (falls nötig), `CLAUDE.md`
 - Test: bestehende Tests der Verwaltung bleiben grün
 
 **Interfaces:**
+
 - Consumes: `requireAdmin`, `listUsers`, `Skeleton`.
 - Produces: `/verwaltung` ohne `instant = false`. `requireAdmin()` leitet einen aktiven Nicht-Betreiber auf `/heute` um, statt `notFound()` aufzurufen. Nicht angemeldete und nicht aktive Nutzer werden wie bisher über `requireActiveUser()` behandelt.
 
@@ -147,14 +173,14 @@ expect(needsLoginRedirect('/', false)).toBe(false)
 - [ ] **Step 3:** `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`. Erwartet: alles grün. `/warten` ist die einzige Route mit `instant = false` (mit `grep` belegen).
 - [ ] **Step 4:** Zugriffsprüfung gegen einen Produktionsstart. Dafür lokal drei Testkonten anlegen (aktiv, wartend, Betreiber) und je ein Sitzungs-Cookie über `POST /api/auth/sign-in/email` holen. Mit `curl` die Antworten lesen, Umleitungen im Datenstrom zusätzlich im Browser bestätigen. Erwartet:
 
-| Anfrage | Erwartung |
-|---|---|
-| `/heute`, `/verwaltung`, `/warten` ohne Cookie | HTTP 307 nach `/anmelden` (aus `proxy.ts`) |
-| `/heute` mit erfundenem Cookie | Antwort enthält weder `Bleibt bei` noch `Der übliche Weg` noch eine Nutzer-Zahl, der Browser landet auf `/anmelden` |
-| `/statistik` mit erfundenem Cookie | wie oben, zusätzlich kein `Nicht checkbar` |
-| `/heute` mit wartendem Konto | der Browser landet auf `/warten`, keine Daten in der Antwort |
-| `/verwaltung` mit aktivem Nicht-Betreiber | der Browser landet auf `/heute`, die Antwort enthält keine E-Mail-Adresse eines Nutzers |
-| `/verwaltung` mit Betreiber | Nutzerliste erscheint nach dem Skeleton |
+| Anfrage                                        | Erwartung                                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `/heute`, `/verwaltung`, `/warten` ohne Cookie | HTTP 307 nach `/anmelden` (aus `proxy.ts`)                                                                          |
+| `/heute` mit erfundenem Cookie                 | Antwort enthält weder `Bleibt bei` noch `Der übliche Weg` noch eine Nutzer-Zahl, der Browser landet auf `/anmelden` |
+| `/statistik` mit erfundenem Cookie             | wie oben, zusätzlich kein `Nicht checkbar`                                                                          |
+| `/heute` mit wartendem Konto                   | der Browser landet auf `/warten`, keine Daten in der Antwort                                                        |
+| `/verwaltung` mit aktivem Nicht-Betreiber      | der Browser landet auf `/heute`, die Antwort enthält keine E-Mail-Adresse eines Nutzers                             |
+| `/verwaltung` mit Betreiber                    | Nutzerliste erscheint nach dem Skeleton                                                                             |
 
 - [ ] **Step 5:** Im Browser bei 375 px mit dem Betreiberkonto: Freischalten und Sperren funktionieren wie bisher. Mit dem aktiven Konto alle vier Seiten durchwechseln. In den Einstellungen ein Passwort eintippen, die Seite wechseln und zurückkehren: die Passwortfelder sind leer und verdeckt (Cache Components kann Formularzustand beim Zurückkehren erhalten; für Passwortfelder ist das nicht zulässig, bei Bedarf nach `migrating-to-cache-components.md`, Abschnitt „UI state preservation", beheben).
 - [ ] **Step 6:** `CLAUDE.md` ergänzen: Cache Components sind eingeschaltet, Partial Prefetching ist ausgeschaltet, Nutzerdaten werden nie gecacht, jeder Datenbaustein prüft die Sitzung selbst, das Gerüst enthält keine Nutzerdaten und keine Lerninhalte, `proxy.ts` ist nur eine Cookie-Vorprüfung, echte Status-Codes gibt es nur aus `proxy.ts`.

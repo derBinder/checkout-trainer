@@ -40,7 +40,12 @@ function valueImports(source: string): string[] {
   const visit = (node: ts.Node) => {
     if (ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly && ts.isStringLiteral(node.moduleSpecifier)) {
       specs.push(node.moduleSpecifier.text);
-    } else if (ts.isExportDeclaration(node) && !node.isTypeOnly && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+    } else if (
+      ts.isExportDeclaration(node) &&
+      !node.isTypeOnly &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
       specs.push(node.moduleSpecifier.text);
     } else if (
       ts.isCallExpression(node) &&
@@ -126,10 +131,7 @@ describe("Client-Grenze", () => {
     expect(clientModules.length).toBeGreaterThan(10);
   });
 
-  it.each(clientModules.map((file) => [relative(SRC, file), file]))(
-    "%s erreicht @/lib/cards nicht",
-    (_, file) => {
-      expect(pathToForbidden(file)).toBeNull();
-    },
-  );
+  it.each(clientModules.map((file) => [relative(SRC, file), file]))("%s erreicht @/lib/cards nicht", (_, file) => {
+    expect(pathToForbidden(file)).toBeNull();
+  });
 });

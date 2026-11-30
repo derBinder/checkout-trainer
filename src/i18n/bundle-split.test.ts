@@ -42,7 +42,11 @@ function isServerActions(file: string): boolean {
 
 /** Datei unter src zu einem Import aus `file`; `null` für Pakete. */
 function resolveImport(file: string, specifier: string): string | null {
-  const base = specifier.startsWith("@/") ? specifier.slice(2) : specifier.startsWith(".") ? join(dirname(file), specifier) : null;
+  const base = specifier.startsWith("@/")
+    ? specifier.slice(2)
+    : specifier.startsWith(".")
+      ? join(dirname(file), specifier)
+      : null;
   if (base === null) return null;
   const candidates = [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")];
   return candidates.find((c) => existsSync(join(SRC, c)) && statSync(join(SRC, c)).isFile()) ?? null;
@@ -89,7 +93,9 @@ describe("Wörterbücher im Browser", () => {
   it("kein Modul im Client lädt beide Wörterbücher", () => {
     const graph = clientGraph();
     expect(graph.has("components/app-nav.tsx")).toBe(true);
-    expect([...graph].filter((file) => file !== TEST_PROVIDER && importsBothDictionaries(valueImports(file)))).toEqual([]);
+    expect([...graph].filter((file) => file !== TEST_PROVIDER && importsBothDictionaries(valueImports(file)))).toEqual(
+      [],
+    );
   });
 
   it("erkennt Client-Dateien und beide Sprachen", () => {
@@ -115,9 +121,9 @@ describe("Wörterbücher im Browser", () => {
       expect(valueImports(file).filter((m) => m.includes("dictionaries"))).toEqual([]);
     }
     // I18nProvider (beide Sprachen, für Tests) nur als Re-Export, den der Build verwirft.
-    expect(valueImports("i18n/client.tsx").filter((m) => m.includes("dictionaries") || m === "./i18n-provider")).toEqual([
-      "./i18n-provider",
-    ]);
+    expect(
+      valueImports("i18n/client.tsx").filter((m) => m.includes("dictionaries") || m === "./i18n-provider"),
+    ).toEqual(["./i18n-provider"]);
   });
 
   it("die globale Fehlerseite lädt nur die Fehlertexte", () => {
