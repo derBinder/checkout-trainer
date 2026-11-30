@@ -12,8 +12,8 @@ import type { IntervalLabel, Rating } from "@/lib/srs/fsrs";
 import { cn } from "@/lib/utils";
 import { EndHeading } from "./end-heading";
 import { SessionScreen, type SessionCard } from "./session-screen";
-import { EndScreen } from "./study-parts";
 import { StudyCloseLink } from "./study-close-link";
+import { EndScreen } from "./study-parts";
 import {
   drainDetached,
   initStudy,
@@ -214,10 +214,7 @@ export function StudySession({ items, doneToday = 0 }: { items: StudyItem[]; don
             >
               <span className="text-sm font-semibold">{t.session.ratings[rating]}</span>
               <span
-                className={cn(
-                  "text-sm tabular-nums",
-                  rating === GOOD ? "text-accent-muted" : "text-muted-foreground",
-                )}
+                className={cn("text-sm tabular-nums", rating === GOOD ? "text-accent-muted" : "text-muted-foreground")}
               >
                 {t.interval(labels[rating])}
               </span>

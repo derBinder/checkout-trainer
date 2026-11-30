@@ -34,9 +34,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
         <title>{`${t.metaTitle}${TEXTS[locale].titleSuffix}`}</title>
         <main className="mx-auto flex w-full max-w-sm flex-col gap-6 px-page py-16">
           <h1 className="text-2xl font-bold">{t.title}</h1>
-          <p className="text-muted-foreground">
-            {t.description}
-          </p>
+          <p className="text-muted-foreground">{t.description}</p>
           <button
             type="button"
             onClick={() => retry()}

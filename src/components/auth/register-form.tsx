@@ -7,22 +7,12 @@ import { NewPasswordField } from "@/components/form/new-password-field";
 import { useFieldErrors } from "@/components/form/use-field-errors";
 import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useDictionary, useLocalePath } from "@/i18n/client";
 import { ROUTES } from "@/i18n/paths";
 import { authClient } from "@/lib/auth/client";
-import {
-  emailSchema,
-  nameSchema,
-  newPasswordSchema,
-  normalizeEmail,
-} from "@/lib/validation/schemas";
+import { emailSchema, nameSchema, newPasswordSchema, normalizeEmail } from "@/lib/validation/schemas";
 import { authRequest } from "./auth-error";
 
 const FIELDS: FieldSpec[] = [
@@ -73,23 +63,11 @@ export function RegisterForm() {
   }
 
   return (
-    <form
-      ref={formRef}
-      method="post"
-      noValidate
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-8"
-    >
+    <form ref={formRef} method="post" noValidate onSubmit={handleSubmit} className="flex flex-col gap-8">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="name">{t.signUp.name}</FieldLabel>
-          <Input
-            id="name"
-            name="name"
-            autoComplete="name"
-            required
-            {...fieldProps("name")}
-          />
+          <Input id="name" name="name" autoComplete="name" required {...fieldProps("name")} />
           <FieldError id={errorId("name")}>{errors.name}</FieldError>
         </Field>
         <Field>

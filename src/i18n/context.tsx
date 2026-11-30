@@ -5,7 +5,6 @@
  * Wert legen die Provider je Sprache in providers/ hinein, so lädt jede Seite
  * nur ihre Sprache.
  */
-
 import { createContext, type ReactNode } from "react";
 import type { Dictionary } from "./dictionaries/de";
 import type { Locale } from "./locales";

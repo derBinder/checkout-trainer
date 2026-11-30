@@ -2,10 +2,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "@/i18n/client";
 import { emailSchema, passwordRequiredSchema } from "@/lib/validation/schemas";
 import { type FieldSpec } from "./form-values";
 import { useFieldErrors } from "./use-field-errors";
-import { I18nProvider } from "@/i18n/client";
+
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale="de">{children}</I18nProvider>;
@@ -68,9 +69,7 @@ describe("useFieldErrors", () => {
     await user.tab();
     const id = email.getAttribute("aria-describedby");
     expect(id).toBeTruthy();
-    expect(document.getElementById(id ?? "")?.textContent).toBe(
-      "Bitte gib deine E-Mail-Adresse ein.",
-    );
+    expect(document.getElementById(id ?? "")?.textContent).toBe("Bitte gib deine E-Mail-Adresse ein.");
   });
 
   it("gibt für Felder ohne Regel nie einen Hinweis", async () => {

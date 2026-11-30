@@ -10,12 +10,8 @@ export default async function Home() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-page pt-screen-top pb-inset-bottom">
       <main className="flex flex-1 flex-col gap-10">
-        <h1 className="type-display text-hero hyphens-manual">
-          {t.common.appName}
-        </h1>
-        <p className="max-w-xs text-lg leading-relaxed font-medium text-muted-foreground">
-          {t.home.intro}
-        </p>
+        <h1 className="type-display text-hero hyphens-manual">{t.common.appName}</h1>
+        <p className="max-w-xs text-lg leading-relaxed font-medium text-muted-foreground">{t.home.intro}</p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link href={localePath(locale, ROUTES.signUp)} className={cn(buttonVariants({ size: "xl" }))}>
             {t.home.signUp}

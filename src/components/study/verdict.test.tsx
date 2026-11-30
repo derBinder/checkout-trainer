@@ -4,7 +4,7 @@ import { I18nProvider } from "@/i18n/client";
 import { de } from "@/i18n/dictionaries/de";
 import { en } from "@/i18n/dictionaries/en";
 import type { RouteReason, SetupReason, VerdictCode, VerdictDetail } from "@/lib/darts/judge";
-import { VerdictLine, verdictCopy } from "./verdict";
+import { verdictCopy, VerdictLine } from "./verdict";
 
 const REASONS: SetupReason[] = [
   "fewerDarts",
@@ -45,7 +45,9 @@ describe("Grund für einen anderen Stellwurf", () => {
   });
 
   it("behauptet beim niedrigeren Rest nicht, dass zwei Darts reichen", () => {
-    expect(de.study.verdict.detail(other("lowerLeave"))).toBe("Beide brauchen mehr als einen Dart, 32 ist der niedrigere Rest");
+    expect(de.study.verdict.detail(other("lowerLeave"))).toBe(
+      "Beide brauchen mehr als einen Dart, 32 ist der niedrigere Rest",
+    );
     expect(en.study.verdict.detail(other("lowerLeave"))).toBe("Both need more than one dart, 32 is the lower score");
   });
 

@@ -1,8 +1,4 @@
-import {
-  parsePracticeSelection,
-  PRACTICE_STORAGE_KEY,
-  type PracticeSelection,
-} from "@/lib/practice/selection";
+import { parsePracticeSelection, PRACTICE_STORAGE_KEY, type PracticeSelection } from "@/lib/practice/selection";
 
 /**
  * Browserseitiger Speicher der Übungsauswahl, wie die Darstellungswahl

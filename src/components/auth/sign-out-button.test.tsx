@@ -66,9 +66,7 @@ describe("SignOutButton", () => {
   it("meldet eine fehlende Verbindung und dass man noch angemeldet ist", async () => {
     signOut.mockRejectedValue(new Error("offline"));
     await clickSignOut();
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Keine Verbindung. Du bist noch angemeldet.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Keine Verbindung. Du bist noch angemeldet.");
     expect(router.replace).not.toHaveBeenCalled();
     expect(buttonDisabled()).toBe(false);
   });

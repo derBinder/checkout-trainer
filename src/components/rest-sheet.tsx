@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 import { DartSlots } from "@/components/dart-slots";
-import { useDictionary } from "@/i18n/client";
 import { restDetailView, type RestDetail } from "@/components/study/card-view";
 import { NoteList } from "@/components/study/study-card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useDictionary } from "@/i18n/client";
 import type { Level } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { LEVEL_CELL, LEVEL_SAMPLE } from "./level-style";
@@ -71,9 +71,7 @@ function RestDetailBody({
   return (
     <>
       <SheetHeader className="gap-2 px-page pt-6 pb-5">
-        <SheetTitle className="type-display text-3xl font-black">
-          {t.study.card.scoreOf(detail.rest)}
-        </SheetTitle>
+        <SheetTitle className="type-display text-3xl font-black">{t.study.card.scoreOf(detail.rest)}</SheetTitle>
         <SheetDescription className="flex items-center gap-2 text-sm font-medium">
           <span aria-hidden className={cn(LEVEL_SAMPLE, LEVEL_CELL[level])} />
           {t.stats.levelOf(t.stats.levels[level])}
@@ -95,9 +93,7 @@ function RestDetailBody({
         )}
       </SheetHeader>
       <div className="flex flex-col gap-4 px-page pb-6">
-        {detail.kind === "bogey" && (
-          <p className="type-display text-2xl">{t.study.card.notCheckable}</p>
-        )}
+        {detail.kind === "bogey" && <p className="type-display text-2xl">{t.study.card.notCheckable}</p>}
         <DartSlots slots={view.slots} tone={view.slotTone} />
         <NoteList notes={view.notes} />
       </div>

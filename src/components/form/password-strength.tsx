@@ -1,11 +1,7 @@
 import { useDictionary } from "@/i18n/client";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/constants";
-import {
-  passwordStrength,
-  type StrengthLevel,
-  strengthHint,
-} from "@/lib/validation/password-strength";
 import { cn } from "@/lib/utils";
+import { passwordStrength, strengthHint, type StrengthLevel } from "@/lib/validation/password-strength";
 
 const FILL: Record<StrengthLevel, string> = {
   0: "bg-strength-weak",
@@ -15,13 +11,7 @@ const FILL: Record<StrengthLevel, string> = {
 };
 
 /** Nur ein Hinweis, blockiert nie. Die Zeile hat immer ihre Höhe, damit nichts springt. */
-export function PasswordStrength({
-  value,
-  id,
-}: {
-  value: string;
-  id?: string;
-}) {
+export function PasswordStrength({ value, id }: { value: string; id?: string }) {
   const t = useDictionary().form.strength;
   const strength = passwordStrength(value);
   const hintData = strengthHint(value);

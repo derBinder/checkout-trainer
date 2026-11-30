@@ -52,15 +52,25 @@ function renderSelect(props: Parameters<typeof Harness>[0] = {}, locale: "de" | 
 
 const start = () => screen.getByRole("button", { name: "Los" });
 const range = (name: string) => within(screen.getByRole("group", { name: "Bereich" })).getByRole("button", { name });
-const kind = (name: string) => within(screen.getByRole("radiogroup", { name: "Kartenart" })).getByRole("radio", { name });
-const exercise = (name: string) => within(screen.getByRole("radiogroup", { name: "Übung" })).getByRole("radio", { name });
+const kind = (name: string) =>
+  within(screen.getByRole("radiogroup", { name: "Kartenart" })).getByRole("radio", { name });
+const exercise = (name: string) =>
+  within(screen.getByRole("radiogroup", { name: "Übung" })).getByRole("radio", { name });
 
 describe("PracticeSelect", () => {
   it("wählt beim ersten Öffnen „Wege“, alle Bereiche und alle Karten", () => {
     renderSelect();
     expect((exercise("Wege") as HTMLInputElement).checked).toBe(true);
     const chips = within(screen.getByRole("group", { name: "Bereich" })).getAllByRole("button");
-    expect(chips.map((c) => c.textContent)).toEqual(["2–40", "41–60", "61–80", "81–100", "101–120", "121–140", "141–170"]);
+    expect(chips.map((c) => c.textContent)).toEqual([
+      "2–40",
+      "41–60",
+      "61–80",
+      "81–100",
+      "101–120",
+      "121–140",
+      "141–170",
+    ]);
     for (const chip of chips) expect(chip.getAttribute("aria-pressed")).toBe("true");
     expect((kind("Alle") as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText("20 von 402 Karten")).toBeTruthy();
@@ -107,7 +117,11 @@ describe("PracticeSelect", () => {
     expect(onSave).toHaveBeenLastCalledWith({ exercise: "math", ranges: [], kind: "all" });
     expect(screen.queryByRole("group", { name: "Bereich" })).toBeNull();
     expect(screen.queryByRole("radiogroup", { name: "Kartenart" })).toBeNull();
-    expect(screen.getByText("Zehn kurze Rechnungen vor dem Checkout. Was bleibt nach drei Darts, und ist es eine Bogey-Zahl?")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Zehn kurze Rechnungen vor dem Checkout. Was bleibt nach drei Darts, und ist es eine Bogey-Zahl?",
+      ),
+    ).toBeTruthy();
     expect(start().hasAttribute("disabled")).toBe(false);
   });
 

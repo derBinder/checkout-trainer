@@ -4,17 +4,12 @@
  * vor: Das englische Wörterbuch muss genau dieselben Einträge haben.
  */
 
+import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, type AuthErrorKey } from "@/lib/auth/constants";
 import type { Reason } from "@/lib/darts/cards";
 import type { VerdictCode, VerdictDetail } from "@/lib/darts/judge";
-import type { IntervalLabel } from "@/lib/srs/fsrs";
-import {
-  MAX_NAME_LENGTH,
-  MAX_PASSWORD_LENGTH,
-  MIN_PASSWORD_LENGTH,
-  type AuthErrorKey,
-} from "@/lib/auth/constants";
 import type { ExtraKind } from "@/lib/extra-cards";
 import { MAX_NEW_PER_DAY } from "@/lib/settings";
+import type { IntervalLabel } from "@/lib/srs/fsrs";
 import type { ValidationKey } from "@/lib/validation/schemas";
 import { deErrorTexts } from "./errors-de";
 
@@ -34,8 +29,7 @@ export const de = {
     nameInvalid: "Der Name enthält unzulässige Zeichen.",
     emailRequired: "Bitte gib deine E-Mail-Adresse ein.",
     emailTooLong: "Die E-Mail-Adresse ist zu lang.",
-    emailInvalid:
-      "Das ist keine gültige E-Mail-Adresse. Gültig ist zum Beispiel name@beispiel.de.",
+    emailInvalid: "Das ist keine gültige E-Mail-Adresse. Gültig ist zum Beispiel name@beispiel.de.",
     passwordRequired: "Bitte gib ein Passwort ein.",
     currentPasswordRequired: "Bitte gib dein aktuelles Passwort ein.",
     passwordTooShort: `Das Passwort braucht mindestens ${MIN_PASSWORD_LENGTH} Zeichen.`,
@@ -60,8 +54,7 @@ export const de = {
     // Fehlercodes von Better Auth, das selbst nur Englisch meldet.
     byCode: {
       USER_ALREADY_EXISTS: "Unter dieser E-Mail-Adresse gibt es schon ein Konto.",
-      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
-        "Unter dieser E-Mail-Adresse gibt es schon ein Konto.",
+      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Unter dieser E-Mail-Adresse gibt es schon ein Konto.",
       INVALID_EMAIL_OR_PASSWORD: "E-Mail-Adresse oder Passwort stimmt nicht.",
       INVALID_EMAIL: "Diese E-Mail-Adresse ist ungültig.",
       PASSWORD_TOO_SHORT: "Das Passwort ist zu kurz.",
@@ -70,8 +63,7 @@ export const de = {
       CREDENTIAL_ACCOUNT_NOT_FOUND: "Dieses Konto hat kein Passwort.",
       SESSION_EXPIRED: "Die Sitzung ist zu alt. Melde dich neu an.",
     } as Record<string, string>,
-    tooManyAttempts:
-      "Zu viele Versuche. Warte ein paar Minuten und versuche es dann erneut.",
+    tooManyAttempts: "Zu viele Versuche. Warte ein paar Minuten und versuche es dann erneut.",
     fallback: "Das hat nicht geklappt. Versuche es erneut.",
     noConnection: "Keine Verbindung. Versuche es erneut.",
     signOut: "Abmelden",
@@ -94,8 +86,7 @@ export const de = {
     email: "E-Mail",
     password: "Passwort",
     submit: "Anmelden",
-    forgotPassword:
-      "Passwort vergessen? Der Administrator setzt dir ein neues.",
+    forgotPassword: "Passwort vergessen? Der Administrator setzt dir ein neues.",
     noAccount: "Noch kein Konto?",
     signUpLink: "Registrieren",
   },
@@ -282,9 +273,11 @@ export const de = {
       progressText: (done: number, total: number) => `${done} von ${total} ${total === 1 ? "Karte" : "Karten"} gelernt`,
       confirmClose: "Noch nicht alles gespeichert. Trotzdem schließen?",
       saveFailed: "Nicht gespeichert, wird erneut versucht",
-      skipped: (n: number) => (n === 1 ? "Eine Bewertung wurde nicht gezählt." : `${n} Bewertungen wurden nicht gezählt.`),
+      skipped: (n: number) =>
+        n === 1 ? "Eine Bewertung wurde nicht gezählt." : `${n} Bewertungen wurden nicht gezählt.`,
       signedOut: "Du wurdest abgemeldet.",
-      notSaved: (n: number) => (n === 1 ? "Eine Bewertung wurde nicht gespeichert." : `${n} Bewertungen wurden nicht gespeichert.`),
+      notSaved: (n: number) =>
+        n === 1 ? "Eine Bewertung wurde nicht gespeichert." : `${n} Bewertungen wurden nicht gespeichert.`,
       toSignIn: "Zur Anmeldung",
       finished: "Geschafft",
       cardsStudied: (n: number) => `${n === 1 ? "1 Karte" : `${n} Karten`} gelernt.`,
@@ -332,8 +325,7 @@ export const de = {
     practice: "Üben",
     moreCards: "Weitere 5 Karten lernen",
     preparing: "Karten werden vorbereitet …",
-    progress: (started: number, total: number, known: number) =>
-      `${started} von ${total} begonnen, ${known} sicher`,
+    progress: (started: number, total: number, known: number) => `${started} von ${total} begonnen, ${known} sicher`,
     progressSample: "00 von 169 begonnen, 00 sicher",
     moreCardsErrors: {
       auth: "Bitte melde dich erneut an.",

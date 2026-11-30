@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
 import { State } from "ts-fsrs";
+import { describe, expect, it } from "vitest";
 import { cardState, user } from "@/lib/db/schema";
 import { createTestDb } from "@/lib/db/test-db";
 import { applyReview, loadStatsData } from "@/lib/review/queries";
@@ -76,7 +76,9 @@ describe("restDates", () => {
   it("drops known while a lapsed card is not known again", () => {
     const { logs, final, trace } = simulate("r-100", [...GOOD_RUN, 1]);
     expect(trace.at(-1)?.level).not.toBe("known");
-    expect(restDates({ states: [rowOf("r-100", final)], logs })).toEqual({ 100: { learned: dayKey(start), due: dayKey(final.due) } });
+    expect(restDates({ states: [rowOf("r-100", final)], logs })).toEqual({
+      100: { learned: dayKey(start), due: dayKey(final.due) },
+    });
   });
 
   it("drops known when the stored state and the replay disagree", () => {
@@ -113,11 +115,12 @@ describe("restDates", () => {
   it("ignores logs of other cards and unknown ids", () => {
     const { logs, final } = simulate("r-100", GOOD_RUN);
     const later = new Date(logs.at(-1)!.reviewedAt.getTime() + DAY_MS);
-    const noise = ["m-100-0", "t-125", "o-199", "x-unknown"].map((cardId) => ({ cardId, rating: 1, reviewedAt: later }));
-    const states = [
-      rowOf("r-100", final),
-      ...["t-125", "o-199", "x-unknown"].map((cardId) => rowOf(cardId, final)),
-    ];
+    const noise = ["m-100-0", "t-125", "o-199", "x-unknown"].map((cardId) => ({
+      cardId,
+      rating: 1,
+      reviewedAt: later,
+    }));
+    const states = [rowOf("r-100", final), ...["t-125", "o-199", "x-unknown"].map((cardId) => rowOf(cardId, final))];
     const dates = restDates({ states, logs: [...logs, ...noise] });
     expect(Object.keys(dates)).toEqual(["100"]);
     expect(dates[100].known).toBeDefined();
@@ -164,7 +167,13 @@ describe("restDates", () => {
   });
 
   it("uses the Berlin day", () => {
-    const row = { cardId: "r-40", state: State.Learning, scheduledDays: 0, introducedAt: new Date("2025-12-31T23:30:00Z"), due: start };
+    const row = {
+      cardId: "r-40",
+      state: State.Learning,
+      scheduledDays: 0,
+      introducedAt: new Date("2025-12-31T23:30:00Z"),
+      due: start,
+    };
     expect(restDates({ states: [row], logs: [] })[40].learned).toBe("2026-01-01");
   });
 
@@ -176,7 +185,13 @@ describe("restDates", () => {
   });
 
   it("gives the Berlin day on which the card is due next", () => {
-    const row = (due: string) => ({ cardId: "r-40", state: State.Review, scheduledDays: 3, introducedAt: start, due: new Date(due) });
+    const row = (due: string) => ({
+      cardId: "r-40",
+      state: State.Review,
+      scheduledDays: 3,
+      introducedAt: start,
+      due: new Date(due),
+    });
     expect(restDates({ states: [row("2026-12-24T09:00:00Z")], logs: [] })[40].due).toBe("2026-12-24");
     // 23:30 UTC ist in Berlin schon der nächste Tag.
     expect(restDates({ states: [row("2026-12-23T23:30:00Z")], logs: [] })[40].due).toBe("2026-12-24");

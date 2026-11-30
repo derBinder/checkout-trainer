@@ -21,7 +21,15 @@ export const STATUS_LINE = "text-sm text-muted-foreground";
 export const START_BUTTON_LAYOUT = "w-full sm:w-auto sm:self-start sm:px-10";
 
 /** Beschriftung eines Abschnitts; `id` verbindet sie mit der Gruppe darunter. */
-export function SectionLabel({ id, className, children }: { id?: string; className?: string; children: React.ReactNode }) {
+export function SectionLabel({
+  id,
+  className,
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
     <p id={id} className={cn("type-label", className)}>
       {children}

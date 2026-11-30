@@ -17,13 +17,7 @@ function rememberLocale(locale: Locale) {
  * Sprachwahl aus echten Radio-Knöpfen. Die Auswahl folgt der Sprache aus der
  * Adresse, nie dem Cookie; das Cookie setzt nur dieser Schalter.
  */
-export function LanguageSwitch({
-  variant,
-  labelledBy,
-}: {
-  variant: "settings" | "compact";
-  labelledBy?: string;
-}) {
+export function LanguageSwitch({ variant, labelledBy }: { variant: "settings" | "compact"; labelledBy?: string }) {
   const t = useDictionary().language;
   const locale = useLocale();
   const groupName = useId();
@@ -42,9 +36,7 @@ export function LanguageSwitch({
       aria-labelledby={labelledBy}
       aria-label={labelledBy ? undefined : t.label}
       className={cn(
-        compact
-          ? "inline-grid grid-cols-2 rounded-pill bg-muted p-1"
-          : "grid grid-cols-2 rounded-panel bg-muted p-1",
+        compact ? "inline-grid grid-cols-2 rounded-pill bg-muted p-1" : "grid grid-cols-2 rounded-panel bg-muted p-1",
       )}
     >
       {LOCALES.map((value) => (

@@ -2,17 +2,17 @@
 
 import { useReducer } from "react";
 import { DartSlots } from "@/components/dart-slots";
+import { SessionHeader, useContentFocus } from "@/components/study/session-header";
 import { BIG_NUMERAL, EYEBROW, NoteList } from "@/components/study/study-card";
 import { StudyCloseButton } from "@/components/study/study-close-link";
-import { SessionHeader, useContentFocus } from "@/components/study/session-header";
 import { STUDY_CONTENT, STUDY_FOOTER, StudySurface } from "@/components/study/study-parts";
 import { useWakeLock } from "@/components/study/use-wake-lock";
 import { ResultLine } from "@/components/study/verdict";
 import { Button } from "@/components/ui/button";
 import { useDictionary } from "@/i18n/client";
 import type { MathSolution, MathTask } from "@/lib/practice/math";
-import { canDigit, initMath, mathReducer } from "./math-state";
 import { MathPad } from "./math-pad";
+import { canDigit, initMath, mathReducer } from "./math-state";
 import { PracticeEnd } from "./practice-end";
 import { usePracticeDay } from "./use-practice-day";
 

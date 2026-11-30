@@ -39,7 +39,8 @@ function renderHost(ranges = ALL_RANGES) {
   );
 }
 
-const exercise = (name: string) => within(screen.getByRole("radiogroup", { name: "Übung" })).getByRole("radio", { name });
+const exercise = (name: string) =>
+  within(screen.getByRole("radiogroup", { name: "Übung" })).getByRole("radio", { name });
 
 beforeEach(() => {
   localStorage.clear();

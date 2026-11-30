@@ -33,9 +33,7 @@ async function seed() {
     lastReview: now,
     introducedAt: now,
   });
-  await db
-    .insert(reviewLog)
-    .values({ userId: "u1", cardId: "d-100", rating: 3, reviewedAt: now });
+  await db.insert(reviewLog).values({ userId: "u1", cardId: "d-100", rating: 3, reviewedAt: now });
   return db;
 }
 

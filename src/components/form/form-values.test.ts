@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  emailSchema,
-  nameSchema,
-  newPasswordSchema,
-  newPerDaySchema,
-} from "@/lib/validation/schemas";
+import { emailSchema, nameSchema, newPasswordSchema, newPerDaySchema } from "@/lib/validation/schemas";
 import {
   describedBy,
   firstInvalidField,
@@ -22,12 +17,9 @@ const fields = [
 
 describe("validateValues", () => {
   it("liefert je Feld die erste Meldung", () => {
-    expect(
-      validateValues(fields, { name: "", email: "abc", password: "kurz" }),
-    ).toEqual({
+    expect(validateValues(fields, { name: "", email: "abc", password: "kurz" })).toEqual({
       name: "nameRequired",
-      email:
-        "emailInvalid",
+      email: "emailInvalid",
       password: "passwordTooShort",
     });
   });
@@ -67,8 +59,7 @@ describe("validateValues", () => {
 
 describe("leavesField", () => {
   const toggleFor = (id: string | null) => ({
-    getAttribute: (name: string) =>
-      name === PASSWORD_TOGGLE_ATTRIBUTE ? id : null,
+    getAttribute: (name: string) => (name === PASSWORD_TOGGLE_ATTRIBUTE ? id : null),
   });
 
   it("zählt den Wechsel zum eigenen Auge-Knopf nicht als Verlassen", () => {
@@ -107,8 +98,7 @@ describe("validateFormData", () => {
     form.append("password", "kurz");
     expect(validateFormData(fields, form)).toEqual({
       name: null,
-      email:
-        "emailInvalid",
+      email: "emailInvalid",
       password: "passwordTooShort",
     });
   });
@@ -126,16 +116,12 @@ describe("validateFormData", () => {
 
 describe("firstInvalidField", () => {
   it("liefert das erste fehlerhafte Feld in Deklarationsreihenfolge", () => {
-    expect(
-      firstInvalidField(fields, { password: "p", email: "e", name: null }),
-    ).toBe("email");
+    expect(firstInvalidField(fields, { password: "p", email: "e", name: null })).toBe("email");
     expect(firstInvalidField(fields, { password: "p" })).toBe("password");
   });
 
   it("liefert null, wenn alles gültig ist", () => {
-    expect(
-      firstInvalidField(fields, { name: null, email: null, password: null }),
-    ).toBeNull();
+    expect(firstInvalidField(fields, { name: null, email: null, password: null })).toBeNull();
     expect(firstInvalidField(fields, {})).toBeNull();
   });
 });

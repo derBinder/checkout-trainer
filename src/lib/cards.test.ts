@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARD_ORDER, CARDS, cardOrderFor, cardsFor } from "./cards";
+import { CARD_ORDER, cardOrderFor, CARDS, cardsFor } from "./cards";
 import { ALL_EXTRA_CARDS, extraKindOf, NO_EXTRA_CARDS } from "./extra-cards";
 
 describe("cardOrderFor", () => {

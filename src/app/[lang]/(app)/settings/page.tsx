@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { LanguageSwitch } from "@/components/language/language-switch";
 import { AppVersion } from "@/components/settings/app-version";
 import { ChangePasswordForm } from "@/components/settings/change-password-form";
-import { ResetProgress } from "@/components/settings/reset-progress";
 import { NewPerDayForm } from "@/components/settings/new-per-day-form";
+import { ResetProgress } from "@/components/settings/reset-progress";
 import { DeleteAccountSection, ExtraCardsField, NewPerDayField } from "@/components/settings/settings-data";
 import { SETTINGS_BODY, SettingsSection } from "@/components/settings/settings-parts";
 import {
@@ -12,7 +13,6 @@ import {
   ExtraCardsSkeleton,
   NewPerDayFieldSkeleton,
 } from "@/components/settings/settings-skeleton";
-import { LanguageSwitch } from "@/components/language/language-switch";
 import { ThemeSwitch } from "@/components/theme/theme-switch";
 import { getDictionary } from "@/i18n/server";
 

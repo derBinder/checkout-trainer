@@ -34,7 +34,10 @@ describe("cardView", () => {
   });
 
   it("asks a two-dart card for the rest with a spent first slot, way and setup alike", () => {
-    for (const [id, rest] of [["t-61", "61"], ["t-125", "125"]]) {
+    for (const [id, rest] of [
+      ["t-61", "61"],
+      ["t-125", "125"],
+    ]) {
       expect(view(id).question).toEqual({
         label: "Rest",
         big: rest,
@@ -138,12 +141,7 @@ describe("cardView", () => {
     const rest = view("r-110");
     expect(rest.answer.slots).toEqual(["T20", "T10", "D10"]);
     expect(rest.answer.notes).toContainEqual({ title: "Mit 2 Darts", text: "T20 · Bull" });
-    expect(rest.answer.notes.map((n) => n.title)).toEqual([
-      "Nach T20",
-      "Mit 2 Darts",
-      "Nur S20",
-      "Nur S10",
-    ]);
+    expect(rest.answer.notes.map((n) => n.title)).toEqual(["Nach T20", "Mit 2 Darts", "Nur S20", "Nur S10"]);
     expect(view("r-100").answer.notes.map((n) => n.title)).not.toContain("Mit 2 Darts");
     // 63 und 69: die Tabelle nennt für zwei Darts denselben Weg wie Variante 1
     expect(view("r-63").answer.notes.map((n) => n.title)).not.toContain("Mit 2 Darts");
@@ -183,7 +181,10 @@ describe("restDetailView", () => {
   });
 
   it("shows the setup shot of a bogey number", () => {
-    const detail = restDetailView({ kind: "bogey", rest: 169, setup: { throws: ["T20", "T19", "S20"], leaves: 32 } }, de.study);
+    const detail = restDetailView(
+      { kind: "bogey", rest: 169, setup: { throws: ["T20", "T19", "S20"], leaves: 32 } },
+      de.study,
+    );
     expect(detail).toEqual({
       slots: ["T20", "T19", "S20"],
       slotTone: "none",

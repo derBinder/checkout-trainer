@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createTestDb } from "@/lib/db/test-db";
 import type { Db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
+import { createTestDb } from "@/lib/db/test-db";
 import { NO_EXTRA_CARDS } from "./extra-cards";
 import { extraCardsOf, loadExtraCards } from "./extra-cards-db";
 

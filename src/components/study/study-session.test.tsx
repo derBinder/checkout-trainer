@@ -2,12 +2,12 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "@/i18n/client";
+import { de } from "@/i18n/dictionaries/de";
 import { cardById } from "@/lib/cards";
 import { checkFor } from "@/lib/darts/judge";
 import type { IntervalLabel, Rating } from "@/lib/srs/fsrs";
-import { de } from "@/i18n/dictionaries/de";
 import { cardView } from "./card-view";
-import { I18nProvider } from "@/i18n/client";
 
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {
@@ -513,7 +513,9 @@ describe("StudySession", () => {
       fireEvent.click(screen.getByRole("radio", { name: "Doppel" }));
       press("Doppel 8");
       tap("Prüfen");
-      expect(screen.getByRole("status").textContent).toBe("Geht, aber nicht empfohlenNach S11 bleibt Bull, nach S15 kein Finish");
+      expect(screen.getByRole("status").textContent).toBe(
+        "Geht, aber nicht empfohlenNach S11 bleibt Bull, nach S15 kein Finish",
+      );
       expect(row("Bester Weg")).toEqual(["–verbraucht", "T11", "D14"]);
     });
 

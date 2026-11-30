@@ -39,7 +39,9 @@ describe("StreakChip pausiert", () => {
   });
 
   it("nennt die Pause auf Englisch", () => {
-    expect(chipWith({ days: 5, paused: true, today: false }, "Streak: 5 days, paused", "en").textContent).toBe("5 days");
+    expect(chipWith({ days: 5, paused: true, today: false }, "Streak: 5 days, paused", "en").textContent).toBe(
+      "5 days",
+    );
   });
 });
 
@@ -51,7 +53,9 @@ describe("StreakChip Zustände", () => {
   ];
 
   it.each(cases)("kennzeichnet den Zustand $state", ({ state, streak }) => {
-    expect(chipWith(streak, state === "paused" ? "Serie: 5 Tage, pausiert" : "Serie: 5 Tage").getAttribute("data-state")).toBe(state);
+    expect(
+      chipWith(streak, state === "paused" ? "Serie: 5 Tage, pausiert" : "Serie: 5 Tage").getAttribute("data-state"),
+    ).toBe(state);
   });
 });
 

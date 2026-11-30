@@ -1,8 +1,8 @@
 import { DartSlots } from "@/components/dart-slots";
 import { useDictionary } from "@/i18n/client";
 import type { Answer, Verdict } from "@/lib/darts/judge";
-import type { CardView, Note } from "./card-view";
 import { cn } from "@/lib/utils";
+import type { CardView, Note } from "./card-view";
 import { VerdictLine } from "./verdict";
 
 /** Beschriftung über der Zahl; das Skeleton der Fragenansicht übernimmt die Schrift. */
@@ -26,11 +26,11 @@ function Big({ value, withResult }: { value: string; withResult: boolean }) {
       className={
         word
           ? withResult
-            ? "type-display text-center text-4xl leading-none"
-            : "type-display text-center tabular-nums py-1 text-5xl leading-none"
+            ? "text-center type-display text-4xl leading-none"
+            : "py-1 text-center type-display text-5xl leading-none tabular-nums"
           : withResult
-            ? "type-display text-center tabular-nums text-numeral-result"
-            : "type-display text-center tabular-nums text-numeral-compact"
+            ? "text-center type-display text-numeral-result tabular-nums"
+            : "text-center type-display text-numeral-compact tabular-nums"
       }
     >
       {value}
@@ -48,7 +48,7 @@ export function NoteList({ notes, compact = false }: { notes: Note[]; compact?: 
       {notes.map((note, i) =>
         compact ? (
           <div key={i} className="flex items-baseline gap-3 rounded-card bg-muted px-4 py-2">
-            <dt className="type-label shrink-0 tracking-widest">{note.title}</dt>
+            <dt className="shrink-0 type-label tracking-widest">{note.title}</dt>
             <dd className="text-base leading-snug font-medium">{note.text}</dd>
           </div>
         ) : (

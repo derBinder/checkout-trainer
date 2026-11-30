@@ -26,30 +26,18 @@ describe("passwordStrength", () => {
       level: 3,
       percent: 100,
     });
-    expect(
-      passwordStrength("vier zufällige wörter hier")!.level,
-    ).toBeGreaterThanOrEqual(2);
+    expect(passwordStrength("vier zufällige wörter hier")!.level).toBeGreaterThanOrEqual(2);
   });
 
   it("wirft bei ungewöhnlichen Eingaben nicht", () => {
-    for (const odd of [
-      "ä".repeat(128),
-      "x".repeat(128),
-      "🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯",
-      " ".repeat(40),
-    ]) {
+    for (const odd of ["ä".repeat(128), "x".repeat(128), "🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯", " ".repeat(40)]) {
       expect(() => passwordStrength(odd)).not.toThrow();
     }
   });
 
   it("wird mit der Länge nie schwächer", () => {
     let prev = -1;
-    for (const p of [
-      "Kx7!mqz2Wp",
-      "Kx7!mqz2Wp4r",
-      "Kx7!mqz2Wp4rTy9",
-      "Kx7!mqz2Wp4rTy9#bn",
-    ]) {
+    for (const p of ["Kx7!mqz2Wp", "Kx7!mqz2Wp4r", "Kx7!mqz2Wp4rTy9", "Kx7!mqz2Wp4rTy9#bn"]) {
       const level = passwordStrength(p)!.level;
       expect(level).toBeGreaterThanOrEqual(prev);
       prev = level;

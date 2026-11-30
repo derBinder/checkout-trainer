@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
 import { State } from "ts-fsrs";
-import { createTestDb } from "@/lib/db/test-db";
+import { describe, expect, it } from "vitest";
 import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
-import { loadStreakDays, loadStatsData } from "@/lib/review/queries";
+import { createTestDb } from "@/lib/db/test-db";
+import { loadStatsData, loadStreakDays } from "@/lib/review/queries";
 import { levelsOf, streakOf, summarize } from "./stats";
 import { dayKey } from "./time";
 
@@ -66,11 +66,7 @@ describe("summarize", () => {
 
   it("ignores two-dart cards for the level", () => {
     const s = summarize({
-      states: [
-        { cardId: "r-125", state: State.Learning, scheduledDays: 0 },
-        review("t-125", 30),
-        review("t-130", 30),
-      ],
+      states: [{ cardId: "r-125", state: State.Learning, scheduledDays: 0 }, review("t-125", 30), review("t-130", 30)],
       logs: [],
       streakDays: [],
       now,
@@ -80,7 +76,9 @@ describe("summarize", () => {
   });
 
   it("counts Again on a two-dart card towards its rest", () => {
-    expect(summarize({ states: [], logs: [again("t-125")], streakDays: [], now }).hardest).toEqual([{ rest: 125, again: 1 }]);
+    expect(summarize({ states: [], logs: [again("t-125")], streakDays: [], now }).hardest).toEqual([
+      { rest: 125, again: 1 },
+    ]);
   });
 
   it("counts Again on extra cards towards the rest the card starts from", () => {
@@ -230,7 +228,9 @@ describe("loadStreakDays", () => {
       { id: "u2", name: "u2", email: "u2@x.test", status: "active" },
     ]);
     // Eine Bewertung ohne Tageszeile zählt nicht: Die Serie liest nur die Tagestabelle.
-    await db.insert(reviewLog).values({ userId: "u1", cardId: "r-2", rating: 3, reviewedAt: new Date("2026-11-10T10:00:00Z") });
+    await db
+      .insert(reviewLog)
+      .values({ userId: "u1", cardId: "r-2", rating: 3, reviewedAt: new Date("2026-11-10T10:00:00Z") });
     await db.insert(streakDay).values([
       { userId: "u1", day: "2026-11-11" },
       { userId: "u1", day: "2026-11-09" },
@@ -238,7 +238,10 @@ describe("loadStreakDays", () => {
     ]);
 
     expect((await loadStreakDays(db, "u1")).sort()).toEqual(["2026-11-09", "2026-11-11"]);
-    expect((await loadStatsData(db, { id: "u1", newPerDay: 10 }, now)).streakDays.sort()).toEqual(["2026-11-09", "2026-11-11"]);
+    expect((await loadStatsData(db, { id: "u1", newPerDay: 10 }, now)).streakDays.sort()).toEqual([
+      "2026-11-09",
+      "2026-11-11",
+    ]);
   });
 });
 
@@ -272,7 +275,9 @@ describe("loadStatsData", () => {
     ]);
 
     const data = await loadStatsData(db, { id: "u1", newPerDay: 10 }, now);
-    expect(data.states).toEqual([{ cardId: "r-40", state: State.Review, scheduledDays: 30, introducedAt: now, due: now }]);
+    expect(data.states).toEqual([
+      { cardId: "r-40", state: State.Review, scheduledDays: 30, introducedAt: now, due: now },
+    ]);
     expect(data.logs).toEqual([{ cardId: "r-40", rating: 1, reviewedAt: now }]);
   });
 
