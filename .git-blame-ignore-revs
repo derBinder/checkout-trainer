@@ -1,3 +1,4 @@
-# Einmalige Formatierung mit Prettier, für git blame ausgeblendet.
+# Einmalige Formatierung mit Prettier und das Zurücksetzen von docs/superpowers, für git blame ausgeblendet.
 # Lokal einschalten: git config blame.ignoreRevsFile .git-blame-ignore-revs
 fad42b7cb424eb5263319733948e7a8d93c76e73
+f2bff1ed57a9b4a131f04cbc0acd26ab217985f8
