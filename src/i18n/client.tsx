@@ -6,7 +6,6 @@
  * Die Wörterbücher enthalten Funktionen und lassen sich deshalb nicht vom Server
  * als Props reichen.
  */
-
 import { useCallback, useContext } from "react";
 import { I18nContext, type I18nValue } from "./context";
 import type { Dictionary } from "./dictionaries/de";

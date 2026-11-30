@@ -30,30 +30,32 @@
 
 ## Dateien
 
-| Datei | Aufgabe |
-|---|---|
-| `src/lib/db/schema.ts` | Tabelle `practiceDay` |
-| `drizzle/0003_*.sql` | erzeugte Migration |
-| `src/lib/practice/practice-day.ts` (neu) | `recordPracticeDay` |
-| `src/lib/review/queries.ts` | `loadStreakDays`, `loadStatsData` mit Übungstagen |
-| `src/lib/stats.ts` | `summarize` nimmt `practiceDays` |
-| `src/app/[lang]/(app)/settings/reset-progress.ts` | löscht Übungstage |
-| `src/app/[lang]/(app)/practice/actions.ts` (neu) | Server Action `recordPractice` |
-| `src/components/practice/use-practice-day.ts` (neu) | Hook, ruft die Action einmal je Runde |
-| `src/components/practice/practice-routes-round.tsx`, `math-round.tsx` | rufen den Hook |
-| `src/components/today/today-data.tsx`, `src/components/stats/stats-data.tsx` | nutzen die neuen Lader |
-| `src/i18n/dictionaries/de.ts`, `en.ts` | `today.streakPaused` |
+| Datei                                                                        | Aufgabe                                           |
+| ---------------------------------------------------------------------------- | ------------------------------------------------- |
+| `src/lib/db/schema.ts`                                                       | Tabelle `practiceDay`                             |
+| `drizzle/0003_*.sql`                                                         | erzeugte Migration                                |
+| `src/lib/practice/practice-day.ts` (neu)                                     | `recordPracticeDay`                               |
+| `src/lib/review/queries.ts`                                                  | `loadStreakDays`, `loadStatsData` mit Übungstagen |
+| `src/lib/stats.ts`                                                           | `summarize` nimmt `practiceDays`                  |
+| `src/app/[lang]/(app)/settings/reset-progress.ts`                            | löscht Übungstage                                 |
+| `src/app/[lang]/(app)/practice/actions.ts` (neu)                             | Server Action `recordPractice`                    |
+| `src/components/practice/use-practice-day.ts` (neu)                          | Hook, ruft die Action einmal je Runde             |
+| `src/components/practice/practice-routes-round.tsx`, `math-round.tsx`        | rufen den Hook                                    |
+| `src/components/today/today-data.tsx`, `src/components/stats/stats-data.tsx` | nutzen die neuen Lader                            |
+| `src/i18n/dictionaries/de.ts`, `en.ts`                                       | `today.streakPaused`                              |
 
 ---
 
 ### Task 1: Übungstage speichern und zurücksetzen
 
 **Files:**
+
 - Modify: `src/lib/db/schema.ts`, `src/app/[lang]/(app)/settings/reset-progress.ts`
 - Create: `src/lib/practice/practice-day.ts`, `drizzle/0003_*.sql`
 - Test: `src/lib/practice/practice-day.test.ts`, `src/app/[lang]/(app)/settings/reset-progress.test.ts`
 
 **Interfaces:**
+
 - Produces: `practiceDay` (Drizzle-Tabelle `practice_day`, Spalten `userId` als `user_id` und `day`, Primärschlüssel aus beiden, `user_id` mit `onDelete: "cascade"`)
 - Produces: `recordPracticeDay(db: Db, userId: string, now: Date): Promise<void>`
 
@@ -97,10 +99,12 @@ In `reset-progress.test.ts` einen Test ergänzen: Nach `recordPracticeDay` und `
 ### Task 2: Serie liest Übungstage
 
 **Files:**
+
 - Modify: `src/lib/review/queries.ts`, `src/lib/stats.ts`, `src/components/today/today-data.tsx`, `src/components/stats/stats-data.tsx`
 - Test: `src/lib/stats.test.ts`, bestehende Tests zu `today-data` und `stats-data`
 
 **Interfaces:**
+
 - Consumes: `practiceDay`, `recordPracticeDay` aus Task 1
 - Produces: `loadStreakDays(db: Db, userId: string): Promise<string[]>`. Ersetzt `loadReviewDays`. Liefert Lerntage und Übungstage, Doppelte sind erlaubt.
 - Produces: `loadStatsData` liefert zusätzlich `practiceDays: string[]`.
@@ -146,11 +150,13 @@ Die bestehenden Tests zu `loadReviewDays` auf `loadStreakDays` umstellen und erg
 ### Task 3: Übungsrunden melden den Tag
 
 **Files:**
+
 - Create: `src/app/[lang]/(app)/practice/actions.ts`, `src/components/practice/use-practice-day.ts`
 - Modify: `src/components/practice/practice-routes-round.tsx`, `src/components/practice/math-round.tsx`
 - Test: `src/app/[lang]/(app)/practice/actions.test.ts`, `src/components/practice/practice-routes-round.test.tsx`, `src/components/practice/math-round.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `recordPracticeDay` aus Task 1
 - Produces: `recordPractice(): Promise<void>`, Server Action ohne Argumente
 - Produces: `usePracticeDay(): () => void`. Die Rückgabe ruft `recordPractice` beim ersten Aufruf je eingehängter Runde, danach nichts mehr. Fehler werden verschluckt.
@@ -167,13 +173,13 @@ const recordPractice = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("@/app/[lang]/(app)/practice/actions", () => ({ recordPractice }));
 ```
 
-  `math-round.test.tsx` importiert `MathRound` heute statisch. Mit `vi.hoisted` bleibt das möglich.
+`math-round.test.tsx` importiert `MathRound` heute statisch. Mit `vi.hoisted` bleibt das möglich.
 
-  - „Wege“: Vor der ersten Bewertung ist `recordPractice` nicht aufgerufen. Nach „Weiter“ auf der ersten Karte genau einmal. Nach der zweiten Karte weiter genau einmal. Dasselbe mit „Nochmal“ als erster Bewertung.
-  - „Rechnen“: Nach Zifferneingabe nicht aufgerufen, nach „Prüfen“ der ersten Aufgabe genau einmal, nach der zweiten Aufgabe weiter genau einmal.
-  - Fehler: Mit `recordPractice.mockRejectedValueOnce(new Error("offline"))` zeigt die Runde nach der ersten Bewertung die nächste Karte, und `screen.queryByRole("alert")` ist `null`.
+- „Wege“: Vor der ersten Bewertung ist `recordPractice` nicht aufgerufen. Nach „Weiter“ auf der ersten Karte genau einmal. Nach der zweiten Karte weiter genau einmal. Dasselbe mit „Nochmal“ als erster Bewertung.
+- „Rechnen“: Nach Zifferneingabe nicht aufgerufen, nach „Prüfen“ der ersten Aufgabe genau einmal, nach der zweiten Aufgabe weiter genau einmal.
+- Fehler: Mit `recordPractice.mockRejectedValueOnce(new Error("offline"))` zeigt die Runde nach der ersten Bewertung die nächste Karte, und `screen.queryByRole("alert")` ist `null`.
 
-  Dieselbe `vi.mock`-Zeile auch in `practice-host.test.tsx` ergänzen, sonst lädt der Test die Datenbank.
+Dieselbe `vi.mock`-Zeile auch in `practice-host.test.tsx` ergänzen, sonst lädt der Test die Datenbank.
 
 - [ ] **Step 3: Tests laufen lassen.** `npx vitest run src/components/practice "src/app/[lang]/(app)/practice"`. Erwartet: FAIL.
 
@@ -193,6 +199,7 @@ vi.mock("@/app/[lang]/(app)/practice/actions", () => ({ recordPractice }));
 ### Task 4: Hinweis auf der Heute-Seite
 
 **Files:**
+
 - Modify: `src/i18n/dictionaries/de.ts`, `src/i18n/dictionaries/en.ts`, `src/components/today/today-data.tsx`
 - Test: `src/components/today/today-data.test.tsx`
 

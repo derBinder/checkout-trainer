@@ -47,9 +47,7 @@ export async function TodayOverview() {
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <p className="text-lg font-medium text-muted-foreground">{t.today.done}</p>
-            {unseenCount === 0 ? (
-              <p className="text-sm text-muted-foreground">{t.today.allStarted}</p>
-            ) : null}
+            {unseenCount === 0 ? <p className="text-sm text-muted-foreground">{t.today.allStarted}</p> : null}
           </div>
           {unseenCount > 0 ? <MoreCardsButton /> : null}
         </div>
@@ -60,8 +58,10 @@ export async function TodayOverview() {
         </Counts>
       )}
 
-      <ProgressLine label={t.today.progress(progress.started, progress.total, progress.known)}
-        percent={t.common.percent(progress.percent)}>
+      <ProgressLine
+        label={t.today.progress(progress.started, progress.total, progress.known)}
+        percent={t.common.percent(progress.percent)}
+      >
         <div className="h-full bg-level-known" style={{ width: `${progress.knownWidth}%` }} />
         <div className="h-full bg-level-learning" style={{ width: `${progress.learningWidth}%` }} />
       </ProgressLine>
@@ -69,7 +69,10 @@ export async function TodayOverview() {
       {/* „Üben“ ist immer da, aber nie die Hauptaktion: Ohne „Lernen“ steht es ruhig an dessen Stelle. */}
       <div className={LEARN_ACTIONS}>
         {nothingToDo ? null : (
-          <Link href={localePath(locale, ROUTES.study)} className={cn(buttonVariants({ size: "xl" }), LEARN_BUTTON_LAYOUT)}>
+          <Link
+            href={localePath(locale, ROUTES.study)}
+            className={cn(buttonVariants({ size: "xl" }), LEARN_BUTTON_LAYOUT)}
+          >
             {t.today.learn}
           </Link>
         )}

@@ -7,21 +7,12 @@ import { PasswordInput } from "@/components/form/password-input";
 import { useFieldErrors } from "@/components/form/use-field-errors";
 import { useResetOnHide } from "@/components/form/use-reset-on-hide";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useDictionary, useLocalePath } from "@/i18n/client";
 import { ROUTES } from "@/i18n/paths";
 import { authClient } from "@/lib/auth/client";
-import {
-  emailSchema,
-  normalizeEmail,
-  passwordRequiredSchema,
-} from "@/lib/validation/schemas";
+import { emailSchema, normalizeEmail, passwordRequiredSchema } from "@/lib/validation/schemas";
 import { authRequest } from "./auth-error";
 
 const FIELDS: FieldSpec[] = [
@@ -71,13 +62,7 @@ export function LoginForm() {
   }
 
   return (
-    <form
-      ref={formRef}
-      method="post"
-      noValidate
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-8"
-    >
+    <form ref={formRef} method="post" noValidate onSubmit={handleSubmit} className="flex flex-col gap-8">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="email">{t.signIn.email}</FieldLabel>

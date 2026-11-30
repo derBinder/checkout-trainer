@@ -37,6 +37,7 @@
 **Files:** keine.
 
 **Interfaces:**
+
 - Produces: Issue-Nummer `N`, Branch `N-dev-prozess`, Worktree `.claude/worktrees/N-dev-prozess`, Label `review`.
 
 - [ ] **Step 1: Konto prüfen**
@@ -56,19 +57,23 @@ Expected: Label erscheint in `GHP label list -R derBinder/checkout-trainer`.
 - [ ] **Step 4: Branch und Worktree umbenennen, Upstream lösen**
 
 Aus dem Hauptverzeichnis:
+
 ```bash
 git worktree move .claude/worktrees/dev-prozess .claude/worktrees/N-dev-prozess
 git -C .claude/worktrees/N-dev-prozess branch -m chore/dev-prozess N-dev-prozess
 git -C .claude/worktrees/N-dev-prozess branch --unset-upstream
 ```
+
 Expected: `git -C .claude/worktrees/N-dev-prozess status -sb` zeigt `## N-dev-prozess` ohne `...origin/develop`.
 
 ### Task 2: CI-Workflow
 
 **Files:**
+
 - Create: `.github/workflows/ci.yml`
 
 **Interfaces:**
+
 - Produces: Check mit dem Namen `check` (Job-ID) am PR; Task 4 wartet darauf.
 
 - [ ] **Step 1: Workflow schreiben**
@@ -83,10 +88,12 @@ Expected: `["name", true, "permissions", "concurrency", "jobs"]` (Ruby liest `on
 ### Task 3: CLAUDE.md und Bereitstellungsdoku
 
 **Files:**
+
 - Modify: `CLAUDE.md` (Regeln „Kein Zugriff auf …“ und „Git: …“, Abschnitt „Ablauf bis Produktion“)
 - Modify: `docs/bereitstellung.md` (Abschnitt „Git“, Absatz ab „Seit November 2026 pusht der Erbauer …“)
 
 **Interfaces:**
+
 - Consumes: Label `review` (Task 1), Job `check` (Task 2).
 
 - [ ] **Step 1: Regel „fremde Dienste“**
@@ -115,6 +122,7 @@ Expected: Keine Stelle mehr, die „nie pushen“ oder „nach jedem Deploy `git
 **Files:** keine neuen.
 
 **Interfaces:**
+
 - Consumes: `N`, Branch `N-dev-prozess` (Task 1), Job `check` (Task 2).
 
 - [ ] **Step 1: Pflichtprüfungen**
@@ -151,10 +159,12 @@ Expected: Issue `N` ist `CLOSED`.
 - [ ] **Step 7: Lokal nachziehen und aufräumen**
 
 Aus dem Hauptverzeichnis (auf `main`, sauber):
+
 ```bash
 git pull --ff-only origin main
 git fetch origin develop:develop
 git worktree remove .claude/worktrees/N-dev-prozess
 git branch -d N-dev-prozess
 ```
+
 Expected: `git status -sb` zeigt `## main...origin/main` ohne Abweichung; `git log -1 develop` gleich `origin/develop`. Kein Deploy.

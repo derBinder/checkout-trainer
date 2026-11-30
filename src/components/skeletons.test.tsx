@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { USER_ROW } from "@/components/admin/admin-parts";
 import { UserListSkeleton } from "@/components/admin/admin-skeleton";
+import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { NewPerDayForm, NewPerDayInput } from "@/components/settings/new-per-day-form";
 import {
   DeleteAccountSectionSkeleton,
@@ -11,7 +12,6 @@ import {
 } from "@/components/settings/settings-skeleton";
 import { StatsOverviewSkeleton } from "@/components/stats/stats-skeleton";
 import { StreakChipSkeleton } from "@/components/streak-chip";
-import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { StudySkeleton } from "@/components/study/study-skeleton";
 import { TodayOverviewSkeleton } from "@/components/today/today-skeleton";
 import { buttonShape, buttonVariants } from "@/components/ui/button";
@@ -111,12 +111,20 @@ describe("Skeleton-Bausteine", () => {
   });
 
   it("Einstellungen: Beschriftung und Knopf stehen ohne gespeicherten Wert da, das Feld kommt nach", () => {
-    const shell = renderToStaticMarkup(<I18nProvider locale="de">{createElement(NewPerDayForm, null, createElement(NewPerDayFieldSkeleton))}</I18nProvider>);
+    const shell = renderToStaticMarkup(
+      <I18nProvider locale="de">
+        {createElement(NewPerDayForm, null, createElement(NewPerDayFieldSkeleton))}
+      </I18nProvider>,
+    );
     expect(shell).toContain("Neue Karten pro Tag");
     expect(shell).toContain("Speichern");
     expect(shell).not.toContain("<input");
 
-    const filled = renderToStaticMarkup(<I18nProvider locale="de">{createElement(NewPerDayForm, null, createElement(NewPerDayInput, { initial: 7 }))}</I18nProvider>);
+    const filled = renderToStaticMarkup(
+      <I18nProvider locale="de">
+        {createElement(NewPerDayForm, null, createElement(NewPerDayInput, { initial: 7 }))}
+      </I18nProvider>,
+    );
     const input = filled.match(/<input[^>]*>/)?.[0] ?? "";
     expect(input).toContain('id="newPerDay"');
     expect(input).toContain('value="7"');
@@ -167,9 +175,10 @@ describe("Skeleton-Bausteine", () => {
     expect(english(<StatsOverviewSkeleton t={en.stats} />)).toContain("known");
     expect(english(<StatsOverviewSkeleton t={en.stats} />)).toContain("All scores from 2 to 170");
     expect(english(<UserListSkeleton t={en.admin} />)).toContain("Set password");
-    expect(english(<DeleteAccountSectionSkeleton title={en.settings.deleteAccount.title} />)).toContain("Delete account");
+    expect(english(<DeleteAccountSectionSkeleton title={en.settings.deleteAccount.title} />)).toContain(
+      "Delete account",
+    );
     expect(english(<ExtraCardsSkeleton t={en.settings.extraCards} />)).toContain("Neighbouring fields");
     expect(english(<StreakChipSkeleton t={en.streak} />)).toContain("00 days");
   });
-
 });

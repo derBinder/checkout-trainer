@@ -43,19 +43,19 @@ Paket 2 ist das zweite von drei Erweiterungspaketen. Es baut auf Paket 1 auf ([E
 
 Für die Rechenübung wurden zwei Formen erwogen:
 
-| Ansatz | Abwägung |
-|---|---|
+| Ansatz                                                                                    | Abwägung                                                                                                   |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | **A: Rest rechnen und Bogey erkennen** („Rest 211, geworfen T20 · T19 · S5, was bleibt?“) | trainiert genau das schnelle Rechnen und das Erkennen von Bogey-Zahlen; eigenständig, keine Überschneidung |
-| B: Der letzte Dart entscheidet („Rest 229, geworfen T20 · T20, wohin mit dem dritten?“) | trainiert das Vermeiden direkt, ist aber im Kern ein Stellwurf über 170 und überschneidet sich mit Paket 3 |
+| B: Der letzte Dart entscheidet („Rest 229, geworfen T20 · T20, wohin mit dem dritten?“)   | trainiert das Vermeiden direkt, ist aber im Kern ein Stellwurf über 170 und überschneidet sich mit Paket 3 |
 
 Gewählt vom Auftraggeber: **A.**
 
 Für „Wege üben“ wurden zwei Bauweisen erwogen (Entscheidung des Erbauers, der Auftraggeber hat sie im Entwurf gesehen):
 
-| Ansatz | Abwägung |
-|---|---|
+| Ansatz                          | Abwägung                                                                                                                |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | **Lernsitzung mit Übungsmodus** | gleiche Karte, Eingabe und Prüfung; nur die Leiste unten und die Speicherung unterscheiden sich; eine Stelle zu pflegen |
-| Eigene Übungsoberfläche | unabhängig, aber doppelte Pflege des Lernbildschirms und Gefahr, dass beide auseinanderlaufen |
+| Eigene Übungsoberfläche         | unabhängig, aber doppelte Pflege des Lernbildschirms und Gefahr, dass beide auseinanderlaufen                           |
 
 Gewählt: **Lernsitzung mit Übungsmodus.**
 
@@ -96,11 +96,11 @@ Oben ein Umschalter zwischen den beiden Übungen, darunter die Einstellungen der
 
 Einfachauswahl, Vorgabe „Alle“:
 
-| Auswahl | Karten |
-|---|---|
-| Alle | alle Karten im Bereich |
-| Wege | Rest-Karten und Zwei-Dart-Karten mit Weg |
-| Fehlwürfe | Fehlwurf-Karten |
+| Auswahl    | Karten                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| Alle       | alle Karten im Bereich                                                                          |
+| Wege       | Rest-Karten und Zwei-Dart-Karten mit Weg                                                        |
+| Fehlwürfe  | Fehlwurf-Karten                                                                                 |
 | Stellwürfe | Bogey-Karten, Zwei-Dart-Karten mit Stellwurf, Fehlwurf-Karten, deren Folgeweg ein Stellwurf ist |
 
 Fehlwurf-Karten mit Stellwurf gehören damit zu „Fehlwürfe“ und zu „Stellwürfe“. Maßgeblich für den Bereich ist der Rest, mit dem die Karte beginnt (`rest`), nicht der neue Rest.

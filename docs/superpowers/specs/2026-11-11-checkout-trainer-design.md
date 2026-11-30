@@ -87,17 +87,17 @@ Oben eine schmale Fortschrittsleiste und „7 / 20" für die heutige Sitzung. So
 
 Jede Seite hat eine Aufgabe.
 
-| Seite | Inhalt |
-|---|---|
-| Startseite (öffentlich) | Kurz, was die App tut. Anmelden, Registrieren. |
-| Registrieren, Anmelden | E-Mail und Passwort. |
-| Warten auf Freischaltung | Hinweis, dass der Betreiber das Konto noch aktivieren muss. |
-| Heute | Anzahl fälliger und neuer Karten, ein Knopf „Lernen". |
-| Lernen | Der Kartenablauf oben. |
-| Statistik | Siehe unten. |
-| Einstellungen | Neue Karten pro Tag, Passwort ändern, Konto löschen, Abmelden. |
+| Seite                      | Inhalt                                                                                       |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| Startseite (öffentlich)    | Kurz, was die App tut. Anmelden, Registrieren.                                               |
+| Registrieren, Anmelden     | E-Mail und Passwort.                                                                         |
+| Warten auf Freischaltung   | Hinweis, dass der Betreiber das Konto noch aktivieren muss.                                  |
+| Heute                      | Anzahl fälliger und neuer Karten, ein Knopf „Lernen".                                        |
+| Lernen                     | Der Kartenablauf oben.                                                                       |
+| Statistik                  | Siehe unten.                                                                                 |
+| Einstellungen              | Neue Karten pro Tag, Passwort ändern, Konto löschen, Abmelden.                               |
 | Verwaltung (nur Betreiber) | Offene Registrierungen freischalten, Konten sperren, neues Passwort für einen Nutzer setzen. |
-| Impressum, Datenschutz | Platzhalterseiten. Den Text liefert der Betreiber. |
+| Impressum, Datenschutz     | Platzhalterseiten. Den Text liefert der Betreiber.                                           |
 
 Navigation am Smartphone: drei Einträge unten (Heute, Statistik, Einstellungen). Während des Lernens ist sie ausgeblendet.
 

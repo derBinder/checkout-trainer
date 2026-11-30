@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { version } from "../../../../package.json";
 import { I18nProvider } from "@/i18n/client";
+import { version } from "../../../../package.json";
 
 // Letzte Zeile der Einstellungen.
 const VERSION_LINE = `Version ${version}`;
@@ -75,15 +75,11 @@ vi.mock("@/components/auth/sign-out-button", () => ({
   SignOutButton: () => <button type="button">Abmelden</button>,
 }));
 vi.mock("@/components/theme/theme-switch", () => ({
-  ThemeSwitch: ({ labelledBy }: { labelledBy: string }) => (
-    <div role="radiogroup" aria-labelledby={labelledBy} />
-  ),
+  ThemeSwitch: ({ labelledBy }: { labelledBy: string }) => <div role="radiogroup" aria-labelledby={labelledBy} />,
 }));
 
 vi.mock("@/components/language/language-switch", () => ({
-  LanguageSwitch: ({ labelledBy }: { labelledBy: string }) => (
-    <div role="radiogroup" aria-labelledby={labelledBy} />
-  ),
+  LanguageSwitch: ({ labelledBy }: { labelledBy: string }) => <div role="radiogroup" aria-labelledby={labelledBy} />,
 }));
 
 const { default: TodayPage, generateMetadata: todayMetadata } = await import("./today/page");
@@ -198,7 +194,15 @@ describe("Einstellungen", () => {
     const { container } = render(await SettingsPage(), { wrapper });
     expect(screen.getByRole("heading", { level: 1, name: "Einstellungen" })).toBeTruthy();
     const sections = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(sections).toEqual(["Darstellung", "Sprache", "Lernmenge", "Zusatzkarten", "Lernstand zurücksetzen", "Passwort ändern", "Abmelden"]);
+    expect(sections).toEqual([
+      "Darstellung",
+      "Sprache",
+      "Lernmenge",
+      "Zusatzkarten",
+      "Lernstand zurücksetzen",
+      "Passwort ändern",
+      "Abmelden",
+    ]);
     expect(screen.getByText("Schalter Zusatzkarten")).toBeTruthy();
     expect(screen.getByRole("radiogroup", { name: "Darstellung" })).toBeTruthy();
     expect(screen.getByText("Feld Neue Karten")).toBeTruthy();
@@ -286,7 +290,15 @@ describe("Angemeldete Seiten auf Englisch", () => {
     rootParams.lang = "en";
     const { container } = render(await SettingsPage(), { wrapper: wrapperEn });
     const sections = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(sections).toEqual(["Appearance", "Language", "Study amount", "Extra cards", "Reset progress", "Change password", "Sign out"]);
+    expect(sections).toEqual([
+      "Appearance",
+      "Language",
+      "Study amount",
+      "Extra cards",
+      "Reset progress",
+      "Change password",
+      "Sign out",
+    ]);
     expect(screen.getByRole("radiogroup", { name: "Appearance" })).toBeTruthy();
     expect(container.textContent?.slice(-VERSION_LINE.length)).toBe(VERSION_LINE);
   });

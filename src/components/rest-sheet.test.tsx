@@ -46,10 +46,11 @@ describe("RestSheet", () => {
     expect(within(dialog).getByRole("heading", { name: "Rest 100" })).toBeTruthy();
     expect(dialog.textContent).toContain("Stufe: sicher");
     const darts = within(dialog).getByRole("list", { name: "Darts" });
-    expect(within(darts).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "T20",
-      "D20",
-    ]);
+    expect(
+      within(darts)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["T20", "D20"]);
     expect(dialog.textContent).toContain("Nach T2040 mit 1 Dart: D20");
     expect(dialog.textContent).not.toContain("Nicht checkbar");
   });

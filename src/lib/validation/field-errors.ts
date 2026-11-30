@@ -14,10 +14,7 @@ export const initialFieldErrors: FieldErrorsState = {
   errors: {},
 };
 
-export function fieldErrorsReducer(
-  state: FieldErrorsState,
-  action: FieldErrorsAction,
-): FieldErrorsState {
+export function fieldErrorsReducer(state: FieldErrorsState, action: FieldErrorsAction): FieldErrorsState {
   switch (action.type) {
     case "blur":
       return {
@@ -42,9 +39,6 @@ export function fieldErrorsReducer(
 }
 
 /** Erstes fehlerhaftes Feld in Formularreihenfolge, für den Fokus nach dem Abschicken. */
-export function firstInvalid(
-  order: string[],
-  errors: Record<string, string | null>,
-): string | null {
+export function firstInvalid(order: string[], errors: Record<string, string | null>): string | null {
   return order.find((name) => errors[name]) ?? null;
 }

@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useState } from "react";
 import { resetLearningProgress } from "@/app/[lang]/(app)/settings/actions";
+import { FormMessage } from "@/components/form/form-message";
+import { useActionMessage } from "@/components/form/use-action-message";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -12,8 +14,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { FormMessage } from "@/components/form/form-message";
-import { useActionMessage } from "@/components/form/use-action-message";
 import { Button } from "@/components/ui/button";
 import { useDictionary } from "@/i18n/client";
 
@@ -43,9 +43,7 @@ export function ResetProgress() {
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">{text.hint}</p>
       <AlertDialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
-        <AlertDialogTrigger render={<Button variant="destructive" size="xl" />}>
-          {text.title}
-        </AlertDialogTrigger>
+        <AlertDialogTrigger render={<Button variant="destructive" size="xl" />}>{text.title}</AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{text.question}</AlertDialogTitle>

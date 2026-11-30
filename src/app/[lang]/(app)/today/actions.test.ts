@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SessionUser } from "@/lib/auth/guard";
+import { learnMoreCards } from "./actions";
 
 const getActiveUser = vi.fn<() => Promise<SessionUser | null>>();
 const grantExtraNewCards = vi.fn();
@@ -16,10 +17,13 @@ vi.mock("./grant-extra-cards", () => ({
   grantExtraNewCards: (...args: unknown[]) => grantExtraNewCards(...args),
 }));
 
-import { learnMoreCards } from "./actions";
-
 const sessionUser = (status: SessionUser["status"]): SessionUser => ({
-  id: "u1", email: "u1@x.test", name: "u1", status, role: "user", newPerDay: 10,
+  id: "u1",
+  email: "u1@x.test",
+  name: "u1",
+  status,
+  role: "user",
+  newPerDay: 10,
 });
 
 beforeEach(() => {

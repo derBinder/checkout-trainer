@@ -48,9 +48,11 @@ Der Entwurf überlässt diese Punkte dem Umsetzer; so wird entschieden:
 ### Task 1: Zwei-Dart-Karten erzeugen
 
 **Files:**
+
 - Modify: `src/lib/darts/cards.ts`, `src/lib/darts/cards.test.ts`, `src/data/cards.generated.json` (erzeugt)
 
 **Interfaces:**
+
 - Produces: `export type TwoDartCard = { id: string; kind: 'two'; rest: number; follow: FollowText }`; `Card = RestCard | MissCard | BogeyCard | TwoDartCard`.
 
 - [ ] **Step 1: Failing tests in `cards.test.ts`** (`describe('Zwei-Dart-Karten')`):
@@ -70,6 +72,7 @@ Der Entwurf überlässt diese Punkte dem Umsetzer; so wird entschieden:
 **Files:** Modify `src/lib/darts/judge.ts`, `src/lib/darts/judge.test.ts`
 
 **Interfaces:**
+
 - Consumes: `TwoDartCard`.
 - Produces: `checkFor(two)` → `{ kind: 'follow', rest, maxDarts: 2, best }` (Weg) bzw. `{ kind: 'setup', rest, maxDarts: 2, throws }` (Stellwurf). Keine neue Check-Art.
 
@@ -90,9 +93,11 @@ Der Entwurf überlässt diese Punkte dem Umsetzer; so wird entschieden:
 ### Task 4: Zwei-Dart-Karte in der Oberfläche
 
 **Files:**
+
 - Modify: `src/components/study/card-view.ts` (+test), `src/components/dart-slots.tsx` (+test), `src/components/study/study-question.tsx` (+test), `src/components/study/study-card.tsx` (+ `study-session.test.tsx`), `src/i18n/dictionaries/de.ts`, `en.ts`
 
 **Interfaces:**
+
 - Produces: `CardView.question.sub?: string` (Zeile unter der Zahl), `CardView.question.spent?: number` und `CardView.answer.spent?: number` (Anzahl verbrauchter Felder vorn, nur an Zwei-Dart-Karten gesetzt, sonst fehlt das Feld); `DartSlots` Prop `spent?: number`.
 - Texte: `study.card.twoDartsLeft` („noch 2 Darts“ / „2 darts left“), `study.card.twoDartsOf(rest)` („Rest 125 mit 2 Darts“ / „125 with 2 darts“), `study.card.noFinish` („Kein Finish“ / „No finish“), `study.slots.spent` („verbraucht“ / „used“).
 
@@ -110,6 +115,7 @@ Der Entwurf überlässt diese Punkte dem Umsetzer; so wird entschieden:
 **Files:** Modify `src/lib/darts/cards.ts` (+test), `src/components/study/card-view.ts` (+test), `src/components/stats/rest-details.ts` (+test), `de.ts`, `en.ts`, `cards.generated.json`
 
 **Interfaces:**
+
 - Produces: `export type Breakdown = { first: string; after: number; dartsLeft: 1 | 2; route?: string[] }`; `RestCard.breakdown?: Breakdown`; `RestDetail` übernimmt `breakdown`. Texte `study.card.after(first)` („Nach T20“ / „After T20“), `study.card.breakdown(after, dartsLeft, route?)` („110 mit 2 Darts: T20 · Bull“ / „bleiben 50“; en „110 with 2 darts: T20 · Bull“ / „50 left“).
 
 - [ ] **Step 1: Failing tests (`cards.test.ts`, `describe('Zerlegung')`):**
@@ -123,10 +129,12 @@ Der Entwurf überlässt diese Punkte dem Umsetzer; so wird entschieden:
 ### Task 6: Prognose
 
 **Files:**
+
 - Create: `src/lib/forecast.ts`, `src/lib/forecast.test.ts`
 - Modify: `src/lib/review/queries.ts` (+ `review.test.ts`), `src/components/stats/stats-data.tsx` (+test), `stats-skeleton.tsx`, `stats-parts.tsx`, `src/components/skeletons.test.tsx`, `de.ts`, `en.ts`
 
 **Interfaces:**
+
 - Produces: `export type Forecast = { kind: 'done' } | { kind: 'date'; day: string } | { kind: 'none' }` (`day` = Berliner `YYYY-MM-DD`); `forecast(input: { unseen: number; newLeftToday: number; newPerDay: number; now: Date }): Forecast`; `queueFromRows(...).newLeftToday: number` (auch in `loadQueue`). Texte `stats.forecast.until(date: string)` („Voraussichtlich alle Karten frei am 14. Januar“ – kürzer als im Entwurf, damit die Zeile auf 375 px einzeilig bleibt; Datum mit geschützten Leerzeichen / „All cards unlocked by 14 January“), `stats.forecast.done` („Alle Karten freigeschaltet“ / „All cards unlocked“), `stats.forecast.none` („Keine neuen Karten eingestellt“ / „No new cards per day set“). Datum formatiert `formatDay(day: string, locale: Locale, now: Date): string` in `src/lib/forecast.ts`.
 
 - [ ] **Step 1: Failing tests (`forecast.test.ts`):**

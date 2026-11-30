@@ -7,10 +7,7 @@ import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
  * die Statistik und die Serie) und die heute schon geholten Zusatzkarten. Einstellungen
  * bleiben. Kern ohne Sitzung: Die Server Action liefert die Nutzer-ID aus der Sitzung.
  */
-export async function resetProgress(
-  db: Db,
-  userId: string,
-): Promise<{ ok: true } | { ok: false }> {
+export async function resetProgress(db: Db, userId: string): Promise<{ ok: true } | { ok: false }> {
   return db.transaction(async (tx) => {
     const updated = await tx
       .update(user)

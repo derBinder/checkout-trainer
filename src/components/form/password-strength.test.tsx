@@ -5,13 +5,9 @@ import { I18nProvider } from "@/i18n/client";
 import { PasswordStrength } from "./password-strength";
 
 function render(value: string, locale: "de" | "en" = "de") {
-  const html = renderDe(
-    createElement(PasswordStrength, { id: "hint", value }),
-    locale,
-  );
+  const html = renderDe(createElement(PasswordStrength, { id: "hint", value }), locale);
   // Inhalt der Live-Region: vom Attribut bis zum Hinweis daneben.
-  const live =
-    html.split('aria-live="polite"')[1]?.split('<span class="text-right')[0] ?? "";
+  const live = html.split('aria-live="polite"')[1]?.split('<span class="text-right')[0] ?? "";
   return { html, live };
 }
 

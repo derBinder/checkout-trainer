@@ -47,11 +47,11 @@ Umgesetzt wird Paket 3 erst, wenn Paket 2 in Produktion ist.
 
 Umfang der Nachbarfeld-Karten (die bestehenden 151 Fehlwurf-Fälle zielen 67-mal auf T20, 34-mal auf T19, 50-mal auf andere Triples):
 
-| Ansatz | Karten | Abwägung |
-|---|---|---|
-| **A: Nachbar-Single nur bei T20 und T19** | 202 | die häufigsten Fehlwürfe überhaupt, zwei Drittel der Fälle |
-| B: Nachbar-Single bei allen Triples | etwa 300 | wenig zusätzlicher Nutzen, seltenere Ziele |
-| C: wie B plus Nachbar-Triples | etwa 600 | Nachbar-Triples sind selten, verdoppelt die Menge |
+| Ansatz                                    | Karten   | Abwägung                                                   |
+| ----------------------------------------- | -------- | ---------------------------------------------------------- |
+| **A: Nachbar-Single nur bei T20 und T19** | 202      | die häufigsten Fehlwürfe überhaupt, zwei Drittel der Fälle |
+| B: Nachbar-Single bei allen Triples       | etwa 300 | wenig zusätzlicher Nutzen, seltenere Ziele                 |
+| C: wie B plus Nachbar-Triples             | etwa 600 | Nachbar-Triples sind selten, verdoppelt die Menge          |
 
 Gewählt vom Auftraggeber: **A.**
 

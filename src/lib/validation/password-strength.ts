@@ -13,14 +13,7 @@ const LEVELS: Strength[] = [
   { level: 3, percent: 100 },
 ];
 
-const OBVIOUS_PARTS = [
-  "passwor",
-  "123456",
-  "qwert",
-  "asdf",
-  "darts",
-  "checkout",
-];
+const OBVIOUS_PARTS = ["passwor", "123456", "qwert", "asdf", "darts", "checkout"];
 
 function characterKinds(value: string): number {
   let kinds = 0;
@@ -53,13 +46,8 @@ export function passwordStrength(value: string): Strength | null {
   if (distinct === 1) return LEVELS[0];
 
   const lower = value.toLowerCase();
-  const penalty =
-    OBVIOUS_PARTS.filter((part) => lower.includes(part)).length * 2;
-  const score =
-    lengthPoints(value.length) +
-    (characterKinds(value) - 1) +
-    distinctPoints(distinct) -
-    penalty;
+  const penalty = OBVIOUS_PARTS.filter((part) => lower.includes(part)).length * 2;
+  const score = lengthPoints(value.length) + (characterKinds(value) - 1) + distinctPoints(distinct) - penalty;
 
   if (score >= 6) return LEVELS[3];
   if (score >= 4) return LEVELS[2];
@@ -67,9 +55,7 @@ export function passwordStrength(value: string): Strength | null {
   return LEVELS[0];
 }
 
-export type StrengthHint =
-  | { kind: "remaining"; count: number }
-  | { kind: "stronger" };
+export type StrengthHint = { kind: "remaining"; count: number } | { kind: "stronger" };
 
 /** Hinweis als Daten; der Text steht im Wörterbuch (`form.strength`). null: kein Hinweis. */
 export function strengthHint(value: string): StrengthHint | null {

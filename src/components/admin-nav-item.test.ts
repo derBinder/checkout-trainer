@@ -42,9 +42,6 @@ describe("AdminNavItem", () => {
 
   it("reicht Steuerfehler von Next weiter", async () => {
     getSessionUser.mockImplementation(async () => redirect("/de/sign-in"));
-    await expect(AdminNavItem()).rejects.toHaveProperty(
-      "digest",
-      expect.stringMatching(/^NEXT_REDIRECT;/),
-    );
+    await expect(AdminNavItem()).rejects.toHaveProperty("digest", expect.stringMatching(/^NEXT_REDIRECT;/));
   });
 });

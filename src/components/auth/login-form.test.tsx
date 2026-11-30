@@ -53,9 +53,7 @@ describe("LoginForm", () => {
       error: { status: 401, code: "INVALID_EMAIL_OR_PASSWORD" },
     });
     await fillAndSubmit("name@beispiel.de", "falsch");
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "E-Mail-Adresse oder Passwort stimmt nicht.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("E-Mail-Adresse oder Passwort stimmt nicht.");
     expect(router.replace).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Anmelden" }).hasAttribute("disabled")).toBe(false);
   });
@@ -63,9 +61,7 @@ describe("LoginForm", () => {
   it("meldet eine fehlende Verbindung", async () => {
     signIn.mockRejectedValue(new Error("offline"));
     await fillAndSubmit("name@beispiel.de", "geheim");
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Keine Verbindung. Versuche es erneut.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Keine Verbindung. Versuche es erneut.");
   });
 
   it("prüft ein Feld erst beim Verlassen", async () => {
@@ -167,8 +163,6 @@ describe("LoginForm auf Englisch", () => {
     await user.type(screen.getByLabelText("Email"), "name@example.com");
     await user.type(screen.getByLabelText("Password"), "secret");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Too many attempts. Wait a few minutes and try again.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Too many attempts. Wait a few minutes and try again.");
   });
 });

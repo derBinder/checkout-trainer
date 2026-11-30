@@ -20,10 +20,7 @@ export default async function NotFound() {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 px-page py-16">
       <h1 className="type-display text-3xl">{t.errors.notFound.title}</h1>
       <p className="text-lg font-medium text-muted-foreground">{t.errors.notFound.description}</p>
-      <Link
-        href={localePath(locale, ROUTES.home)}
-        className={buttonVariants({ variant: "secondary", size: "xl" })}
-      >
+      <Link href={localePath(locale, ROUTES.home)} className={buttonVariants({ variant: "secondary", size: "xl" })}>
         {t.errors.notFound.toHome}
       </Link>
     </main>

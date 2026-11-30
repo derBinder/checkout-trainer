@@ -1,25 +1,10 @@
 "use client";
 
-import {
-  type ChangeEventHandler,
-  type FocusEventHandler,
-  useCallback,
-  useId,
-  useReducer,
-} from "react";
+import { useCallback, useId, useReducer, type ChangeEventHandler, type FocusEventHandler } from "react";
 import { useDictionary } from "@/i18n/client";
-import {
-  fieldErrorsReducer,
-  initialFieldErrors,
-} from "@/lib/validation/field-errors";
+import { fieldErrorsReducer, initialFieldErrors } from "@/lib/validation/field-errors";
 import { validateField, type ValidationKey } from "@/lib/validation/schemas";
-import {
-  describedBy,
-  type FieldSpec,
-  firstInvalidField,
-  leavesField,
-  validateFormData,
-} from "./form-values";
+import { describedBy, firstInvalidField, leavesField, validateFormData, type FieldSpec } from "./form-values";
 
 type FieldProps = {
   onBlur: FocusEventHandler<HTMLInputElement>;
@@ -56,8 +41,7 @@ export function useFieldErrors(fields: FieldSpec[]) {
     const error = state.errors[name] ?? null;
     return {
       onBlur: (event) => {
-        const related =
-          event.relatedTarget instanceof Element ? event.relatedTarget : null;
+        const related = event.relatedTarget instanceof Element ? event.relatedTarget : null;
         if (!leavesField(event.currentTarget.id, related)) return;
         dispatch({
           type: "blur",
@@ -72,11 +56,7 @@ export function useFieldErrors(fields: FieldSpec[]) {
           error: validate(name, event.currentTarget.value),
         }),
       "aria-invalid": error !== null,
-      "aria-describedby": describedBy(
-        descriptionId,
-        errorId(name),
-        error !== null,
-      ),
+      "aria-describedby": describedBy(descriptionId, errorId(name), error !== null),
     };
   }
 

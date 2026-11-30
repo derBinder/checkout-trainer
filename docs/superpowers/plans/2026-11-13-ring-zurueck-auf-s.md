@@ -31,6 +31,7 @@
 ### Task 1: Ring nach jedem Dart auf S
 
 **Files:**
+
 - Modify: `src/components/study/route-input.ts` (Kopfkommentar, `isDoubleRest` entfernen, `add()`)
 - Test: `src/components/study/route-input.test.ts`
 - Test: `src/components/study/study-question.test.tsx` (Fälle um Zeilen 60–77, 141–150, 152–163)
@@ -39,6 +40,7 @@
 - Modify: `docs/superpowers/specs/2026-11-12-weg-eingeben-design.md` (Abschnitt „Eingabe“)
 
 **Interfaces:**
+
 - Consumes: nichts aus anderen Tasks.
 - Produces: `InputState`, `InputAction`, `initInput`, `inputReducer`, `remaining`, `isFull` unverändert in Signatur. `isDoubleRest` wird nicht mehr exportiert.
 

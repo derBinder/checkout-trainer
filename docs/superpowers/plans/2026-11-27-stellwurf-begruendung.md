@@ -33,19 +33,20 @@
 ### Task 1: Vergleich zweier Stellwürfe
 
 **Files:**
+
 - Modify: `src/lib/darts/scoring.ts` (`leaveRank`, `compareLeaves`, `bestSetup`)
 - Test: `src/lib/darts/scoring.test.ts`
 
 **Interfaces:**
+
 - Produces:
   ```ts
   export type SetupCriterion =
-    | 'tier' | 'preferred' | 'halvings' | 'bull' | 'leave'
-    | 'darts' | 'triples' | 'onTwenty' | 'fields'
+    "tier" | "preferred" | "halvings" | "bull" | "leave" | "darts" | "triples" | "onTwenty" | "fields";
   /** 0 bevorzugtes Doppel, 1 anderes Ein-Dart-Finish, 2 mit zwei Darts, 3 sonst. */
-  export function leaveTier(leave: number): 0 | 1 | 2 | 3
+  export function leaveTier(leave: number): 0 | 1 | 2 | 3;
   /** order negativ = a ist besser. by ist das erste Kriterium mit Unterschied, null bei Gleichstand in allem. */
-  export function compareSetups(a: Setup, b: Setup): { order: number; by: SetupCriterion | null }
+  export function compareSetups(a: Setup, b: Setup): { order: number; by: SetupCriterion | null };
   ```
 - Zuordnung von `by`: Stelle 0 von `leaveRank` ist `tier`. Bei gleicher Stufe 0 ist Stelle 1 `preferred`. Bei Stufe 1 ist Stelle 1 `halvings`, Stelle 2 `bull`, Stelle 3 `leave`. Bei Stufe 2 und 3 ist Stelle 1 `leave`. Danach in der Reihenfolge von `bestSetup`: `darts`, `triples`, `onTwenty`, `fields`.
 
@@ -53,26 +54,26 @@
 
   ```ts
   it.each([
-    ['T20 S7', 'S1', 99, 'tier'],            // 32 gegen 98
-    ['T20 S7', 'S1 T16', 99, 'tier'],        // 32 gegen 50
-    ['T20 S7', 'S2 T19', 99, 'preferred'],   // 32 gegen 40
-    ['T20 T19', 'T15 T20', 155, 'bull'],     // 38 gegen 50
-    ['T20 T20', 'S1 T16', 159, 'leave'],     // 39 gegen 110
-    ['T20 S15', 'T5 T20', 115, 'triples'],   // beide 40
-    ['T20 S7', 'S10 T19', 99, 'onTwenty'],   // beide 32
-    ['T20 S11', 'S20 T17', 103, 'fields'],   // beide 32
-  ])('%s schlägt %s bei Rest %i über %s', (a, b, rest, by) => {
-    const result = compareSetups(s(a, rest), s(b, rest))
-    expect(result.by).toBe(by)
-    expect(result.order).toBeLessThan(0)
-    expect(compareSetups(s(b, rest), s(a, rest)).order).toBeGreaterThan(0)
-  })
-  it('meldet Gleichstand ohne Kriterium', () => {
-    expect(compareSetups(s('T20 S7', 99), s('T20 S7', 99))).toEqual({ order: 0, by: null })
-  })
-  it('ordnet Reste in Stufen', () => {
-    expect([32, 50, 98, 99].map(leaveTier)).toEqual([0, 1, 2, 3])
-  })
+    ["T20 S7", "S1", 99, "tier"], // 32 gegen 98
+    ["T20 S7", "S1 T16", 99, "tier"], // 32 gegen 50
+    ["T20 S7", "S2 T19", 99, "preferred"], // 32 gegen 40
+    ["T20 T19", "T15 T20", 155, "bull"], // 38 gegen 50
+    ["T20 T20", "S1 T16", 159, "leave"], // 39 gegen 110
+    ["T20 S15", "T5 T20", 115, "triples"], // beide 40
+    ["T20 S7", "S10 T19", 99, "onTwenty"], // beide 32
+    ["T20 S11", "S20 T17", 103, "fields"], // beide 32
+  ])("%s schlägt %s bei Rest %i über %s", (a, b, rest, by) => {
+    const result = compareSetups(s(a, rest), s(b, rest));
+    expect(result.by).toBe(by);
+    expect(result.order).toBeLessThan(0);
+    expect(compareSetups(s(b, rest), s(a, rest)).order).toBeGreaterThan(0);
+  });
+  it("meldet Gleichstand ohne Kriterium", () => {
+    expect(compareSetups(s("T20 S7", 99), s("T20 S7", 99))).toEqual({ order: 0, by: null });
+  });
+  it("ordnet Reste in Stufen", () => {
+    expect([32, 50, 98, 99].map(leaveTier)).toEqual([0, 1, 2, 3]);
+  });
   ```
 
 - [ ] **Step 2:** `npx vitest run src/lib/darts/scoring.test.ts`. Erwartet: FAIL, `compareSetups` gibt es nicht.
@@ -85,108 +86,133 @@
 ### Task 2: Grund in der Bewertung und im Wörterbuch
 
 **Files:**
+
 - Modify: `src/lib/darts/judge.ts` (`VerdictDetail`, `judgeSetup`)
 - Modify: `src/i18n/dictionaries/de.ts`, `src/i18n/dictionaries/en.ts` (`study.verdict`)
 - Modify: `src/components/study/verdict.tsx` (`verdictCopy`)
 - Test: `src/lib/darts/judge.test.ts`, `src/components/study/verdict.test.tsx`, `src/components/study/verdict.dom.test.tsx`, `src/components/study/study-card.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `compareSetups`, `leaveTier`, `halvings`, `Setup` aus `scoring.ts`.
 - Produces in `judge.ts`:
   ```ts
   export type SetupReason =
-    | 'fewerDarts' | 'noTwoDartFinish' | 'preferred' | 'halvings' | 'preferredOrder'
-    | 'doubleOverBull' | 'lowerLeave' | 'triples' | 'onTwenty' | 'moreDarts' | 'equal' | 'bigFields'
-  // neue Art in VerdictDetail; double und bestDouble sind "D16", "Bull" oder null, wenn der Rest kein Ein-Dart-Finish ist
-  | { kind: 'setupOther'; leaves: number; bestLeaves: number; double: string | null; bestDouble: string | null; reason: SetupReason }
+    | "fewerDarts"
+    | "noTwoDartFinish"
+    | "preferred"
+    | "halvings"
+    | "preferredOrder"
+    | "doubleOverBull"
+    | "lowerLeave"
+    | "triples"
+    | "onTwenty"
+    | "moreDarts"
+    | "equal"
+    | "bigFields"
+    // neue Art in VerdictDetail; double und bestDouble sind "D16", "Bull" oder null, wenn der Rest kein Ein-Dart-Finish ist
+    | {
+        kind: "setupOther";
+        leaves: number;
+        bestLeaves: number;
+        double: string | null;
+        bestDouble: string | null;
+        reason: SetupReason;
+      };
   ```
 - `judgeSetup` in dieser Reihenfolge: gleiche Darts ohne Rücksicht auf die Reihenfolge ergibt `setupRight`, dann überworfen, dann Bogey-Zahl, sonst `setupOther` mit `detail`. So bleibt die Karten-Empfehlung `setupRight`, auch wenn sie eine Bogey-Zahl ließe (vorhandener Test).
 - Zuordnung Kriterium zu Grund, mit `r = compareSetups(eingabe, empfohlen)`:
 
-  | Bedingung | Grund |
-  |---|---|
-  | `r.order <= 0` oder `r.by === 'fields'`, Eingabe enthält Doppel, Bull oder 25 | `bigFields` |
-  | `r.order <= 0` oder `r.by === 'fields'`, sonst | `equal` |
-  | `tier`, Stufe der Eingabe 3 | `noTwoDartFinish` |
-  | `tier`, Stufe der Eingabe 2 | `fewerDarts` |
-  | `tier`, Stufe der Eingabe 1 | `preferred` |
-  | `preferred`, das empfohlene Doppel hat mehr `halvings` | `halvings` |
-  | `preferred`, sonst | `preferredOrder` |
-  | `halvings` | `halvings` |
-  | `bull` | `doubleOverBull` |
-  | `leave`, Stufe der Eingabe 1 | `preferredOrder` |
-  | `leave`, sonst | `lowerLeave` |
-  | `darts` | `moreDarts` |
-  | `triples` | `triples` |
-  | `onTwenty` | `onTwenty` |
+  | Bedingung                                                                     | Grund             |
+  | ----------------------------------------------------------------------------- | ----------------- |
+  | `r.order <= 0` oder `r.by === 'fields'`, Eingabe enthält Doppel, Bull oder 25 | `bigFields`       |
+  | `r.order <= 0` oder `r.by === 'fields'`, sonst                                | `equal`           |
+  | `tier`, Stufe der Eingabe 3                                                   | `noTwoDartFinish` |
+  | `tier`, Stufe der Eingabe 2                                                   | `fewerDarts`      |
+  | `tier`, Stufe der Eingabe 1                                                   | `preferred`       |
+  | `preferred`, das empfohlene Doppel hat mehr `halvings`                        | `halvings`        |
+  | `preferred`, sonst                                                            | `preferredOrder`  |
+  | `halvings`                                                                    | `halvings`        |
+  | `bull`                                                                        | `doubleOverBull`  |
+  | `leave`, Stufe der Eingabe 1                                                  | `preferredOrder`  |
+  | `leave`, sonst                                                                | `lowerLeave`      |
+  | `darts`                                                                       | `moreDarts`       |
+  | `triples`                                                                     | `triples`         |
+  | `onTwenty`                                                                    | `onTwenty`        |
 
 - `study.verdict.detail` bekommt die Art `setupOther` und liefert den Grund als Text. `verdictCopy` gibt für diese Art keinen `note` zurück, der Grund steht ab Task 3 als Notiz. In beiden Wörterbüchern verliert `codes.setupOther` seinen `note`.
 - Eine einzelne 25 zählt wie das Bull als Feld, über das nicht gestellt wird.
 - Texte, `l` und `b` sind eingegebener und empfohlener Rest, `d` und `bd` die Doppel:
 
-  | Grund | de | en |
-  |---|---|---|
-  | `fewerDarts` | `${l} braucht noch zwei Darts, ${b} nur einen` | `${l} still needs two darts, ${b} only one` |
-  | `noTwoDartFinish` | `${l} ist mit zwei Darts nicht zu checken` | `${l} cannot be checked out with two darts` |
-  | `preferred` | `${bd} ist ein bevorzugtes Doppel, ${d} nicht` | `${bd} is a preferred double, ${d} is not` |
-  | `halvings` | `${bd} lässt sich öfter halbieren als ${d}` | `${bd} can be halved more often than ${d}` |
-  | `preferredOrder` | `${bd} geht vor ${d}` | `${bd} ranks above ${d}` |
-  | `doubleOverBull` | `Ein Doppel ist besser als das Bull` | `A double is better than the bull` |
-  | `lowerLeave` | `Beide brauchen mehr als einen Dart, ${b} ist der niedrigere Rest` | `Both need more than one dart, ${b} is the lower score` |
-  | `moreDarts` | `Gleicher Rest, aber mehr Darts nötig` | `Same score left, but more darts needed` |
-  | `triples` | `Gleicher Rest, aber mehr Triples nötig` | `Same score left, but more trebles needed` |
-  | `onTwenty` | `Gleicher Rest, aber weniger Darts auf die 20` | `Same score left, but fewer darts at the 20` |
-  | `equal` | `Beide Stellwürfe sind gleich gut` | `Both setup shots are equally good` |
-  | `bigFields` | `Stellwürfe gehen über Single und Triple, nicht über Doppel oder Bull` | `Setup shots go at singles and trebles, not doubles or bull` |
+  | Grund             | de                                                                     | en                                                           |
+  | ----------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
+  | `fewerDarts`      | `${l} braucht noch zwei Darts, ${b} nur einen`                         | `${l} still needs two darts, ${b} only one`                  |
+  | `noTwoDartFinish` | `${l} ist mit zwei Darts nicht zu checken`                             | `${l} cannot be checked out with two darts`                  |
+  | `preferred`       | `${bd} ist ein bevorzugtes Doppel, ${d} nicht`                         | `${bd} is a preferred double, ${d} is not`                   |
+  | `halvings`        | `${bd} lässt sich öfter halbieren als ${d}`                            | `${bd} can be halved more often than ${d}`                   |
+  | `preferredOrder`  | `${bd} geht vor ${d}`                                                  | `${bd} ranks above ${d}`                                     |
+  | `doubleOverBull`  | `Ein Doppel ist besser als das Bull`                                   | `A double is better than the bull`                           |
+  | `lowerLeave`      | `Beide brauchen mehr als einen Dart, ${b} ist der niedrigere Rest`     | `Both need more than one dart, ${b} is the lower score`      |
+  | `moreDarts`       | `Gleicher Rest, aber mehr Darts nötig`                                 | `Same score left, but more darts needed`                     |
+  | `triples`         | `Gleicher Rest, aber mehr Triples nötig`                               | `Same score left, but more trebles needed`                   |
+  | `onTwenty`        | `Gleicher Rest, aber weniger Darts auf die 20`                         | `Same score left, but fewer darts at the 20`                 |
+  | `equal`           | `Beide Stellwürfe sind gleich gut`                                     | `Both setup shots are equally good`                          |
+  | `bigFields`       | `Stellwürfe gehen über Single und Triple, nicht über Doppel oder Bull` | `Setup shots go at singles and trebles, not doubles or bull` |
 
   `en.ts` schreibt „Treble“ und „left“, die Texte oben folgen dem.
 
 - [ ] **Step 1: Failing Tests** in `judge.test.ts`. Die zwei vorhandenen Erwartungen `{ code: 'setupOther' }` für `m-125-1` und `t-125` auf `.code` umstellen. Neu:
 
   ```ts
-  const setup = (rest: number, maxDarts: 1 | 2 | 3, ...throws: string[]): Check => ({ kind: 'setup', rest, maxDarts, throws })
-  const why = (c: Check, ...d: string[]) => judge(c, darts(...d)).detail
+  const setup = (rest: number, maxDarts: 1 | 2 | 3, ...throws: string[]): Check => ({
+    kind: "setup",
+    rest,
+    maxDarts,
+    throws,
+  });
+  const why = (c: Check, ...d: string[]) => judge(c, darts(...d)).detail;
 
-  it('counts the same darts in another order as right', () => {
-    expect(judge(setup(99, 2, 'T20', 'S7'), darts('S7', 'T20'))).toEqual({ code: 'setupRight' })
-  })
-  it('gives both leaves and doubles with the reason', () => {
-    expect(judge(setup(99, 2, 'T20', 'S7'), darts('S2', 'T19'))).toEqual({
-      code: 'setupOther',
-      detail: { kind: 'setupOther', leaves: 40, bestLeaves: 32, double: 'D20', bestDouble: 'D16', reason: 'halvings' },
-    })
-    expect(why(setup(99, 2, 'T20', 'S7'), 'S1')).toMatchObject({ leaves: 98, double: null })
-    expect(why(setup(99, 2, 'T20', 'S7'), 'S1', 'T16')).toMatchObject({ leaves: 50, double: 'Bull' })
-  })
+  it("counts the same darts in another order as right", () => {
+    expect(judge(setup(99, 2, "T20", "S7"), darts("S7", "T20"))).toEqual({ code: "setupRight" });
+  });
+  it("gives both leaves and doubles with the reason", () => {
+    expect(judge(setup(99, 2, "T20", "S7"), darts("S2", "T19"))).toEqual({
+      code: "setupOther",
+      detail: { kind: "setupOther", leaves: 40, bestLeaves: 32, double: "D20", bestDouble: "D16", reason: "halvings" },
+    });
+    expect(why(setup(99, 2, "T20", "S7"), "S1")).toMatchObject({ leaves: 98, double: null });
+    expect(why(setup(99, 2, "T20", "S7"), "S1", "T16")).toMatchObject({ leaves: 50, double: "Bull" });
+  });
   it.each([
-    [99, ['T20', 'S7'], ['S1'], 'fewerDarts'],
-    [102, ['T20', 'S10'], ['S1', 'S2'], 'noTwoDartFinish'],
-    [99, ['T20', 'S7'], ['S1', 'T16'], 'preferred'],
-    [114, ['T20', 'S14'], ['T20', 'T10'], 'preferredOrder'],   // 24 statt 40
-    [155, ['T20', 'T19'], ['T15', 'T20'], 'doubleOverBull'],
-    [159, ['T20', 'T20'], ['S1', 'T16'], 'lowerLeave'],
-    [115, ['T20', 'S15'], ['T5', 'T20'], 'triples'],
-    [99, ['T20', 'S7'], ['S10', 'T19'], 'onTwenty'],
-    [103, ['T20', 'S11'], ['S20', 'T17'], 'equal'],
-    [114, ['T20', 'S14'], ['D11', 'T20'], 'bigFields'],        // Eingabe lässt 32, Empfehlung 40
-    [99, ['T20', 'S7'], ['S17', 'Bull'], 'bigFields'],         // gleicher Rest, ein Triple weniger
-  ] as const)('rest %i: %j entered as %j is %s', (rest, best, entered, reason) => {
-    expect(why(setup(rest, 2, ...best), ...entered)).toMatchObject({ reason })
-  })
+    [99, ["T20", "S7"], ["S1"], "fewerDarts"],
+    [102, ["T20", "S10"], ["S1", "S2"], "noTwoDartFinish"],
+    [99, ["T20", "S7"], ["S1", "T16"], "preferred"],
+    [114, ["T20", "S14"], ["T20", "T10"], "preferredOrder"], // 24 statt 40
+    [155, ["T20", "T19"], ["T15", "T20"], "doubleOverBull"],
+    [159, ["T20", "T20"], ["S1", "T16"], "lowerLeave"],
+    [115, ["T20", "S15"], ["T5", "T20"], "triples"],
+    [99, ["T20", "S7"], ["S10", "T19"], "onTwenty"],
+    [103, ["T20", "S11"], ["S20", "T17"], "equal"],
+    [114, ["T20", "S14"], ["D11", "T20"], "bigFields"], // Eingabe lässt 32, Empfehlung 40
+    [99, ["T20", "S7"], ["S17", "Bull"], "bigFields"], // gleicher Rest, ein Triple weniger
+  ] as const)("rest %i: %j entered as %j is %s", (rest, best, entered, reason) => {
+    expect(why(setup(rest, 2, ...best), ...entered)).toMatchObject({ reason });
+  });
   ```
 
   Dazu die Durchzählung, ein Test über alle Karten aus `CARDS` mit `checkFor(card).kind === 'setup'`, je Rest und Dartzahl einmal. Eingaben sind alle Mengen aus 1 bis `maxDarts` Feldern aus S1–S20, D1–D20, T1–T20, 25 und Bull, ohne Rücksicht auf die Reihenfolge. Das sind rund 2,6 Millionen Eingaben. Der Test sammelt Verstöße in einer Liste, prüft am Ende einmal `expect(violations).toEqual([])` und bekommt ein eigenes Zeitlimit von 30 Sekunden. Für jede Eingabe mit `code === 'setupOther'` gilt, hier als `expect` geschrieben:
 
   ```ts
-  expect(detail.kind).toBe('setupOther')
-  const r = compareSetups(entered, best)
-  const usesBig = enteredDarts.some((d) => d.ring === 'D' || d.n === 25)
-  if (r.order <= 0) expect(detail.reason).toBe(usesBig ? 'bigFields' : 'equal')
-  if (!usesBig) expect(r.order).toBeGreaterThan(0)       // ohne Doppel und Bull schlägt nichts die Empfehlung
-  expect(r.by).not.toBe('darts')                          // entscheidet bei den heutigen Karten nie
-  if (r.order > 0 && r.by !== 'fields') expect(['equal', 'bigFields']).not.toContain(detail.reason)
-  if (r.by === 'leave') expect(leaveTier(detail.leaves)).toBe(2)
-  if (['halvings', 'preferred', 'preferredOrder'].includes(detail.reason)) expect(detail.double && detail.bestDouble).toBeTruthy()
+  expect(detail.kind).toBe("setupOther");
+  const r = compareSetups(entered, best);
+  const usesBig = enteredDarts.some((d) => d.ring === "D" || d.n === 25);
+  if (r.order <= 0) expect(detail.reason).toBe(usesBig ? "bigFields" : "equal");
+  if (!usesBig) expect(r.order).toBeGreaterThan(0); // ohne Doppel und Bull schlägt nichts die Empfehlung
+  expect(r.by).not.toBe("darts"); // entscheidet bei den heutigen Karten nie
+  if (r.order > 0 && r.by !== "fields") expect(["equal", "bigFields"]).not.toContain(detail.reason);
+  if (r.by === "leave") expect(leaveTier(detail.leaves)).toBe(2);
+  if (["halvings", "preferred", "preferredOrder"].includes(detail.reason))
+    expect(detail.double && detail.bestDouble).toBeTruthy();
   ```
 
   In `verdict.test.tsx`: Für jeden der zwölf Gründe liefern `de` und `en` aus `DICTIONARIES` über `study.verdict.detail` einen nicht leeren Text, und alle zwölf Texte einer Sprache sind verschieden. `verdictCopy` gibt für ein `setupOther` mit `detail` den Titel „Anderer Stellwurf“ und keinen `note`. Für `leavesBogey` bleibt der `note` „Lässt 159, nicht checkbar“.
@@ -204,11 +230,13 @@
 ### Task 3: Vergleich in der Auflösung
 
 **Files:**
+
 - Modify: `src/components/study/study-card.tsx` (`YourRoute`, `StudyCard`)
 - Modify: `src/i18n/dictionaries/de.ts`, `src/i18n/dictionaries/en.ts` (`study.result`)
 - Test: `src/components/study/study-card.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `VerdictDetail` der Art `setupOther` und `study.verdict.detail` aus Task 2.
 - Produces: `study.result.leaves: (leaves: number, double: string | null) => string`
   - de: `Rest 40 (D20)`, ohne Doppel `Rest 98`

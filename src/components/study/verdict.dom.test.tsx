@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { I18nProvider } from "@/i18n/client";
 import type { VerdictCode } from "@/lib/darts/judge";
 import { VerdictLine } from "./verdict";
-import { I18nProvider } from "@/i18n/client";
+
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.
 function wrapper({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale="de">{children}</I18nProvider>;

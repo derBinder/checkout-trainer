@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
 import { EndHeading } from "@/components/study/end-heading";
 import { EndScreen } from "@/components/study/study-parts";
 import { TAP_GUARD_MS } from "@/components/study/study-state";
+import { Button } from "@/components/ui/button";
 import { useDictionary } from "@/i18n/client";
 
 /** Ende einer Übungsrunde, wie das Ende der Lernsitzung: Ergebnis, neue Runde oder fertig. */

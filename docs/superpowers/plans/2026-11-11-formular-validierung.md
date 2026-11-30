@@ -24,18 +24,18 @@
 
 Texte (wörtlich):
 
-| Fall | Text |
-|---|---|
-| Name leer | `Bitte gib einen Namen ein.` |
-| E-Mail leer | `Bitte gib deine E-Mail-Adresse ein.` |
-| E-Mail-Format | `Das ist keine gültige E-Mail-Adresse, zum Beispiel name@beispiel.de.` |
-| Passwort leer | `Bitte gib ein Passwort ein.` |
-| Neues Passwort zu kurz | `Das Passwort braucht mindestens 10 Zeichen.` |
-| Neues Passwort zu lang | `Das Passwort darf höchstens 128 Zeichen haben.` |
-| Aktuelles Passwort leer | `Bitte gib dein aktuelles Passwort ein.` |
-| Neue Karten pro Tag | `Gib eine ganze Zahl von 0 bis 50 ein.` |
-| Stärke-Hinweis unter 10 Zeichen | `Noch N Zeichen bis zum Minimum.` (bei N = 1: `Noch 1 Zeichen bis zum Minimum.`) |
-| Stärke-Hinweis ab 10 Zeichen, nicht „Stark" | `Länger oder gemischter wird stärker.` |
+| Fall                                        | Text                                                                             |
+| ------------------------------------------- | -------------------------------------------------------------------------------- |
+| Name leer                                   | `Bitte gib einen Namen ein.`                                                     |
+| E-Mail leer                                 | `Bitte gib deine E-Mail-Adresse ein.`                                            |
+| E-Mail-Format                               | `Das ist keine gültige E-Mail-Adresse, zum Beispiel name@beispiel.de.`           |
+| Passwort leer                               | `Bitte gib ein Passwort ein.`                                                    |
+| Neues Passwort zu kurz                      | `Das Passwort braucht mindestens 10 Zeichen.`                                    |
+| Neues Passwort zu lang                      | `Das Passwort darf höchstens 128 Zeichen haben.`                                 |
+| Aktuelles Passwort leer                     | `Bitte gib dein aktuelles Passwort ein.`                                         |
+| Neue Karten pro Tag                         | `Gib eine ganze Zahl von 0 bis 50 ein.`                                          |
+| Stärke-Hinweis unter 10 Zeichen             | `Noch N Zeichen bis zum Minimum.` (bei N = 1: `Noch 1 Zeichen bis zum Minimum.`) |
+| Stärke-Hinweis ab 10 Zeichen, nicht „Stark" | `Länger oder gemischter wird stärker.`                                           |
 
 ## Review Focus
 
@@ -61,11 +61,13 @@ src/components/form/password-strength.tsx Balken, Stufe, Hinweis
 ### Task 1: Regeln und Passwortstärke (reine Logik)
 
 **Files:**
+
 - Create: `src/lib/validation/schemas.ts`, `src/lib/validation/password-strength.ts`, `src/lib/validation/field-errors.ts`
 - Modify: `package.json` (zod als direkte Abhängigkeit), `src/app/(app)/einstellungen/set-new-per-day.ts`, `src/app/(app)/verwaltung/admin-users.ts`
 - Test: je eine `.test.ts` neben den drei neuen Dateien; bestehende Tests der beiden geänderten Dateien bleiben grün
 
 **Interfaces:**
+
 - Produces:
   ```ts
   // schemas.ts (nur zod/mini, keine Server-Importe)
@@ -96,65 +98,67 @@ src/components/form/password-strength.tsx Balken, Stufe, Hinweis
 
 ```ts
 // schemas.test.ts
-expect(validateField(nameSchema, '')).toBe('Bitte gib einen Namen ein.')
-expect(validateField(nameSchema, '   ')).toBe('Bitte gib einen Namen ein.')
-expect(validateField(nameSchema, 'Felix')).toBeNull()
-expect(validateField(emailSchema, '')).toBe('Bitte gib deine E-Mail-Adresse ein.')
-expect(validateField(emailSchema, '   ')).toBe('Bitte gib deine E-Mail-Adresse ein.')
-for (const bad of ['abc', 'a@b', 'a@b.', '@b.de', 'a b@c.de', 'a@b..de'])
-  expect(validateField(emailSchema, bad)).toBe('Das ist keine gültige E-Mail-Adresse, zum Beispiel name@beispiel.de.')
-for (const good of ['name@beispiel.de', '  name@beispiel.de  ', 'a.b+c@sub.example.org'])
-  expect(validateField(emailSchema, good)).toBeNull()
-expect(validateField(passwordRequiredSchema, '')).toBe('Bitte gib ein Passwort ein.')
-expect(validateField(passwordRequiredSchema, 'x')).toBeNull()
-expect(validateField(currentPasswordSchema, '')).toBe('Bitte gib dein aktuelles Passwort ein.')
-expect(validateField(newPasswordSchema, '')).toBe('Bitte gib ein Passwort ein.')
-expect(validateField(newPasswordSchema, 'a'.repeat(9))).toBe('Das Passwort braucht mindestens 10 Zeichen.')
-expect(validateField(newPasswordSchema, 'a'.repeat(10))).toBeNull()
-expect(validateField(newPasswordSchema, ' '.repeat(10))).toBeNull()          // Passwörter werden nicht getrimmt
-expect(validateField(newPasswordSchema, 'a'.repeat(128))).toBeNull()
-expect(validateField(newPasswordSchema, 'a'.repeat(129))).toBe('Das Passwort darf höchstens 128 Zeichen haben.')
-for (const bad of ['', 'abc', '2.5', '-1', '51', 51, -1, 2.5, Number.NaN, null, undefined])
-  expect(validateField(newPerDaySchema, bad)).toBe('Gib eine ganze Zahl von 0 bis 50 ein.')
-for (const good of [0, 10, 50, '0', '10', ' 50 '])
-  expect(validateField(newPerDaySchema, good)).toBeNull()
-expect(validateField(nameSchema, 123)).not.toBeNull()                         // falscher Typ ist nie gültig
+expect(validateField(nameSchema, "")).toBe("Bitte gib einen Namen ein.");
+expect(validateField(nameSchema, "   ")).toBe("Bitte gib einen Namen ein.");
+expect(validateField(nameSchema, "Felix")).toBeNull();
+expect(validateField(emailSchema, "")).toBe("Bitte gib deine E-Mail-Adresse ein.");
+expect(validateField(emailSchema, "   ")).toBe("Bitte gib deine E-Mail-Adresse ein.");
+for (const bad of ["abc", "a@b", "a@b.", "@b.de", "a b@c.de", "a@b..de"])
+  expect(validateField(emailSchema, bad)).toBe("Das ist keine gültige E-Mail-Adresse, zum Beispiel name@beispiel.de.");
+for (const good of ["name@beispiel.de", "  name@beispiel.de  ", "a.b+c@sub.example.org"])
+  expect(validateField(emailSchema, good)).toBeNull();
+expect(validateField(passwordRequiredSchema, "")).toBe("Bitte gib ein Passwort ein.");
+expect(validateField(passwordRequiredSchema, "x")).toBeNull();
+expect(validateField(currentPasswordSchema, "")).toBe("Bitte gib dein aktuelles Passwort ein.");
+expect(validateField(newPasswordSchema, "")).toBe("Bitte gib ein Passwort ein.");
+expect(validateField(newPasswordSchema, "a".repeat(9))).toBe("Das Passwort braucht mindestens 10 Zeichen.");
+expect(validateField(newPasswordSchema, "a".repeat(10))).toBeNull();
+expect(validateField(newPasswordSchema, " ".repeat(10))).toBeNull(); // Passwörter werden nicht getrimmt
+expect(validateField(newPasswordSchema, "a".repeat(128))).toBeNull();
+expect(validateField(newPasswordSchema, "a".repeat(129))).toBe("Das Passwort darf höchstens 128 Zeichen haben.");
+for (const bad of ["", "abc", "2.5", "-1", "51", 51, -1, 2.5, Number.NaN, null, undefined])
+  expect(validateField(newPerDaySchema, bad)).toBe("Gib eine ganze Zahl von 0 bis 50 ein.");
+for (const good of [0, 10, 50, "0", "10", " 50 "]) expect(validateField(newPerDaySchema, good)).toBeNull();
+expect(validateField(nameSchema, 123)).not.toBeNull(); // falscher Typ ist nie gültig
 
 // password-strength.test.ts
-expect(passwordStrength('')).toBeNull()
-expect(passwordStrength('abc')).toMatchObject({ level: 0, label: 'Schwach', percent: 25 })
-expect(passwordStrength('Aa1!Aa1!x')!.level).toBe(0)                          // 9 Zeichen: immer Schwach
-expect(passwordStrength('passwort12')!.level).toBe(0)
-expect(passwordStrength('aaaaaaaaaaaa')!.level).toBe(0)
-expect(passwordStrength('kurzeswort')!.level).toBeLessThanOrEqual(1)
-expect(passwordStrength('Triple20-und-Bull!')).toMatchObject({ level: 3, label: 'Stark', percent: 100 })
-expect(passwordStrength('vier zufällige wörter hier')!.level).toBeGreaterThanOrEqual(2)
-for (const odd of ['ä'.repeat(128), 'x'.repeat(128), '🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯', ' '.repeat(40)])
-  expect(() => passwordStrength(odd)).not.toThrow()
+expect(passwordStrength("")).toBeNull();
+expect(passwordStrength("abc")).toMatchObject({ level: 0, label: "Schwach", percent: 25 });
+expect(passwordStrength("Aa1!Aa1!x")!.level).toBe(0); // 9 Zeichen: immer Schwach
+expect(passwordStrength("passwort12")!.level).toBe(0);
+expect(passwordStrength("aaaaaaaaaaaa")!.level).toBe(0);
+expect(passwordStrength("kurzeswort")!.level).toBeLessThanOrEqual(1);
+expect(passwordStrength("Triple20-und-Bull!")).toMatchObject({ level: 3, label: "Stark", percent: 100 });
+expect(passwordStrength("vier zufällige wörter hier")!.level).toBeGreaterThanOrEqual(2);
+for (const odd of ["ä".repeat(128), "x".repeat(128), "🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯", " ".repeat(40)])
+  expect(() => passwordStrength(odd)).not.toThrow();
 // längeres Passwort mit denselben Zeichen ist nie schwächer
-let prev = -1
-for (const p of ['Kx7!mqz2Wp', 'Kx7!mqz2Wp4r', 'Kx7!mqz2Wp4rTy9', 'Kx7!mqz2Wp4rTy9#bn']) {
-  const level = passwordStrength(p)!.level; expect(level).toBeGreaterThanOrEqual(prev); prev = level
+let prev = -1;
+for (const p of ["Kx7!mqz2Wp", "Kx7!mqz2Wp4r", "Kx7!mqz2Wp4rTy9", "Kx7!mqz2Wp4rTy9#bn"]) {
+  const level = passwordStrength(p)!.level;
+  expect(level).toBeGreaterThanOrEqual(prev);
+  prev = level;
 }
-expect(strengthHint('')).toBe('')
-expect(strengthHint('abc')).toBe('Noch 7 Zeichen bis zum Minimum.')
-expect(strengthHint('abcdefghi')).toBe('Noch 1 Zeichen bis zum Minimum.')
-expect(strengthHint('kurzeswort')).toBe('Länger oder gemischter wird stärker.')
-expect(strengthHint('Triple20-und-Bull!')).toBe('')
+expect(strengthHint("")).toBe("");
+expect(strengthHint("abc")).toBe("Noch 7 Zeichen bis zum Minimum.");
+expect(strengthHint("abcdefghi")).toBe("Noch 1 Zeichen bis zum Minimum.");
+expect(strengthHint("kurzeswort")).toBe("Länger oder gemischter wird stärker.");
+expect(strengthHint("Triple20-und-Bull!")).toBe("");
 
 // field-errors.test.ts
-let s = initialFieldErrors
-s = fieldErrorsReducer(s, { type: 'change', name: 'email', error: 'x' })
-expect(s).toEqual(initialFieldErrors)                                          // unberührt: kein Hinweis beim Tippen
-s = fieldErrorsReducer(s, { type: 'blur', name: 'email', error: 'x' })
-expect(s.errors.email).toBe('x'); expect(s.touched.email).toBe(true)
-s = fieldErrorsReducer(s, { type: 'change', name: 'email', error: null })
-expect(s.errors.email).toBeNull()                                              // Korrektur räumt sofort auf
-s = fieldErrorsReducer(s, { type: 'submit', errors: { name: 'n', email: null, password: 'p' } })
-expect(s.touched).toEqual({ name: true, email: true, password: true })
-expect(firstInvalid(['name', 'email', 'password'], s.errors)).toBe('name')
-expect(firstInvalid(['email'], { email: null })).toBeNull()
-expect(fieldErrorsReducer(s, { type: 'reset' })).toEqual(initialFieldErrors)
+let s = initialFieldErrors;
+s = fieldErrorsReducer(s, { type: "change", name: "email", error: "x" });
+expect(s).toEqual(initialFieldErrors); // unberührt: kein Hinweis beim Tippen
+s = fieldErrorsReducer(s, { type: "blur", name: "email", error: "x" });
+expect(s.errors.email).toBe("x");
+expect(s.touched.email).toBe(true);
+s = fieldErrorsReducer(s, { type: "change", name: "email", error: null });
+expect(s.errors.email).toBeNull(); // Korrektur räumt sofort auf
+s = fieldErrorsReducer(s, { type: "submit", errors: { name: "n", email: null, password: "p" } });
+expect(s.touched).toEqual({ name: true, email: true, password: true });
+expect(firstInvalid(["name", "email", "password"], s.errors)).toBe("name");
+expect(firstInvalid(["email"], { email: null })).toBeNull();
+expect(fieldErrorsReducer(s, { type: "reset" })).toEqual(initialFieldErrors);
 ```
 
 - [ ] **Step 2:** `npx vitest run src/lib/validation`. Erwartet: FAIL (Module fehlen).
@@ -166,11 +170,13 @@ expect(fieldErrorsReducer(s, { type: 'reset' })).toEqual(initialFieldErrors)
 ### Task 2: Formulare, Stärke-Balken, Auge-Icon
 
 **Files:**
+
 - Create: `src/components/form/use-field-errors.ts`, `src/components/form/password-input.tsx`, `src/components/form/password-strength.tsx`, `src/components/form/form-values.ts`
 - Modify: `src/app/globals.css` (vier Stärke-Tokens), `src/components/auth/register-form.tsx`, `src/components/auth/login-form.tsx`, `src/components/settings/change-password-form.tsx`, `src/components/settings/delete-account.tsx`, `src/components/settings/new-per-day-form.tsx`, `src/components/admin/user-actions.tsx`
 - Test: `src/components/form/form-values.test.ts`
 
 **Interfaces:**
+
 - Consumes: alles aus Task 1; `Field`, `FieldLabel`, `FieldDescription`, `FieldError` aus `src/components/ui/field.tsx`; `Input`.
 - Produces:
   ```ts
@@ -197,19 +203,27 @@ expect(fieldErrorsReducer(s, { type: 'reset' })).toEqual(initialFieldErrors)
 
 ```ts
 // form-values.test.ts
-const fields = [{ name: 'name', schema: nameSchema }, { name: 'email', schema: emailSchema }, { name: 'password', schema: newPasswordSchema }]
-expect(validateValues(fields, { name: '', email: 'abc', password: 'kurz' })).toEqual({
-  name: 'Bitte gib einen Namen ein.',
-  email: 'Das ist keine gültige E-Mail-Adresse, zum Beispiel name@beispiel.de.',
-  password: 'Das Passwort braucht mindestens 10 Zeichen.',
-})
-expect(validateValues(fields, { name: 'Felix', email: 'a@b.de', password: 'a'.repeat(10) })).toEqual({ name: null, email: null, password: null })
+const fields = [
+  { name: "name", schema: nameSchema },
+  { name: "email", schema: emailSchema },
+  { name: "password", schema: newPasswordSchema },
+];
+expect(validateValues(fields, { name: "", email: "abc", password: "kurz" })).toEqual({
+  name: "Bitte gib einen Namen ein.",
+  email: "Das ist keine gültige E-Mail-Adresse, zum Beispiel name@beispiel.de.",
+  password: "Das Passwort braucht mindestens 10 Zeichen.",
+});
+expect(validateValues(fields, { name: "Felix", email: "a@b.de", password: "a".repeat(10) })).toEqual({
+  name: null,
+  email: null,
+  password: null,
+});
 // fehlende Schlüssel (Feld nicht im Formular oder Autofill ohne Ereignis) zählen als leer
 expect(validateValues(fields, {})).toEqual({
-  name: 'Bitte gib einen Namen ein.',
-  email: 'Bitte gib deine E-Mail-Adresse ein.',
-  password: 'Bitte gib ein Passwort ein.',
-})
+  name: "Bitte gib einen Namen ein.",
+  email: "Bitte gib deine E-Mail-Adresse ein.",
+  password: "Bitte gib ein Passwort ein.",
+});
 ```
 
 - [ ] **Step 2:** `npx vitest run src/components/form`. Erwartet: FAIL.
@@ -221,7 +235,7 @@ expect(validateValues(fields, {})).toEqual({
   - Konto löschen: Passwort (`currentPasswordSchema`, `PasswordInput`).
   - Neue Karten pro Tag: `newPerDaySchema`; die bisherige eigene Bereichsprüfung entfällt.
   - Verwaltung, Passwort setzen: `newPasswordSchema`, `PasswordInput`, `PasswordStrength`.
-  Die bestehende Meldung unter dem Formular für Serverfehler bleibt, wie sie ist. Die E-Mail wird getrimmt gesendet (`normalizeEmail`).
+    Die bestehende Meldung unter dem Formular für Serverfehler bleibt, wie sie ist. Die E-Mail wird getrimmt gesendet (`normalizeEmail`).
 - [ ] **Step 5:** `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`. Erwartet: alles grün. Danach prüfen und im Bericht angeben, um wie viel das Client-Skript der Seiten `/registrieren` und `/anmelden` gewachsen ist (Dateigrößen unter `.next/static` vor und nach der Änderung) und dass nur `zod/mini` im Client landet.
 - [ ] **Step 6:** Im Browser prüfen, 375 px und 1280 px, hell und dunkel, mit einem selbst angelegten lokalen Testkonto: Registrieren (leer abschicken, „abc" als E-Mail und Feld verlassen, Korrektur räumt den Hinweis weg, Balken durch alle vier Stufen, Auge-Knopf), Anmelden (leer abschicken, falsche Zugangsdaten zeigen weiter die Servermeldung), Einstellungen (Karten pro Tag mit „abc" und „51", Passwort ändern mit falschem aktuellem Passwort), Tastaturbedienung und sichtbarer Fokus. Kein horizontales Scrollen.
 - [ ] **Step 7:** Commit `feat: field validation, password strength bar and show-password toggle`.

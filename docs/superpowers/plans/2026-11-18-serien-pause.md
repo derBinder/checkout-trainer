@@ -36,16 +36,19 @@
 ### Task 1: Zählregel mit Pause
 
 **Files:**
+
 - Modify: `src/lib/stats.ts` (Typ `Stats.streak`, `streakOf`)
 - Modify: `src/components/today/today-data.tsx`, `src/components/stats/stats-data.tsx` (nur `streak` → `streak.days` an `StreakChip`, damit Typecheck grün bleibt)
 - Test: `src/lib/stats.test.ts`
 
 **Interfaces:**
+
 - Produces: `export type Streak = { days: number; paused: boolean }`; `Stats.streak: Streak`. `paused` ist nur `true`, wenn heute und gestern keine Bewertung haben und gestern überbrückt wird; sonst `false`. Bei `days === 0` ist `paused` immer `false`.
 
 - [ ] **Step 1: Bestehende Serien-Tests umstellen und neue schreiben** (in `src/lib/stats.test.ts`, Helfer `daysAgo`, `now = 2026-11-11T10:00:00Z` vorhanden; Hilfsfunktion `logsOn(...ns: number[])` anlegen, die je `n` eine Bewertung `r-2`/3 bei `daysAgo(n)` erzeugt)
 
 Bestehende Erwartungen `streak` → `streak.days` bzw. `toEqual({ days, paused })`. Zwei bestehende Tests ändern ihre Bedeutung:
+
 - „counts today and stops at a gap“ (Bewertungen an Tag 0, 0, 1, 3): Die Lücke an Tag 2 wird jetzt überbrückt. Die Bewertungen auf Tag 0, 0, 1, 4 ändern (zwei Fehltage), dann bleibt 2.
 - „has no streak when the last rating was the day before yesterday“: Wird durch „pauses the streak …“ ersetzt.
 
@@ -94,12 +97,18 @@ Rückwärts von heute. Ohne Bewertung heute beginnt die Zählung gestern (wie bi
 
 ```ts
 let day = days.has(dayKey(now)) ? now : previousDay(now);
-let count = 0, sinceBridge = Infinity, paused = false, first = true;
+let count = 0,
+  sinceBridge = Infinity,
+  paused = false,
+  first = true;
 while (true) {
   if (days.has(dayKey(day))) count++;
-  else if (sinceBridge >= 7 && days.has(dayKey(previousDay(day)))) { sinceBridge = 0; paused = first; }
-  else break;
-  sinceBridge++; first = false;
+  else if (sinceBridge >= 7 && days.has(dayKey(previousDay(day)))) {
+    sinceBridge = 0;
+    paused = first;
+  } else break;
+  sinceBridge++;
+  first = false;
   day = previousDay(day);
 }
 return { days: count, paused: paused && count > 0 };
@@ -126,27 +135,35 @@ git commit -m "feat: streak survives one missed day per week"
 ### Task 2: Pause anzeigen
 
 **Files:**
+
 - Modify: `src/i18n/dictionaries/de.ts`, `src/i18n/dictionaries/en.ts`, `src/i18n/dictionaries/dictionaries.test.ts`
 - Modify: `src/components/streak-chip.tsx`, `src/components/streak-chip.test.tsx`
 - Modify: `src/components/today/today-data.tsx`, `src/components/today/today-data.test.tsx`
 - Modify: `src/components/stats/stats-data.tsx`, `src/components/stats/stats-data.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `Streak` und `Stats.streak` aus Task 1.
 - Produces: Wörterbuch `streak.pausedLabel: (n: number) => string` und `today.streakPaused: string`; `StreakChip({ streak }: { streak: Streak })`.
 
 - [ ] **Step 1: Failing Tests schreiben**
 
 `dictionaries.test.ts`:
+
 ```ts
-expect([de.streak.pausedLabel(1), de.streak.pausedLabel(5)]).toEqual(["1 Tag Serie · pausiert", "5 Tage Serie · pausiert"]);
+expect([de.streak.pausedLabel(1), de.streak.pausedLabel(5)]).toEqual([
+  "1 Tag Serie · pausiert",
+  "5 Tage Serie · pausiert",
+]);
 expect(en.streak.pausedLabel(5)).toBe("5-day streak · paused");
 ```
 
 `streak-chip.test.tsx`: Bestehende Tests auf `streak={{ days: n, paused: false }}` umstellen, neu:
+
 - „zeigt die pausierte Serie“: `{ days: 1, paused: true }` → Text `1 Tag Serie · pausiert`; Englisch `{ days: 5, paused: true }` → `5-day streak · paused`.
 
 `today-data.test.tsx` (feste Zeit wie im bestehenden `TodayStreak`-Test, `2026-11-12T11:00:00Z`, Bewertungen vor 2 und 3 Tagen):
+
 - `TodayStreak` zeigt `2 Tage Serie · pausiert`.
 - `TodayOverview` zeigt den deutschen Hinweis (wörtlich aus den Global Constraints).
 - Mit Bewertungen heute und gestern zeigt `TodayOverview` den Hinweis nicht (`queryByText(...)` ist `null`).

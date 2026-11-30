@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { createTestDb } from "../db/test-db";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "../db";
 import { account, session, user } from "../db/schema";
 import type { UserStatus } from "../db/schema";
+import { createTestDb } from "../db/test-db";
 import { AUTH_ERRORS, MAX_PENDING_USERS } from "./constants";
 import { createAuth, seedAdmin } from "./index";
 
@@ -73,9 +73,7 @@ describe("Registrierung", () => {
   });
 
   it("ignoriert status und role aus dem Anfragekörper", async () => {
-    await signUp("b@example.test", { status: "active", role: "admin", newPerDay: 99 }).catch(
-      () => undefined,
-    );
+    await signUp("b@example.test", { status: "active", role: "admin", newPerDay: 99 }).catch(() => undefined);
     const row = await userRow("b@example.test");
     // Entweder abgelehnt (kein Nutzer) oder mit sicheren Werten angelegt.
     if (row) {
@@ -170,9 +168,7 @@ describe("Selbstbedienung durch angemeldete Nutzer", () => {
     await signUp("g@example.test");
     const headers = await sessionHeaders("g@example.test");
     for (const body of [{ status: "active" }, { role: "admin" }, { newPerDay: 500 }]) {
-      await auth.api
-        .updateUser({ body: body as never, headers })
-        .catch(() => undefined);
+      await auth.api.updateUser({ body: body as never, headers }).catch(() => undefined);
     }
     const row = await userRow("g@example.test");
     expect(row.status).toBe("pending");
@@ -239,9 +235,7 @@ describe("seedAdmin", () => {
   it("der Betreiber kann sein Konto nicht löschen", async () => {
     await seedAdmin(auth, OPERATOR, "startpasswort-123");
     const headers = await sessionHeaders(OPERATOR, "startpasswort-123");
-    await expect(
-      auth.api.deleteUser({ body: { password: "startpasswort-123" }, headers }),
-    ).rejects.toThrow();
+    await expect(auth.api.deleteUser({ body: { password: "startpasswort-123" }, headers })).rejects.toThrow();
     expect(await userRow(OPERATOR)).toBeDefined();
   });
 
@@ -340,18 +334,14 @@ describe("gesperrte Nutzer", () => {
     expect(res.status).toBe(403);
     const body = (await res.json()) as { message?: string };
     expect(body.message).toBe(AUTH_ERRORS.blocked);
-    expect(
-      res.headers.getSetCookie().filter((c) => c.includes("session_token=") && !/max-age=0/i.test(c)),
-    ).toEqual([]);
+    expect(res.headers.getSetCookie().filter((c) => c.includes("session_token=") && !/max-age=0/i.test(c))).toEqual([]);
     expect(await db.select().from(session).where(eq(session.userId, id))).toEqual([]);
   });
 
   it("können sich nicht anmelden", async () => {
     await signUp("l@example.test");
     await db.update(user).set({ status: "blocked" }).where(eq(user.email, "l@example.test"));
-    await expect(
-      auth.api.signInEmail({ body: { email: "l@example.test", password: PASSWORD } }),
-    ).rejects.toThrow();
+    await expect(auth.api.signInEmail({ body: { email: "l@example.test", password: PASSWORD } })).rejects.toThrow();
   });
 
   it("zeigen mit bestehender Sitzung den aktuellen Status aus der Datenbank", async () => {
@@ -401,9 +391,7 @@ describe("Admin-Endpunkte", () => {
   });
 
   it("gibt es auch als GET und für Unangemeldete nicht", async () => {
-    const res = await auth.handler(
-      new Request("http://localhost:3000/api/auth/admin/list-users", { method: "GET" }),
-    );
+    const res = await auth.handler(new Request("http://localhost:3000/api/auth/admin/list-users", { method: "GET" }));
     expect(res.status).toBe(404);
     const anon = await post("/admin/create-user", {
       email: "anon@example.test",

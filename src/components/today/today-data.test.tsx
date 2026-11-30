@@ -2,8 +2,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { State } from "ts-fsrs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { db } from "@/lib/db";
 import { I18nProvider } from "@/i18n/client";
+import { db } from "@/lib/db";
 import { dayKey } from "@/lib/time";
 
 // Die Komponenten lesen die Sprache aus dem I18nProvider des Root-Layouts.

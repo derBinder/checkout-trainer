@@ -1,10 +1,10 @@
 "use client";
 
 import { useReducer, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { SessionScreen, type SessionCard } from "@/components/study/session-screen";
 import { StudyCloseButton } from "@/components/study/study-close-link";
 import { initStudy, studyReducer } from "@/components/study/study-state";
+import { Button } from "@/components/ui/button";
 import { useDictionary } from "@/i18n/client";
 import type { Answer } from "@/lib/darts/judge";
 import { PracticeEnd } from "./practice-end";
@@ -38,7 +38,12 @@ export function PracticeRoutesRound({
 
   if (!current) {
     return (
-      <PracticeEnd title={t.roundDone} result={t.cardsPracticed(session.done)} onClose={onClose} onRestart={onRestart} />
+      <PracticeEnd
+        title={t.roundDone}
+        result={t.cardsPracticed(session.done)}
+        onClose={onClose}
+        onRestart={onRestart}
+      />
     );
   }
 
