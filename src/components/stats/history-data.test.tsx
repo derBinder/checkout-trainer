@@ -63,7 +63,9 @@ describe("StatsHistory", () => {
     queries.loadHistoryData.mockResolvedValue({ logs: [], streakDays: [] });
     render(await StatsHistory(), { wrapper: wrapperFor("de") });
     expect(
-      screen.getByText("In den letzten 30 Tagen hast du nichts gelernt. Starte unter „Heute“ mit „Lernen“."),
+      screen.getByText(
+        "In den letzten 30 Tagen hast du nichts gelernt. Lerne unter „Heute“, dann füllt sich der Verlauf.",
+      ),
     ).toBeTruthy();
     expect(screen.queryByRole("figure")).toBeNull();
     expect(screen.queryByRole("list")).toBeNull();
@@ -84,7 +86,9 @@ describe("StatsHistory ohne Bewertung auf Englisch", () => {
     request.lang = "en";
     queries.loadHistoryData.mockResolvedValue({ logs: [], streakDays: [] });
     render(await StatsHistory(), { wrapper: wrapperFor("en") });
-    expect(screen.getByText("You haven't studied in the last 30 days. Start with “Study” on “Today”.")).toBeTruthy();
+    expect(
+      screen.getByText("You haven't studied in the last 30 days. Study on “Today” and your history fills up."),
+    ).toBeTruthy();
   });
 });
 
