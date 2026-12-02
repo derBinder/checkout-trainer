@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingRegion } from "@/components/loading-region";
+import { SEGMENT_BAR, SEGMENT_HEIGHT } from "@/components/segment-style";
 import { buttonShape } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDictionary } from "@/i18n/client";
@@ -13,8 +14,6 @@ import {
   PRACTICE_BODY,
   PRACTICE_SECTION,
   SectionLabel,
-  SEGMENT_BAR,
-  SEGMENT_HEIGHT,
   START_AREA,
   START_BUTTON_LAYOUT,
   STATUS_LINE,

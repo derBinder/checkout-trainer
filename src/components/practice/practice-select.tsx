@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { SEGMENT_BAR, SEGMENT_HEIGHT } from "@/components/segment-style";
 import { Button } from "@/components/ui/button";
 import { useDictionary } from "@/i18n/client";
 import {
@@ -19,8 +20,6 @@ import {
   PRACTICE_BODY,
   PRACTICE_SECTION,
   SectionLabel,
-  SEGMENT_BAR,
-  SEGMENT_HEIGHT,
   START_AREA,
   START_BUTTON_LAYOUT,
   STATUS_LINE,

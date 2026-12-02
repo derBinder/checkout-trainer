@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LEVEL_CELL, LEVEL_SAMPLE } from "@/components/level-style";
-import { SEGMENT_BAR, SEGMENT_HEIGHT } from "@/components/practice/practice-parts";
+import { SEGMENT_BAR, SEGMENT_HEIGHT } from "@/components/segment-style";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/locales";
 import { localePath, ROUTES } from "@/i18n/paths";
