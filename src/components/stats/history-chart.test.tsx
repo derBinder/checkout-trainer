@@ -53,6 +53,26 @@ describe("HistoryChart", () => {
     expect(screen.getByText("Di., 1. Dezember: keine Bewertung")).toBeTruthy();
   });
 
+  it("behält den gewählten Tag, wenn das Fenster weiterrückt", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<HistoryChart days={days} start="30. November" />, { wrapper: wrapperFor("de") });
+    await user.click(screen.getByRole("button", { name: "Di., 1. Dezember: keine Bewertung" }));
+    const next = [...days.slice(1), { day: "2026-12-03", label: "Heute, Do., 3. Dezember", counts: [0, 0, 1, 0] }];
+    rerender(<HistoryChart days={next as typeof days} start="1. Dezember" />);
+    expect(screen.getByText("Di., 1. Dezember: keine Bewertung")).toBeTruthy();
+    expect(pressed()).toEqual([screen.getByRole("button", { name: "Di., 1. Dezember: keine Bewertung" })]);
+  });
+
+  it("zeigt heute, wenn der gewählte Tag aus dem Fenster fällt", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<HistoryChart days={days} start="30. November" />, { wrapper: wrapperFor("de") });
+    await user.click(screen.getByRole("button", { name: /^Mo\., 30\. November/ }));
+    const next = [...days.slice(1), { day: "2026-12-03", label: "Heute, Do., 3. Dezember", counts: [0, 0, 1, 0] }];
+    rerender(<HistoryChart days={next as typeof days} start="1. Dezember" />);
+    expect(screen.getByText("Heute, Do., 3. Dezember: 1 Bewertung")).toBeTruthy();
+    expect(pressed()).toHaveLength(0);
+  });
+
   it("schreibt auf Englisch", () => {
     const en = [{ day: "2026-12-02", label: "Today, Wed 2 December", counts: [0, 0, 1, 0] as RatingCounts }];
     render(<HistoryChart days={en} start="2 December" />, { wrapper: wrapperFor("en") });
