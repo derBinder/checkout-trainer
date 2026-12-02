@@ -3,6 +3,7 @@
 import { LoadingRegion } from "@/components/loading-region";
 import { buttonShape } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { switchShape } from "@/components/ui/switch-shape";
 import { useDictionary } from "@/i18n/client";
 import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
 import { availableRanges } from "@/lib/practice/filter";
@@ -10,6 +11,10 @@ import { cn } from "@/lib/utils";
 import {
   CHIP,
   CHIP_GRID,
+  HARD_HINT,
+  HARD_LABEL,
+  HARD_ROW,
+  HARD_TEXT,
   PRACTICE_BODY,
   PRACTICE_SECTION,
   SectionLabel,
@@ -50,6 +55,14 @@ export function PracticeSkeleton() {
             <Skeleton key={i} className={CHIP} />
           ))}
         </div>
+      </div>
+      <div className={HARD_ROW}>
+        <div className={HARD_TEXT}>
+          <span className={HARD_LABEL}>{t.hardOnly}</span>
+          {/* Mustertext ohne Zahl, nur für die Höhe. */}
+          <Skeleton className={cn(HARD_HINT, "w-fit rounded-cell text-transparent")}>{t.hardHint(0)}</Skeleton>
+        </div>
+        <Skeleton className={cn(switchShape, "shrink-0")} />
       </div>
       <div className={START_AREA}>
         <Skeleton className={cn(STATUS_LINE, "w-fit rounded-cell text-transparent")}>{t.noRange}</Skeleton>

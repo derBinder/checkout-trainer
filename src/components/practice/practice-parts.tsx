@@ -15,6 +15,11 @@ export const SEGMENT_HEIGHT = "h-12";
 /** Chips in vier Spalten (Bereiche in zwei Reihen, Kartenart in einer). */
 export const CHIP_GRID = "grid grid-cols-4 gap-2";
 export const CHIP = "flex h-10 items-center justify-center rounded-pill px-1 text-sm font-semibold tabular-nums";
+/** Zeile „Nur schwierige Karten“: Text links, Schalter rechts, wie die Zusatzkarten in den Einstellungen. */
+export const HARD_ROW = "flex items-center justify-between gap-4";
+export const HARD_TEXT = "flex flex-col gap-1";
+export const HARD_LABEL = "text-base font-semibold";
+export const HARD_HINT = "text-sm text-muted-foreground";
 /** Statuszeile über „Los“ und der Knopf selbst (Höhe und Form von buttonVariants size xl). */
 export const START_AREA = "flex flex-col gap-3";
 export const STATUS_LINE = "text-sm text-muted-foreground";
