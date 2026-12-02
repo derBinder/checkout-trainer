@@ -161,17 +161,22 @@ Kein Review brauchen PRs, die nur schon geprüften Inhalt verschieben. Das sind 
 
 ### CI
 
-Der Workflow `CI` in `.github/workflows/ci.yml` hat den Job `check` mit `test:coverage`, `typecheck`, `lint` und `format:check`. Er läuft gezielt:
+Der Workflow `CI` in `.github/workflows/ci.yml` hat zwei Jobs, die parallel laufen:
 
-| PR                                                                                       | CI                                        | Grund                                                               |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------- |
-| `feature/*` nach `develop`                                                               | ja                                        | neuer Code                                                          |
-| `feature/*` nach `develop`, nur `docs/**` oder `*.md`                                    | nein, wegen `paths-ignore`                | Tests, Typen und Lint hängen nicht daran                            |
-| `release/*` nach `main`                                                                  | ja                                        | letzte Prüfung vor der Produktion, auch für die neue Versionsnummer |
-| `hotfix/*` nach `main`                                                                   | ja                                        | neuer Code, direkt vor der Produktion                               |
-| Rückführung `main` nach `develop`, `develop` hat keine Commits, die nicht in `main` sind | nein, der Job `scope` überspringt `check` | derselbe Stand war gerade in `main` grün                            |
-| `main` nach `develop`, `develop` ist weiter                                              | ja                                        | die Kombination mit neueren Features wurde noch nie getestet        |
-| `merge/*` nach `develop`                                                                 | ja                                        | Konfliktlösung ist neuer Inhalt                                     |
+- `check` prüft zuerst, ob `drizzle/` zu `src/lib/db/schema.ts` passt. Dazu läuft `drizzle-kit generate`, und der Schritt schlägt an, wenn er etwas erzeugen würde oder nicht "No schema changes" meldet. Verglichen wird nur das Schema mit dem letzten Snapshot. Fehlt in einer von Hand geänderten SQL-Datei eine Anweisung, fällt das nicht auf. Danach folgen `test:coverage`, `typecheck`, `lint` und `format:check`.
+- `build` führt `next build` aus und fängt so Fehler beim Vorrendern mit Cache Components vor dem Merge. Der Bau läuft ohne Datenbank mit In-Memory-PGlite. Für Better Auth setzt der Job Platzhalter für Geheimnis und Adresse.
+
+Die Jobs laufen gezielt:
+
+| PR                                                                                       | CI                                           | Grund                                                               |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------- |
+| `feature/*` nach `develop`                                                               | ja                                           | neuer Code                                                          |
+| `feature/*` nach `develop`, nur `docs/**` oder `*.md`                                    | nein, wegen `paths-ignore`                   | Tests, Typen, Lint und Bau hängen nicht daran                       |
+| `release/*` nach `main`                                                                  | ja                                           | letzte Prüfung vor der Produktion, auch für die neue Versionsnummer |
+| `hotfix/*` nach `main`                                                                   | ja                                           | neuer Code, direkt vor der Produktion                               |
+| Rückführung `main` nach `develop`, `develop` hat keine Commits, die nicht in `main` sind | nein, der Job `scope` überspringt beide Jobs | derselbe Stand war gerade in `main` grün                            |
+| `main` nach `develop`, `develop` ist weiter                                              | ja                                           | die Kombination mit neueren Features wurde noch nie getestet        |
+| `merge/*` nach `develop`                                                                 | ja                                           | Konfliktlösung ist neuer Inhalt                                     |
 
 Wo CI läuft, wird nur gemergt, wenn `gh pr checks <pr> --watch` mit Exit-Code 0 endet. Nie rot mergen. Wo CI nicht läuft, meldet `gh pr checks` keine oder übersprungene Checks. Dann ohne Warten mergen.
 
