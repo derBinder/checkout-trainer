@@ -10,6 +10,7 @@ import {
   ExtraCardsSkeleton,
   NewPerDayFieldSkeleton,
 } from "@/components/settings/settings-skeleton";
+import { StatsHistorySkeleton } from "@/components/stats/history-skeleton";
 import { StatsOverviewSkeleton } from "@/components/stats/stats-skeleton";
 import { StreakChipSkeleton } from "@/components/streak-chip";
 import { StudySkeleton } from "@/components/study/study-skeleton";
@@ -33,6 +34,7 @@ function studySkeleton(): ReactElement {
 const SKELETONS: [string, () => ReactElement][] = [
   ["Heute", () => <TodayOverviewSkeleton t={de} />],
   ["Statistik", () => <StatsOverviewSkeleton t={de.stats} />],
+  ["Verlauf", () => <StatsHistorySkeleton t={de.stats} />],
   ["Serien-Schildchen", () => <StreakChipSkeleton t={de.streak} />],
   ["Lernen", studySkeleton],
   ["Neue Karten pro Tag", () => <NewPerDayFieldSkeleton />],
