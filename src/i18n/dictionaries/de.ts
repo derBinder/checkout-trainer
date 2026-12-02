@@ -347,6 +347,10 @@ export const de = {
       total > round ? `${round} von ${total} Karten` : total === 1 ? "1 Karte" : `${total} Karten`,
     noRange: "Wähle mindestens einen Bereich.",
     noCards: "Zu dieser Auswahl gibt es keine Karten.",
+    noHardCards: "Zu dieser Auswahl gibt es keine schwierigen Karten.",
+    hardOnly: "Nur schwierige Karten",
+    hardHint: (n: number) =>
+      `${n === 0 ? "Keine Karte" : n === 1 ? "1 Karte" : `${n} Karten`} mit „Nochmal“ in den letzten 30 Tagen`,
     mathIntro: "Zehn kurze Rechnungen vor dem Checkout. Was bleibt nach drei Darts, und ist es eine Bogey-Zahl?",
     start: "Los",
     closeLabel: "Übung beenden",
