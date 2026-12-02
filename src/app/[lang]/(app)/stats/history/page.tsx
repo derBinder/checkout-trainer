@@ -26,7 +26,7 @@ export default async function StatsHistoryPage() {
         <StatsViewSwitch current="history" locale={locale} t={t.stats} />
       </div>
 
-      <Suspense fallback={<StatsHistorySkeleton t={t.stats} />}>
+      <Suspense fallback={<StatsHistorySkeleton t={t} />}>
         <StatsHistory />
       </Suspense>
     </div>
