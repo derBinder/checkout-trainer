@@ -27,7 +27,7 @@ async function schemaOf(db: Db): Promise<unknown[]> {
     where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
     order by c.relname, a.attnum`)) as { rows: unknown[] };
   const sequences = (await db.execute(sql`
-    select seqrelid::regclass::text as name, seqincrement, seqmin, seqmax, seqcycle
+    select seqrelid::regclass::text as name, seqstart, seqincrement, seqmin, seqmax, seqcycle
     from pg_sequence order by 1`)) as { rows: unknown[] };
   return [...result.rows, ...sequences.rows];
 }
@@ -87,6 +87,7 @@ describe("createTestDb", () => {
       sql`alter table "user" enable row level security`,
       sql`alter table "user" alter column name type varchar(500)`,
       sql`alter sequence review_log_id_seq increment by 10`,
+      sql`alter sequence review_log_id_seq start with 100`,
     ];
     for (const change of changes) await (await createTestDb()).execute(change);
   });
@@ -97,7 +98,7 @@ describe("createTestDb", () => {
     for (const db of all) expect(await schemaOf(db)).toEqual(expected);
   });
 
-  it("lässt einen Test eine Schreibung über sein Ende hinaus anstoßen", async () => {
+  it("behält den Zugang zu einer Datenbank über das Testende hinaus", async () => {
     endedDb = await createTestDb();
   });
 
