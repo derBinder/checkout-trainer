@@ -329,6 +329,11 @@ export const en: Dictionary = {
       total > round ? `${round} of ${total} cards` : total === 1 ? "1 card" : `${total} cards`,
     noRange: "Choose at least one range.",
     noCards: "No cards match this selection.",
+    noHardCards: "No hard cards match this selection. Widen the selection or turn off “Only hard cards”.",
+    noHardCardsAtAll: "There are no hard cards right now. Turn off “Only hard cards”.",
+    hardOnly: "Only hard cards",
+    hardHint: (n: number) =>
+      `${n === 0 ? "No card" : n === 1 ? "1 card" : `${n} cards`} rated “Again” while studying, last 30 days`,
     mathIntro: "Ten quick sums before the checkout. What is left after three darts, and is it a bogey number?",
     start: "Start",
     closeLabel: "Stop practising",

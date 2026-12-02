@@ -4,10 +4,11 @@ import { useId, useState } from "react";
 import { updateExtraCards } from "@/app/[lang]/(app)/settings/actions";
 import { FormMessage } from "@/components/form/form-message";
 import { useActionMessage } from "@/components/form/use-action-message";
+import { SWITCH_HINT, SWITCH_LABEL, SWITCH_ROW, SWITCH_TEXT } from "@/components/switch-row";
 import { Switch } from "@/components/ui/switch";
 import { useDictionary } from "@/i18n/client";
 import { EXTRA_CARD_COUNTS, EXTRA_KINDS, type ExtraCards, type ExtraKind } from "@/lib/extra-cards";
-import { EXTRA_HINT, EXTRA_LABEL, EXTRA_LIST, EXTRA_ROW, EXTRA_TEXT } from "./settings-parts";
+import { EXTRA_LIST } from "./settings-parts";
 
 /**
  * Die drei Schalter der Zusatzkarten. Jeder speichert beim Umlegen; solange
@@ -35,12 +36,12 @@ export function ExtraCardsSwitches({ initial }: { initial: ExtraCards }) {
         {EXTRA_KINDS.map((kind) => {
           const copy = t.settings.extraCards.kinds[kind];
           return (
-            <label key={kind} className={EXTRA_ROW}>
-              <span className={EXTRA_TEXT}>
-                <span id={`${id}-${kind}`} className={EXTRA_LABEL}>
+            <label key={kind} className={SWITCH_ROW}>
+              <span className={SWITCH_TEXT}>
+                <span id={`${id}-${kind}`} className={SWITCH_LABEL}>
                   {copy.label}
                 </span>
-                <span id={`${id}-${kind}-hint`} className={EXTRA_HINT}>
+                <span id={`${id}-${kind}-hint`} className={SWITCH_HINT}>
                   {copy.hint(EXTRA_CARD_COUNTS[kind])}
                 </span>
               </span>

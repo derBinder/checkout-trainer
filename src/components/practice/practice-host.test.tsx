@@ -24,6 +24,7 @@ const CARDS_DATA = CARDS.map((c) => ({
   id: c.id,
   rest: c.rest,
   groups: practiceGroups(c),
+  hard: false,
   view: cardView(c, de.study),
   check: checkFor(c),
 }));
@@ -64,7 +65,7 @@ describe("PracticeHost im Server-Rendering", () => {
 describe("PracticeHost", () => {
   it("startet eine Runde „Wege“ mit den Karten der Auswahl und kehrt danach zur Auswahl zurück", async () => {
     const user = userEvent.setup();
-    savePracticeSelection({ exercise: "routes", ranges: ["41-60"], kind: "misses" });
+    savePracticeSelection({ exercise: "routes", ranges: ["41-60"], kind: "misses", hard: false });
     renderHost();
     await user.click(screen.getByRole("button", { name: "Los" }));
     expect(screen.getByText("1 / 1")).toBeTruthy();
@@ -87,7 +88,7 @@ describe("PracticeHost", () => {
 
   it("verwirft eine gemerkte Auswahl von 171–230 still, wenn der Bereich nicht angeboten wird", async () => {
     const user = userEvent.setup();
-    savePracticeSelection({ exercise: "routes", ranges: ["171-230"], kind: "all" });
+    savePracticeSelection({ exercise: "routes", ranges: ["171-230"], kind: "all", hard: false });
     renderHost(CORE_RANGES);
     expect(screen.queryByRole("button", { name: "171–230" })).toBeNull();
     expect(screen.getByText("Wähle mindestens einen Bereich.")).toBeTruthy();
@@ -96,6 +97,7 @@ describe("PracticeHost", () => {
       exercise: "routes",
       ranges: ["2-40"],
       kind: "all",
+      hard: false,
     });
   });
 
