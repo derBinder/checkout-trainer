@@ -2,8 +2,10 @@
 
 import { LoadingRegion } from "@/components/loading-region";
 import { SEGMENT_BAR, SEGMENT_HEIGHT } from "@/components/segment-style";
+import { SWITCH_HINT, SWITCH_LABEL, SWITCH_ROW, SWITCH_TEXT } from "@/components/switch-row";
 import { buttonShape } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { switchShape } from "@/components/ui/switch-shape";
 import { useDictionary } from "@/i18n/client";
 import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
 import { availableRanges } from "@/lib/practice/filter";
@@ -49,6 +51,14 @@ export function PracticeSkeleton() {
             <Skeleton key={i} className={CHIP} />
           ))}
         </div>
+      </div>
+      <div className={SWITCH_ROW}>
+        <div className={SWITCH_TEXT}>
+          <span className={SWITCH_LABEL}>{t.hardOnly}</span>
+          {/* Mustertext ohne Zahl, nur für die Höhe. */}
+          <Skeleton className={cn(SWITCH_HINT, "w-fit rounded-cell text-transparent")}>{t.hardHint(0)}</Skeleton>
+        </div>
+        <Skeleton className={cn(switchShape, "shrink-0")} />
       </div>
       <div className={START_AREA}>
         <Skeleton className={cn(STATUS_LINE, "w-fit rounded-cell text-transparent")}>{t.noRange}</Skeleton>

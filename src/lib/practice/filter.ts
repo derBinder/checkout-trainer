@@ -33,7 +33,8 @@ export type PracticeKind = (typeof PRACTICE_KINDS)[number];
 /** Kartenarten außer „Alle“; eine Fehlwurf-Karte mit Stellwurf gehört zu zwei Gruppen. */
 export type PracticeGroup = Exclude<PracticeKind, "all">;
 
-export type PracticeFilter = { ranges: readonly RangeId[]; kind: PracticeKind };
+/** `hard`: nur Karten mit „Nochmal“ beim Lernen in den letzten HARD_DAYS Tagen (siehe hard-cards.ts). */
+export type PracticeFilter = { ranges: readonly RangeId[]; kind: PracticeKind; hard: boolean };
 
 /** Höchstens so viele Karten je Runde. */
 export const ROUND_SIZE = 20;
@@ -56,11 +57,11 @@ export function practiceGroups(card: Card): PracticeGroup[] {
 }
 
 export function matchesFilter(
-  card: { rest: number; groups: readonly PracticeGroup[] },
+  card: { rest: number; groups: readonly PracticeGroup[]; hard: boolean },
   filter: PracticeFilter,
 ): boolean {
   const inRange = RANGES.some((r) => filter.ranges.includes(r.id) && card.rest >= r.from && card.rest <= r.to);
-  return inRange && (filter.kind === "all" || card.groups.includes(filter.kind));
+  return inRange && (filter.kind === "all" || card.groups.includes(filter.kind)) && (!filter.hard || card.hard);
 }
 
 /** Höchstens `max` Einträge in zufälliger Reihenfolge (Fisher-Yates), ohne die Eingabe zu ändern. */

@@ -13,8 +13,8 @@ import { PracticeSelect } from "./practice-select";
 import { PracticeSkeleton } from "./practice-skeleton";
 import { readPracticeSelection, savePracticeSelection, subscribePracticeSelection } from "./selection-store";
 
-/** Eine Karte für die Übung: Anzeige und Prüfung wie beim Lernen, dazu Rest und Gruppen für den Filter. */
-export type PracticeCard = SessionCard & { rest: number; groups: PracticeGroup[] };
+/** Eine Karte für die Übung: Anzeige und Prüfung wie beim Lernen, dazu Rest, Gruppen und „schwierig“ für den Filter. */
+export type PracticeCard = SessionCard & { rest: number; groups: PracticeGroup[]; hard: boolean };
 
 type Phase =
   | { kind: "select" }
