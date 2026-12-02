@@ -9,11 +9,11 @@ export const HARD_DAYS = 30;
 const HOUR_MS = 60 * 60 * 1000;
 const AGAIN = 1;
 
-/** Beginn des Berliner Tages vor HARD_DAYS Tagen. */
+/** Beginn des ältesten der HARD_DAYS Berliner Tage, heute mitgezählt. */
 export function hardSince(now: Date): Date {
   // Vom Mittag aus zurückgerechnet landet man auch über eine Zeitumstellung im richtigen Tag.
   const midday = dayStart(now).getTime() + 12 * HOUR_MS;
-  return dayStart(new Date(midday - HARD_DAYS * 24 * HOUR_MS));
+  return dayStart(new Date(midday - (HARD_DAYS - 1) * 24 * HOUR_MS));
 }
 
 /** Die Karten, die das Konto seit hardSince(now) mindestens einmal mit „Nochmal“ bewertet hat. */

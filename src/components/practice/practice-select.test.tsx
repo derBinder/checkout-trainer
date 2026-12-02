@@ -208,13 +208,13 @@ describe("PracticeSelect", () => {
 
     it("sagt auf Englisch, wenn keine schwierige Karte zur Auswahl passt", () => {
       renderSelect({ initial: { ...DEFAULT_SELECTION, ranges: CORE_RANGES, hard: true } }, "en");
-      expect(screen.getByText("There are no hard cards right now. Turn off Only hard cards.")).toBeTruthy();
+      expect(screen.getByText("There are no hard cards right now. Turn off “Only hard cards”.")).toBeTruthy();
     });
 
     it("rät auf Englisch zu mehr Auswahl, wenn es schwierige Karten nur anderswo gibt", () => {
       renderSelect({ cards: HARD_META, initial: { ...DEFAULT_SELECTION, ranges: ["41-60"], hard: true } }, "en");
       expect(
-        screen.getByText("No hard cards match this selection. Widen the selection or turn off Only hard cards."),
+        screen.getByText("No hard cards match this selection. Widen the selection or turn off “Only hard cards”."),
       ).toBeTruthy();
     });
 

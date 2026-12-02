@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingRegion } from "@/components/loading-region";
+import { SWITCH_HINT, SWITCH_LABEL, SWITCH_ROW, SWITCH_TEXT } from "@/components/switch-row";
 import { buttonShape } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { switchShape } from "@/components/ui/switch-shape";
@@ -11,10 +12,6 @@ import { cn } from "@/lib/utils";
 import {
   CHIP,
   CHIP_GRID,
-  HARD_HINT,
-  HARD_LABEL,
-  HARD_ROW,
-  HARD_TEXT,
   PRACTICE_BODY,
   PRACTICE_SECTION,
   SectionLabel,
@@ -56,11 +53,11 @@ export function PracticeSkeleton() {
           ))}
         </div>
       </div>
-      <div className={HARD_ROW}>
-        <div className={HARD_TEXT}>
-          <span className={HARD_LABEL}>{t.hardOnly}</span>
+      <div className={SWITCH_ROW}>
+        <div className={SWITCH_TEXT}>
+          <span className={SWITCH_LABEL}>{t.hardOnly}</span>
           {/* Mustertext ohne Zahl, nur für die Höhe. */}
-          <Skeleton className={cn(HARD_HINT, "w-fit rounded-cell text-transparent")}>{t.hardHint(0)}</Skeleton>
+          <Skeleton className={cn(SWITCH_HINT, "w-fit rounded-cell text-transparent")}>{t.hardHint(0)}</Skeleton>
         </div>
         <Skeleton className={cn(switchShape, "shrink-0")} />
       </div>

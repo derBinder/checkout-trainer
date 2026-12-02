@@ -1,4 +1,5 @@
 import { LoadingRegion } from "@/components/loading-region";
+import { SWITCH_HINT, SWITCH_LABEL, SWITCH_ROW, SWITCH_TEXT } from "@/components/switch-row";
 import { buttonShape } from "@/components/ui/button";
 import { inputShape } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -6,15 +7,7 @@ import { switchShape } from "@/components/ui/switch-shape";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { EXTRA_CARD_COUNTS, EXTRA_KINDS } from "@/lib/extra-cards";
 import { cn } from "@/lib/utils";
-import {
-  EXTRA_HINT,
-  EXTRA_LABEL,
-  EXTRA_LIST,
-  EXTRA_ROW,
-  EXTRA_TEXT,
-  SECTION_TITLE,
-  SETTINGS_SECTION,
-} from "./settings-parts";
+import { EXTRA_LIST, SECTION_TITLE, SETTINGS_SECTION } from "./settings-parts";
 
 /** Platzhalter in Feldhöhe, solange der gespeicherte Wert lädt. */
 export function NewPerDayFieldSkeleton() {
@@ -43,10 +36,10 @@ export function ExtraCardsSkeleton({ t }: { t: Dictionary["settings"]["extraCard
   return (
     <LoadingRegion className={EXTRA_LIST}>
       {EXTRA_KINDS.map((kind) => (
-        <div key={kind} className={EXTRA_ROW}>
-          <div className={EXTRA_TEXT}>
-            <span className={EXTRA_LABEL}>{t.kinds[kind].label}</span>
-            <span className={EXTRA_HINT}>{t.kinds[kind].hint(EXTRA_CARD_COUNTS[kind])}</span>
+        <div key={kind} className={SWITCH_ROW}>
+          <div className={SWITCH_TEXT}>
+            <span className={SWITCH_LABEL}>{t.kinds[kind].label}</span>
+            <span className={SWITCH_HINT}>{t.kinds[kind].hint(EXTRA_CARD_COUNTS[kind])}</span>
           </div>
           <Skeleton className={cn(switchShape, "shrink-0")} />
         </div>
