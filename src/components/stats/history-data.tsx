@@ -46,7 +46,7 @@ export async function StatsHistory() {
     <div className={HISTORY_BODY}>
       <HistoryTotals value={(key) => (key === "reviews" ? history.total : history.studyDays)} t={h} />
       <HistoryChart days={days} start={formatDay(history.days[0].day, locale, now)} />
-      <HistoryLegend value={(r) => history.totals[r]} ratings={t.study.session.ratings} note={h.practiceNote} />
+      <HistoryLegend value={(index) => history.totals[index]} ratings={t.study.session.ratings} note={h.practiceNote} />
     </div>
   );
 }

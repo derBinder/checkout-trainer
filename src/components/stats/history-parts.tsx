@@ -32,13 +32,13 @@ export function HistoryTotals({
   );
 }
 
-/** Legende mit Summen je Ergebnis und der Hinweis zum Üben; value rendert die Zahl. */
+/** Legende mit Summen je Ergebnis und der Hinweis zum Üben; value rendert die Zahl zum Index 0 (Nochmal) bis 3 (Leicht). */
 export function HistoryLegend({
   value,
   ratings,
   note,
 }: {
-  value: (rating: number) => React.ReactNode;
+  value: (index: number) => React.ReactNode;
   ratings: Dictionary["study"]["session"]["ratings"];
   note: string;
 }) {
