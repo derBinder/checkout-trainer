@@ -195,8 +195,7 @@ export async function loadHistoryData(db: Db, userId: string, now: Date) {
           gte(reviewLog.reviewedAt, historyStart(now)),
           lte(reviewLog.reviewedAt, dayEnd(now)),
         ),
-      )
-      .orderBy(reviewLog.reviewedAt, reviewLog.id),
+      ),
     loadStreakDays(db, userId),
   ]);
   return { logs, streakDays };
