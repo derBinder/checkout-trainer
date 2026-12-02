@@ -385,7 +385,7 @@ export const en: Dictionary = {
       dayNone: (date: string) => `${date}: no reviews`,
       today: (date: string) => `Today, ${date}`,
       axisToday: "today",
-      empty: "You haven't studied in the last 30 days.",
+      empty: "You haven't studied in the last 30 days. Study on “Today” and your history fills up.",
       practiceNote: "Practice doesn't count.",
     },
   },
