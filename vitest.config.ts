@@ -17,12 +17,14 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    // Der erste createTestDb()-Aufruf je Testdatei startet und migriert PGlite; das
-    // braucht unter Last (Coverage, parallele Läufe) mehrere Sekunden. Liegt er im
-    // Testkörper, liefe er sonst in die 5 s. Spätere Aufrufe klonen nur.
+    // createTestDb() startet je Testdatei mindestens eine PGlite-Instanz; das braucht
+    // unter Last (Coverage, parallele Läufe) bis zu einigen Sekunden. Liegt der Start im
+    // Testkörper, liefe er sonst in die 5 s.
     testTimeout: 15_000,
     hookTimeout: 20_000,
     include: ["src/**/*.test.{ts,tsx}"],
+    // Migriert die PGlite-Vorlage einmal je Lauf für createTestDb().
+    globalSetup: ["./vitest.global-setup.ts"],
     setupFiles: ["./vitest.setup.ts"],
     coverage: {
       provider: "v8",
