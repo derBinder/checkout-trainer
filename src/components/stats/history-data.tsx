@@ -49,12 +49,15 @@ export async function StatsHistory() {
       <HistoryTotals value={(key) => (key === "reviews" ? history.total : history.studyDays)} t={h} />
       <HistoryChart days={days} start={formatDay(history.days[0].day, locale, now)} />
       <div className="flex flex-col gap-2">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+        {/* Vier Spalten mit der Zahl unter dem Namen: In einer Zeile passen Namen und Zahlen am Handy nicht. */}
+        <ul className="grid grid-cols-4 gap-2 text-sm">
           {history.totals.map((n, r) => (
-            <li key={r} className="flex items-center gap-1.5">
-              <span aria-hidden className={cn("size-3", RATING_FILL[r])} />
-              {ratings[(r + 1) as 1 | 2 | 3 | 4]}
-              <span className="font-normal text-muted-foreground tabular-nums">{n}</span>
+            <li key={r} className="flex flex-col">
+              <span className="flex items-center gap-1.5 font-semibold">
+                <span aria-hidden className={cn("size-3 shrink-0", RATING_FILL[r])} />
+                {ratings[(r + 1) as 1 | 2 | 3 | 4]}
+              </span>
+              <span className="pl-4.5 text-muted-foreground tabular-nums">{n}</span>
             </li>
           ))}
         </ul>
