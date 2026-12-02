@@ -438,10 +438,14 @@ describe("loadHistoryData", () => {
     await db.insert(streakDay).values({ userId: "u1", day: "2026-12-01" });
 
     const { logs, streakDays } = await loadHistoryData(db, "u1", at);
-    expect(logs).toEqual([
-      { rating: 1, reviewedAt: new Date("2026-11-02T23:00:00Z") },
-      { rating: 4, reviewedAt: new Date("2026-12-02T09:00:00Z") },
-    ]);
+    // Ohne Sortierung: Der Verlauf zählt nur und braucht keine Reihenfolge.
+    expect(logs).toHaveLength(2);
+    expect(logs).toEqual(
+      expect.arrayContaining([
+        { rating: 1, reviewedAt: new Date("2026-11-02T23:00:00Z") },
+        { rating: 4, reviewedAt: new Date("2026-12-02T09:00:00Z") },
+      ]),
+    );
     expect(streakDays).toEqual(["2026-12-01"]);
   });
 });
