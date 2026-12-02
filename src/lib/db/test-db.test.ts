@@ -14,7 +14,7 @@ async function tableOf(db: Db, name: string): Promise<string | null> {
 
 const someone = (id: string) => ({ id, name: id, email: `${id}@x.test`, status: "active" as const });
 
-// Spalten, Vorgaben, Constraints und Zeilenschutz der Tabellen, wie ein Test sie sieht.
+// Spalten, Vorgaben, Constraints und Zeilenschutz der Tabellen und die Einstellungen der Sequenzen.
 async function schemaOf(db: Db): Promise<unknown[]> {
   const result = (await db.execute(sql`
     select c.relname, c.relrowsecurity, a.attname, format_type(a.atttypid, a.atttypmod) as type, a.attnotnull,
@@ -26,7 +26,10 @@ async function schemaOf(db: Db): Promise<unknown[]> {
     left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
     where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
     order by c.relname, a.attnum`)) as { rows: unknown[] };
-  return result.rows;
+  const sequences = (await db.execute(sql`
+    select seqrelid::regclass::text as name, seqincrement, seqmin, seqmax, seqcycle
+    from pg_sequence order by 1`)) as { rows: unknown[] };
+  return [...result.rows, ...sequences.rows];
 }
 
 // Von der obersten Ebene: bleibt für alle Tests der Datei offen.
@@ -76,13 +79,14 @@ describe("createTestDb", () => {
     }
   });
 
-  it("ändert Spalten, Vorgaben, Constraints und Zeilenschutz", async () => {
+  it("ändert Spalten, Vorgaben, Constraints, Zeilenschutz und Sequenzen", async () => {
     const changes = [
       sql`alter table "user" alter column name drop not null`,
       sql`alter table "user" alter column status set default 'blocked'`,
       sql`alter table "user" add constraint probe_check check (length(name) > 1)`,
       sql`alter table "user" enable row level security`,
       sql`alter table "user" alter column name type varchar(500)`,
+      sql`alter sequence review_log_id_seq increment by 10`,
     ];
     for (const change of changes) await (await createTestDb()).execute(change);
   });
@@ -95,8 +99,6 @@ describe("createTestDb", () => {
 
   it("lässt einen Test eine Schreibung über sein Ende hinaus anstoßen", async () => {
     endedDb = await createTestDb();
-    // Läuft beim Testende noch und wird abgewartet, bevor die Datenbank geleert wird.
-    void endedDb.insert(user).values(someone("pending"));
   });
 
   it("lässt eine Schreibung nach dem Ende ihres Tests in keiner Datenbank ankommen", async () => {

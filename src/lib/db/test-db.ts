@@ -19,8 +19,9 @@ afterAll(async () => {
 });
 
 // Das Schema außerhalb der Systemschemata: Objekte, Spalten mit Typ, NOT NULL und Vorgabe, Constraints,
-// Zeilenschutz, Typen, Funktionen, Trigger, Richtlinien und Einstellungen je Datenbank oder Rolle. Weicht es
-// von der frischen Vorlage ab, hat ein Test das Schema geändert, und die Datenbank wird nicht wiederverwendet.
+// Zeilenschutz, Sequenzen, Typen, Funktionen, Trigger, Richtlinien und Einstellungen je Datenbank oder Rolle.
+// Weicht es von der frischen Vorlage ab, hat ein Test das Schema geändert, und die Datenbank wird nicht
+// wiederverwendet.
 const SHAPE = `
   with ns as (select oid from pg_namespace where nspname not in ('pg_catalog', 'information_schema', 'pg_toast'))
   select concat_ws(';',
@@ -37,6 +38,9 @@ const SHAPE = `
     (select string_agg(x, ',' order by x) from (
       select format('%s/%s/%s', co.conrelid::regclass, co.conname, pg_get_constraintdef(co.oid)) as x
       from pg_constraint co where co.connamespace in (select oid from ns)) s),
+    (select string_agg(x, ',' order by x) from (
+      select format('%s/%s/%s/%s/%s', seqrelid::regclass, seqincrement, seqmin, seqmax, seqcycle) as x
+      from pg_sequence) s),
     (select count(*) from pg_type where typnamespace in (select oid from ns)),
     (select count(*) from pg_proc where pronamespace in (select oid from ns)),
     (select count(*) from pg_trigger where not tgisinternal),
