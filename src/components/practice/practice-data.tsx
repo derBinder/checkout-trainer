@@ -6,6 +6,7 @@ import { checkFor } from "@/lib/darts/judge";
 import { db } from "@/lib/db";
 import { loadExtraCards } from "@/lib/extra-cards-db";
 import { availableRanges, practiceGroups } from "@/lib/practice/filter";
+import { loadHardCardIds } from "@/lib/practice/hard-cards";
 import { mathSolutions } from "@/lib/practice/math";
 import { PracticeHost, type PracticeCard } from "./practice-host";
 
@@ -13,6 +14,7 @@ import { PracticeHost, type PracticeCard } from "./practice-host";
  * Prüft zuerst den Zugriff, dann gibt er die Karten fertig für die Anzeige an den
  * Browser, der filtert und zieht. Freies Üben umfasst auch Karten, die im Lernplan
  * noch nicht freigeschaltet sind, aber nur Zusatzkarten eingeschalteter Arten.
+ * „Schwierig“ sind Karten mit „Nochmal“ in den letzten 30 Tagen (hard-cards.ts).
  *
  * Ansicht und Prüfung gehen bewusst vollständig mit. Gemessen (29.11.2026): 160 KB
  * JSON bei 402 Karten bis 266 KB bei 683, komprimiert aber nur 12,7–18,6 KB gzip
@@ -25,11 +27,17 @@ import { PracticeHost, type PracticeCard } from "./practice-host";
  */
 export async function PracticeData() {
   const user = await requireActiveUser();
-  const [t, extras] = await Promise.all([getDictionary().then((d) => d.study), loadExtraCards(db, user.id)]);
+  const now = new Date();
+  const [t, extras, hard] = await Promise.all([
+    getDictionary().then((d) => d.study),
+    loadExtraCards(db, user.id),
+    loadHardCardIds(db, user.id, now),
+  ]);
   const cards: PracticeCard[] = cardsFor(extras).map((card) => ({
     id: card.id,
     rest: card.rest,
     groups: practiceGroups(card),
+    hard: hard.has(card.id),
     view: cardView(card, t),
     check: checkFor(card),
   }));
