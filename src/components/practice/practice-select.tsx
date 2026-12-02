@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { SEGMENT_BAR, SEGMENT_HEIGHT } from "@/components/segment-style";
 import { SWITCH_HINT, SWITCH_LABEL, SWITCH_ROW, SWITCH_TEXT } from "@/components/switch-row";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -21,8 +22,6 @@ import {
   PRACTICE_BODY,
   PRACTICE_SECTION,
   SectionLabel,
-  SEGMENT_BAR,
-  SEGMENT_HEIGHT,
   START_AREA,
   START_BUTTON_LAYOUT,
   STATUS_LINE,

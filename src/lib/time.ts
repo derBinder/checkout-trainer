@@ -47,6 +47,7 @@ function perLocale(options: Intl.DateTimeFormatOptions): Record<Locale, Intl.Dat
 const dayMonth = perLocale({ day: "numeric", month: "long" });
 const dayMonthYear = perLocale({ day: "numeric", month: "long", year: "numeric" });
 const numericDate = perLocale({ day: "2-digit", month: "2-digit", year: "numeric" });
+const weekdayDayMonth = perLocale({ weekday: "short", day: "numeric", month: "long" });
 
 /** Mittag UTC des Tages: Mit timeZone UTC formatiert, ergibt das genau diesen Tag. */
 function noonOf(day: string): Date {
@@ -62,4 +63,9 @@ export function formatDay(day: string, locale: Locale, now: Date): string {
 /** Ein Berliner Tag numerisch mit Jahr, als „05.01.2026“ bzw. „05/01/2026“. */
 export function formatDate(day: string, locale: Locale): string {
   return numericDate[locale].format(noonOf(day));
+}
+
+/** Ein Berliner Tag mit Wochentag, als „Mi., 2. Dezember“ bzw. „Wed 2 December“. */
+export function formatWeekdayDay(day: string, locale: Locale): string {
+  return weekdayDayMonth[locale].format(noonOf(day));
 }
