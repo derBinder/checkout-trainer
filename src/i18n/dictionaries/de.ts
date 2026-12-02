@@ -350,7 +350,7 @@ export const de = {
     noHardCards: "Zu dieser Auswahl gibt es keine schwierigen Karten.",
     hardOnly: "Nur schwierige Karten",
     hardHint: (n: number) =>
-      `${n === 0 ? "Keine Karte" : n === 1 ? "1 Karte" : `${n} Karten`} mit „Nochmal“ in den letzten 30 Tagen`,
+      `${n === 0 ? "Keine Karte" : n === 1 ? "1 Karte" : `${n} Karten`} mit „Nochmal“ beim Lernen, letzte 30 Tage`,
     mathIntro: "Zehn kurze Rechnungen vor dem Checkout. Was bleibt nach drei Darts, und ist es eine Bogey-Zahl?",
     start: "Los",
     closeLabel: "Übung beenden",

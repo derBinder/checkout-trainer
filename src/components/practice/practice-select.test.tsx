@@ -155,7 +155,7 @@ describe("PracticeSelect", () => {
     it("ist aus und nennt, wie viele Karten schwierig sind", () => {
       renderSelect({ cards: HARD_META });
       expect(hardSwitch().getAttribute("aria-checked")).toBe("false");
-      expect(screen.getByText("3 Karten mit „Nochmal“ in den letzten 30 Tagen")).toBeTruthy();
+      expect(screen.getByText("3 Karten mit „Nochmal“ beim Lernen, letzte 30 Tage")).toBeTruthy();
       expect(screen.getByText("20 von 402 Karten")).toBeTruthy();
     });
 
@@ -176,7 +176,7 @@ describe("PracticeSelect", () => {
 
     it("sagt, wenn es keine schwierigen Karten gibt, und sperrt dann „Los“", () => {
       renderSelect({ initial: { ...DEFAULT_SELECTION, ranges: CORE_RANGES, hard: true } });
-      expect(screen.getByText("Keine Karte mit „Nochmal“ in den letzten 30 Tagen")).toBeTruthy();
+      expect(screen.getByText("Keine Karte mit „Nochmal“ beim Lernen, letzte 30 Tage")).toBeTruthy();
       expect(screen.getByText("Zu dieser Auswahl gibt es keine schwierigen Karten.")).toBeTruthy();
       expect(start().hasAttribute("disabled")).toBe(true);
     });
@@ -184,7 +184,7 @@ describe("PracticeSelect", () => {
     it("zählt eine einzelne schwierige Karte in der Einzahl", () => {
       const one = CARD_META.map((m, i) => ({ ...m, hard: i === 0 }));
       renderSelect({ cards: one });
-      expect(screen.getByText("1 Karte mit „Nochmal“ in den letzten 30 Tagen")).toBeTruthy();
+      expect(screen.getByText("1 Karte mit „Nochmal“ beim Lernen, letzte 30 Tage")).toBeTruthy();
     });
 
     it("gibt es bei „Rechnen“ nicht", async () => {
@@ -197,7 +197,7 @@ describe("PracticeSelect", () => {
     it("spricht Englisch", () => {
       renderSelect({ cards: HARD_META }, "en");
       expect(screen.getByRole("switch", { name: "Only hard cards" })).toBeTruthy();
-      expect(screen.getByText("3 cards rated Again in the last 30 days")).toBeTruthy();
+      expect(screen.getByText("3 cards rated Again while studying, last 30 days")).toBeTruthy();
     });
 
     it("sagt auf Englisch, wenn keine schwierige Karte zur Auswahl passt", () => {
@@ -207,10 +207,10 @@ describe("PracticeSelect", () => {
 
     it("sagt auf Englisch, wenn es keine oder eine schwierige Karte gibt", () => {
       const { unmount } = renderSelect({}, "en");
-      expect(screen.getByText("No card rated Again in the last 30 days")).toBeTruthy();
+      expect(screen.getByText("No card rated Again while studying, last 30 days")).toBeTruthy();
       unmount();
       renderSelect({ cards: CARD_META.map((m, i) => ({ ...m, hard: i === 0 })) }, "en");
-      expect(screen.getByText("1 card rated Again in the last 30 days")).toBeTruthy();
+      expect(screen.getByText("1 card rated Again while studying, last 30 days")).toBeTruthy();
     });
   });
 
