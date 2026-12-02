@@ -126,6 +126,8 @@ describe("Statistik", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Statistik" })).toBeTruthy();
     expect(screen.getByText("Serie Statistik")).toBeTruthy();
     expect(screen.getByText("Lernstände")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Stand" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Verlauf" }).getAttribute("href")).toBe("/de/stats/history");
     expect((await statsMetadata()).title).toBe("Statistik");
   });
 

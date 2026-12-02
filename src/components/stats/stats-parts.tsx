@@ -1,5 +1,9 @@
+import Link from "next/link";
 import { LEVEL_CELL, LEVEL_SAMPLE } from "@/components/level-style";
+import { SEGMENT_BAR, SEGMENT_HEIGHT } from "@/components/practice/practice-parts";
 import type { Dictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/locales";
+import { localePath, ROUTES } from "@/i18n/paths";
 import type { Level } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
@@ -33,5 +37,43 @@ export function LevelCounts({ value, t }: { value: (level: Level) => React.React
         </div>
       ))}
     </dl>
+  );
+}
+
+const VIEWS = [
+  { view: "overview", route: ROUTES.stats },
+  { view: "history", route: ROUTES.statsHistory },
+] as const;
+
+/** Umschalter „Stand | Verlauf“ unter dem Titel, in der Form der Segmentleiste der Übungsseite. Ohne Nutzerdaten. */
+export function StatsViewSwitch({
+  current,
+  locale,
+  t,
+}: {
+  current: (typeof VIEWS)[number]["view"];
+  locale: Locale;
+  t: Dictionary["stats"];
+}) {
+  return (
+    <nav aria-label={t.views.label} className={SEGMENT_BAR}>
+      {VIEWS.map(({ view, route }) => {
+        const active = view === current;
+        return (
+          <Link
+            key={view}
+            href={localePath(locale, route)}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              SEGMENT_HEIGHT,
+              "flex items-center justify-center rounded-field text-sm font-semibold outline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+              active ? "bg-accent font-bold text-accent-foreground" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t.views[view]}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
