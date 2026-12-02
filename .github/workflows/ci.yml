@@ -52,8 +52,41 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Schema und Migrationen müssen zusammenpassen. generate braucht keine Datenbank und vergleicht schema.ts
+      # mit dem letzten Snapshot. Bei einer Umbenennung will es nachfragen, scheitert ohne Terminal und endet
+      # trotzdem mit 0, deshalb zählt nur die Meldung "No schema changes". Ändert drizzle-kit den Wortlaut,
+      # schlägt der Schritt an, statt etwas durchzulassen.
+      - name: Migrations match schema
+        run: |
+          out=$(npx drizzle-kit generate < /dev/null 2>&1) || true
+          echo "$out"
+          if ! grep -q "No schema changes" <<< "$out" || [ -n "$(git status --porcelain -- drizzle)" ]; then
+            git status --short -- drizzle
+            echo "::error::src/lib/db/schema.ts has changes without a migration. Run npm run db:generate and commit drizzle/."
+            exit 1
+          fi
       # Vitest nimmt ohne Angabe CPUs - 1 Worker, auf dem 2-vCPU-Runner also nur einen.
       - run: npm run test:coverage -- --maxWorkers=100%
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
+
+  # Baut die App wie Vercel, aber ohne Datenbank: Ohne DATABASE_URL nutzt der Bau In-Memory-PGlite.
+  # Fängt Fehler, die erst beim Vorrendern mit Cache Components auftreten. Läuft parallel zu check.
+  build:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Platzhalter, damit Better Auth beim Vorrendern nicht über das Standardgeheimnis klagt.
+      BETTER_AUTH_SECRET: ci-build-placeholder-secret-not-used-at-runtime
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
