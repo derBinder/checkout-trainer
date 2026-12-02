@@ -14,10 +14,25 @@ async function tableOf(db: Db, name: string): Promise<string | null> {
 
 const someone = (id: string) => ({ id, name: id, email: `${id}@x.test`, status: "active" as const });
 
+// Spalten, Vorgaben, Constraints und Zeilenschutz der Tabellen, wie ein Test sie sieht.
+async function schemaOf(db: Db): Promise<unknown[]> {
+  const result = (await db.execute(sql`
+    select c.relname, c.relrowsecurity, a.attname, format_type(a.atttypid, a.atttypmod) as type, a.attnotnull,
+      pg_get_expr(d.adbin, d.adrelid) as def,
+      (select string_agg(pg_get_constraintdef(co.oid), ', ' order by co.conname)
+       from pg_constraint co where co.conrelid = c.oid) as constraints
+    from pg_class c
+    join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+    left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+    where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+    order by c.relname, a.attnum`)) as { rows: unknown[] };
+  return result.rows;
+}
+
 // Von der obersten Ebene: bleibt für alle Tests der Datei offen.
 const shared = await createTestDb();
 let fromPreviousTest: Db | undefined;
-let lateWrite: Promise<unknown> | undefined;
+let endedDb: Db | undefined;
 
 afterEach(async () => {
   // Läuft vor der Freigabe durch test-db.ts: Die Datenbank des Tests ist noch offen.
@@ -61,19 +76,35 @@ describe("createTestDb", () => {
     }
   });
 
+  it("ändert Spalten, Vorgaben, Constraints und Zeilenschutz", async () => {
+    const changes = [
+      sql`alter table "user" alter column name drop not null`,
+      sql`alter table "user" alter column status set default 'blocked'`,
+      sql`alter table "user" add constraint probe_check check (length(name) > 1)`,
+      sql`alter table "user" enable row level security`,
+      sql`alter table "user" alter column name type varchar(500)`,
+    ];
+    for (const change of changes) await (await createTestDb()).execute(change);
+  });
+
+  it("gibt dem nächsten Test keine Datenbank mit geändertem Schema", async () => {
+    const expected = await schemaOf(shared);
+    const all = await Promise.all(Array.from({ length: 5 }, () => createTestDb()));
+    for (const db of all) expect(await schemaOf(db)).toEqual(expected);
+  });
+
   it("lässt einen Test eine Schreibung über sein Ende hinaus anstoßen", async () => {
-    const db = await createTestDb();
-    // Eine laufende Schreibung zum Testende wird noch abgewartet, eine spätere scheitert.
-    void db.insert(user).values(someone("pending"));
-    lateWrite = new Promise((resolve) => setTimeout(resolve, 20)).then(() => db.insert(user).values(someone("late")));
-    // Erst der nächste Test prüft den Fehler; bis dahin gilt er nicht als unbehandelt.
-    lateWrite.catch(() => {});
+    endedDb = await createTestDb();
+    // Läuft beim Testende noch und wird abgewartet, bevor die Datenbank geleert wird.
+    void endedDb.insert(user).values(someone("pending"));
   });
 
   it("lässt eine Schreibung nach dem Ende ihres Tests in keiner Datenbank ankommen", async () => {
-    expect(lateWrite).toBeDefined();
+    expect(endedDb).toBeDefined();
     const all = await Promise.all([createTestDb(), createTestDb(), createTestDb()]);
-    await expect(lateWrite).rejects.toMatchObject({ cause: { message: "PGlite is closed" } });
+    await expect(endedDb!.insert(user).values(someone("late"))).rejects.toMatchObject({
+      cause: { message: "PGlite is closed" },
+    });
     for (const db of all) expect(await db.select().from(user)).toEqual([]);
   });
 });
