@@ -14,6 +14,7 @@ export const ROUTES = {
   study: "/study",
   practice: "/practice",
   stats: "/stats",
+  statsHistory: "/stats/history",
   settings: "/settings",
   admin: "/admin",
   imprint: "/imprint",

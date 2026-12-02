@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingRegion } from "@/components/loading-region";
+import { SEGMENT_BAR, SEGMENT_HEIGHT } from "@/components/segment-style";
 import { SWITCH_HINT, SWITCH_LABEL, SWITCH_ROW, SWITCH_TEXT } from "@/components/switch-row";
 import { buttonShape } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,8 +16,6 @@ import {
   PRACTICE_BODY,
   PRACTICE_SECTION,
   SectionLabel,
-  SEGMENT_BAR,
-  SEGMENT_HEIGHT,
   START_AREA,
   START_BUTTON_LAYOUT,
   STATUS_LINE,

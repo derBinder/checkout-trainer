@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { dayEnd, dayKey, dayStart, formatDate, formatDay } from "./time";
+import { dayEnd, dayKey, dayStart, formatDate, formatDay, formatWeekdayDay } from "./time";
 
 describe("dayKey", () => {
   it("uses the Europe/Berlin day across the March 2026 DST change", () => {
@@ -76,5 +76,12 @@ describe("Datumsformate", () => {
     } finally {
       created.mockRestore();
     }
+  });
+});
+
+describe("formatWeekdayDay", () => {
+  it("schreibt Wochentag, Tag und Monat in der Sprache der Oberfläche", () => {
+    expect(formatWeekdayDay("2026-12-02", "de")).toBe("Mi., 2. Dezember");
+    expect(formatWeekdayDay("2026-12-02", "en")).toBe("Wed 2 December");
   });
 });

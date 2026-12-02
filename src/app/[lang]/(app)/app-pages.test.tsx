@@ -47,6 +47,10 @@ vi.mock("@/components/stats/stats-data", async () => ({
   StatsOverview: await dataStub("Lernstände"),
   StatsStreak: await dataStub("Serie Statistik"),
 }));
+vi.mock("@/components/stats/history-data", async () => ({
+  StatsHistory: await dataStub("Bewertungen je Tag"),
+  HistoryStreak: await dataStub("Serie Verlauf"),
+}));
 vi.mock("@/components/study/study-data", async () => ({
   StudySessionData: await dataStub("Lernsitzung"),
 }));
@@ -84,6 +88,7 @@ vi.mock("@/components/language/language-switch", () => ({
 
 const { default: TodayPage, generateMetadata: todayMetadata } = await import("./today/page");
 const { default: StatsPage, generateMetadata: statsMetadata } = await import("./stats/page");
+const { default: HistoryPage, generateMetadata: historyMetadata } = await import("./stats/history/page");
 const { default: StudyPage, generateMetadata: studyMetadata } = await import("./study/page");
 const { default: AdminPage, generateMetadata: adminMetadata } = await import("./admin/page");
 const { default: PracticePage, generateMetadata: practiceMetadata } = await import("./practice/page");
@@ -126,6 +131,8 @@ describe("Statistik", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Statistik" })).toBeTruthy();
     expect(screen.getByText("Serie Statistik")).toBeTruthy();
     expect(screen.getByText("Lernstände")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Stand" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Verlauf" }).getAttribute("href")).toBe("/de/stats/history");
     expect((await statsMetadata()).title).toBe("Statistik");
   });
 
@@ -133,6 +140,25 @@ describe("Statistik", () => {
     loading.value = true;
     const { container } = render(await StatsPage(), { wrapper });
     expect(screen.queryByText("Lernstände")).toBeNull();
+    expect(busy(container)).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("Verlauf", () => {
+  it("zeigt Überschrift, Umschalter, Serie und Verlauf", async () => {
+    render(await HistoryPage(), { wrapper });
+    expect(screen.getByRole("heading", { level: 1, name: "Statistik" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Verlauf" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Stand" }).getAttribute("href")).toBe("/de/stats");
+    expect(screen.getByText("Serie Verlauf")).toBeTruthy();
+    expect(screen.getByText("Bewertungen je Tag")).toBeTruthy();
+    expect((await historyMetadata()).title).toBe("Verlauf");
+  });
+
+  it("zeigt Skeletons, solange die Daten laden", async () => {
+    loading.value = true;
+    const { container } = render(await HistoryPage(), { wrapper });
+    expect(screen.queryByText("Bewertungen je Tag")).toBeNull();
     expect(busy(container)).toBeGreaterThanOrEqual(2);
   });
 });
@@ -284,6 +310,14 @@ describe("Angemeldete Seiten auf Englisch", () => {
       expect((await metadata()).title).toBe(title);
       unmount();
     }
+  });
+
+  it("nennt den Verlauf auf Englisch History", async () => {
+    rootParams.lang = "en";
+    render(await HistoryPage(), { wrapper: wrapperEn });
+    expect(screen.getByRole("heading", { level: 1, name: "Stats" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "History" }).getAttribute("aria-current")).toBe("page");
+    expect((await historyMetadata()).title).toBe("History");
   });
 
   it("zeigt die Abschnitte der Einstellungen auf Englisch", async () => {
