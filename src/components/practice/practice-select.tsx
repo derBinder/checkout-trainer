@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { SWITCH_HINT, SWITCH_LABEL, SWITCH_ROW, SWITCH_TEXT } from "@/components/switch-row";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useDictionary } from "@/i18n/client";
@@ -17,10 +18,6 @@ import { cn } from "@/lib/utils";
 import {
   CHIP,
   CHIP_GRID,
-  HARD_HINT,
-  HARD_LABEL,
-  HARD_ROW,
-  HARD_TEXT,
   PRACTICE_BODY,
   PRACTICE_SECTION,
   SectionLabel,
@@ -151,12 +148,12 @@ export function PracticeSelect({
             </div>
           </div>
 
-          <label className={HARD_ROW}>
-            <span className={HARD_TEXT}>
-              <span id={`${id}-hard`} className={HARD_LABEL}>
+          <label className={SWITCH_ROW}>
+            <span className={SWITCH_TEXT}>
+              <span id={`${id}-hard`} className={SWITCH_LABEL}>
                 {t.hardOnly}
               </span>
-              <span id={`${id}-hard-hint`} className={HARD_HINT}>
+              <span id={`${id}-hard-hint`} className={SWITCH_HINT}>
                 {t.hardHint(hardCount)}
               </span>
             </span>

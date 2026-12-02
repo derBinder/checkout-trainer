@@ -5,24 +5,24 @@ import { createTestDb } from "@/lib/db/test-db";
 import { HARD_DAYS, hardSince, loadHardCardIds } from "./hard-cards";
 
 describe("hardSince", () => {
-  it("beginnt am Anfang des Berliner Tages vor 30 Tagen", () => {
+  it("umfasst heute und die 29 Berliner Tage davor", () => {
     expect(HARD_DAYS).toBe(30);
-    expect(hardSince(new Date("2026-12-02T10:00:00Z"))).toEqual(new Date("2026-11-02T00:00:00+01:00"));
+    expect(hardSince(new Date("2026-12-02T10:00:00Z"))).toEqual(new Date("2026-11-03T00:00:00+01:00"));
   });
 
   it("zählt über die Zeitumstellung in Berliner Tagen", () => {
-    expect(hardSince(new Date("2026-04-15T10:00:00Z"))).toEqual(new Date("2026-03-16T00:00:00+01:00"));
+    expect(hardSince(new Date("2026-04-15T10:00:00Z"))).toEqual(new Date("2026-03-17T00:00:00+01:00"));
   });
 
   it("nimmt kurz nach Mitternacht schon den neuen Tag", () => {
     // 00:30 am 2. Dezember in Berlin
-    expect(hardSince(new Date("2026-12-01T23:30:00Z"))).toEqual(new Date("2026-11-02T00:00:00+01:00"));
+    expect(hardSince(new Date("2026-12-01T23:30:00Z"))).toEqual(new Date("2026-11-03T00:00:00+01:00"));
   });
 });
 
 describe("loadHardCardIds", () => {
   const now = new Date("2026-12-02T10:00:00Z");
-  const since = new Date("2026-11-02T00:00:00+01:00");
+  const since = new Date("2026-11-03T00:00:00+01:00");
   let db: Db;
 
   beforeEach(async () => {

@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- „Schwierig“: Bewertung 1 („Nochmal“) in `review_log` seit Beginn des Berliner Tages vor 30 Tagen, je Karte.
+- „Schwierig“: Bewertung 1 („Nochmal“) in `review_log` in den letzten 30 Berliner Tagen einschließlich heute, je Karte.
 - Vorgabe des Schalters `false`; ältere gespeicherte Auswahlen ohne `hard` bleiben gültig.
 - Schalter nur bei der Übung „Wege“.
 - Alle Texte in `de.ts` und `en.ts`, keine harten Texte, keine Tailwind-Klassen mit eckigen Klammern.
@@ -38,9 +38,9 @@
 **Interfaces:**
 - Produces: `HARD_DAYS = 30`, `hardSince(now: Date): Date`, `loadHardCardIds(db: Db, userId: string, now: Date): Promise<Set<string>>`
 
-- [ ] Test `hardSince`: `2026-12-02T10:00:00Z` → `2026-11-02T00:00:00+01:00`; über die Zeitumstellung `2026-04-15T10:00:00Z` → `2026-03-16T00:00:00+01:00`; um 00:30 Berliner Zeit bleibt der Stichtag der 30. Tag davor.
+- [ ] Test `hardSince`: `2026-12-02T10:00:00Z` → `2026-11-03T00:00:00+01:00`; über die Zeitumstellung `2026-04-15T10:00:00Z` → `2026-03-17T00:00:00+01:00`; um 00:30 Berliner Zeit bleibt der Stichtag der 29. Tag davor.
 - [ ] Test `loadHardCardIds` mit `createTestDb()`: Nutzer u1, u2; Logs u1 `r-60` Bewertung 1 am Stichtag 00:00 (drin), `r-61` Bewertung 1 eine Sekunde vor dem Stichtag (draußen), `r-62` Bewertung 2 heute (draußen), `r-63` zweimal Bewertung 1 (einmal drin); u2 `r-64` Bewertung 1 heute (bei u1 draußen). Erwartung `new Set(["r-60", "r-63"])`.
-- [ ] Tests laufen rot, dann umsetzen: `hardSince` nimmt Mittag des heutigen Berliner Tages minus 30 × 24 h und davon `dayStart` (Mittag liegt bei jeder Zeitumstellung im richtigen Tag). `loadHardCardIds` per `selectDistinct({ cardId })` mit `userId`, `rating = 1`, `reviewedAt >= hardSince(now)`.
+- [ ] Tests laufen rot, dann umsetzen: `hardSince` nimmt Mittag des heutigen Berliner Tages minus 29 × 24 h und davon `dayStart` (Mittag liegt bei jeder Zeitumstellung im richtigen Tag). `loadHardCardIds` per `selectDistinct({ cardId })` mit `userId`, `rating = 1`, `reviewedAt >= hardSince(now)`.
 - [ ] Tests grün, Commit `feat: load the cards rated Again in the last 30 days`.
 
 ### Task 2: Filter

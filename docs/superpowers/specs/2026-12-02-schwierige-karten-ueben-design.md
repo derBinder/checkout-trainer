@@ -9,7 +9,7 @@ Die Statistik zeigt die schwierigsten Reste, aber man kann sie nur ansehen. Wer 
 ## Entscheidungen
 
 - **Platz:** ein Schalter „Nur schwierige Karten“ unter „Kartenart“, nur bei der Übung „Wege“. Er kombiniert sich mit Bereich und Kartenart, etwa nur schwierige Fehlwürfe in 61–80. Die Chip-Reihen bleiben unverändert.
-- **Schwierig** ist eine Karte, die der Nutzer in den letzten 30 Tagen beim Lernen mindestens einmal mit „Nochmal“ bewertet hat. Das gilt je Karte, nicht je Rest. Die 30 Tage zählen ab dem Beginn des Berliner Tages vor 30 Tagen (Entscheidung von Claude).
+- **Schwierig** ist eine Karte, die der Nutzer in den letzten 30 Tagen beim Lernen mindestens einmal mit „Nochmal“ bewertet hat. Das gilt je Karte, nicht je Rest. Die 30 Tage sind heute und die 29 Berliner Tage davor (Entscheidung von Claude).
 - Eine Karte fällt von selbst heraus, wenn sie 30 Tage lang kein „Nochmal“ mehr bekommt. Üben ändert den Lernstand weiterhin nicht.
 - Eine zweite Zeile im Schalter nennt, wie viele angebotene Karten schwierig sind, über alle Bereiche und Kartenarten. Bei 0 sagt sie das. Passt bei eingeschaltetem Schalter keine Karte, ist „Los“ gesperrt. Gibt es schwierige Karten nur außerhalb der Auswahl, heißt es „Zu dieser Auswahl gibt es keine schwierigen Karten. Erweitere die Auswahl oder schalte „Nur schwierige Karten“ aus.“ Gibt es gar keine, heißt es „Es gibt gerade keine schwierigen Karten. Schalte „Nur schwierige Karten“ aus.“ Ohne Schalter bleibt die bestehende Meldung.
 - Die gespeicherte Auswahl bekommt das Feld `hard`, Vorgabe `false`. Ältere gespeicherte Auswahlen gelten weiter mit ausgeschaltetem Schalter.

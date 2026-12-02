@@ -33,7 +33,7 @@ export type PracticeKind = (typeof PRACTICE_KINDS)[number];
 /** Kartenarten außer „Alle“; eine Fehlwurf-Karte mit Stellwurf gehört zu zwei Gruppen. */
 export type PracticeGroup = Exclude<PracticeKind, "all">;
 
-/** `hard`: nur Karten mit „Nochmal“ in den letzten Tagen (siehe hard-cards.ts). */
+/** `hard`: nur Karten mit „Nochmal“ beim Lernen in den letzten HARD_DAYS Tagen (siehe hard-cards.ts). */
 export type PracticeFilter = { ranges: readonly RangeId[]; kind: PracticeKind; hard: boolean };
 
 /** Höchstens so viele Karten je Runde. */
