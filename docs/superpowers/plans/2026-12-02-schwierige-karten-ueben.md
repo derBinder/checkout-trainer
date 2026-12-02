@@ -21,7 +21,7 @@
 
 ## Review Focus
 
-- Schalter an, keine schwierige Karte: Hinweis sagt das, Status „Zu dieser Auswahl gibt es keine Karten.“, „Los“ gesperrt (Task 4).
+- Schalter an, keine schwierige Karte: Hinweis sagt das, Status „Zu dieser Auswahl gibt es keine schwierigen Karten.“, „Los“ gesperrt (Task 4).
 - Schalter an, aber schwierige Karten nur außerhalb des Bereichs oder der Kartenart: dieselbe Meldung (Task 2, Task 4).
 - „Nochmal“ genau am Stichtag um 00:00 Berliner Zeit zählt, eine Sekunde davor nicht; auch über die Zeitumstellung (Task 1).
 - Gespeicherte Auswahl mit `hard: "ja"` oder ohne Feld: Schalter aus (Task 3).
@@ -73,11 +73,11 @@
 - Produces: `PracticeCard` mit `hard: boolean`; Texte `practice.hardOnly` und `practice.hardHint(n: number)`.
 
 Texte:
-- de `hardOnly: "Nur schwierige Karten"`, `hardHint`: 0 → „Keine Karte mit „Nochmal“ in den letzten 30 Tagen“, 1 → „1 Karte mit „Nochmal“ in den letzten 30 Tagen“, n → „n Karten mit „Nochmal“ in den letzten 30 Tagen“.
-- en `hardOnly: "Only hard cards"`, `hardHint`: „No card rated Again in the last 30 days“ / „1 card rated Again …“ / „n cards rated Again …“.
+- de `hardOnly: "Nur schwierige Karten"`, `hardHint`: 0 → „Keine Karte mit „Nochmal“ beim Lernen, letzte 30 Tage“, 1 → „1 Karte mit „Nochmal“ beim Lernen, letzte 30 Tage“, n entsprechend.
+- en `hardOnly: "Only hard cards"`, `hardHint`: „No card rated Again while studying, last 30 days“, 1 und n entsprechend.
 
 - [ ] Test `PracticeData`: Mock von `@/lib/practice/hard-cards` liefert `Set(["t-125"])`; Karte `t-125` hat `hard: true`, andere `false`; Aufrufreihenfolge beginnt mit `auth`.
-- [ ] Tests `PracticeSelect` (Rolle `switch`, Name „Nur schwierige Karten“): nur bei „Wege“ sichtbar; Hinweis nennt die Zahl schwierigen Karten über alle angebotenen Karten; Umlegen speichert `hard: true` und der Status zeigt die Zahl der passenden schwierigen Karten; mit Kartenart oder Bereich ohne schwierige Karte „Zu dieser Auswahl gibt es keine Karten.“ und „Los“ gesperrt; ohne schwierige Karte Hinweis „Keine Karte mit „Nochmal“ in den letzten 30 Tagen“. Ein Test auf Englisch für den Hinweis.
+- [ ] Tests `PracticeSelect` (Rolle `switch`, Name „Nur schwierige Karten“): nur bei „Wege“ sichtbar; Hinweis nennt die Zahl schwierigen Karten über alle angebotenen Karten; Umlegen speichert `hard: true` und der Status zeigt die Zahl der passenden schwierigen Karten; mit Kartenart oder Bereich ohne schwierige Karte „Zu dieser Auswahl gibt es keine schwierigen Karten.“ und „Los“ gesperrt; ohne schwierige Karte Hinweis „Keine Karte …“ und Status „Zu dieser Auswahl gibt es keine schwierigen Karten.“. Ein Test auf Englisch für den Hinweis.
 - [ ] Rot, umsetzen: Zeile mit `Switch` wie in `extra-cards-form.tsx` (Label, Hinweis per `aria-describedby`) unter „Kartenart“; Zeilen-Klassen in `practice-parts.tsx`; im Skeleton eine Zeile mit echter Beschriftung und Skeleton statt Hinweis und Schalter. `PracticeData` ruft nach `requireActiveUser()` `new Date()` und lädt Zusatzkarten und schwierige Karten parallel.
 - [ ] Grün, dazu `npm run test:coverage`, `typecheck`, `lint`. Commit `feat: practice only the hard cards`.
 
