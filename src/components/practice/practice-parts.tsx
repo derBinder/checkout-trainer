@@ -9,9 +9,6 @@ import { cn } from "@/lib/utils";
 export const PRACTICE_BODY = "flex flex-col gap-6";
 /** Abschnitt mit Beschriftung und Chips. */
 export const PRACTICE_SECTION = "flex flex-col gap-2";
-/** Segmentleiste „Wege | Rechnen“, wie die Darstellungswahl. */
-export const SEGMENT_BAR = "grid grid-cols-2 rounded-panel bg-muted p-1";
-export const SEGMENT_HEIGHT = "h-12";
 /** Chips in vier Spalten (Bereiche in zwei Reihen, Kartenart in einer). */
 export const CHIP_GRID = "grid grid-cols-4 gap-2";
 export const CHIP = "flex h-10 items-center justify-center rounded-pill px-1 text-sm font-semibold tabular-nums";

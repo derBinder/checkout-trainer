@@ -7,7 +7,7 @@ import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
 import { createTestDb } from "@/lib/db/test-db";
 import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
 import { submitReview } from "./actions";
-import { applyReview, loadQueue, loadReviewedToday, loadStatsData } from "./queries";
+import { applyReview, loadHistoryData, loadQueue, loadReviewedToday, loadStatsData } from "./queries";
 
 /** Lernreihenfolge ohne Zusatzkarten, wie sie jedes Konto anfangs hat. */
 const CARD_ORDER = cardOrderFor(NO_EXTRA_CARDS);
@@ -417,5 +417,35 @@ describe("submitReview", () => {
     ]) {
       expect(await submitReview(bad as never)).toEqual({ ok: false, reason: "invalid" });
     }
+  });
+});
+
+describe("loadHistoryData", () => {
+  it("loads only the user's ratings inside the 30 days", async () => {
+    const at = new Date("2026-12-02T10:00:00Z");
+    await addUser("u1");
+    await addUser("u2");
+    const log = (userId: string, iso: string, rating = 3) =>
+      ({ userId, cardId: "r-2", rating, reviewedAt: new Date(iso) }) as const;
+    await db
+      .insert(reviewLog)
+      .values([
+        log("u1", "2026-12-02T09:00:00Z", 4),
+        log("u1", "2026-11-02T22:59:59Z"),
+        log("u1", "2026-11-02T23:00:00Z", 1),
+        log("u2", "2026-12-01T09:00:00Z"),
+      ]);
+    await db.insert(streakDay).values({ userId: "u1", day: "2026-12-01" });
+
+    const { logs, streakDays } = await loadHistoryData(db, "u1", at);
+    // Ohne Sortierung: Der Verlauf zählt nur und braucht keine Reihenfolge.
+    expect(logs).toHaveLength(2);
+    expect(logs).toEqual(
+      expect.arrayContaining([
+        { rating: 1, reviewedAt: new Date("2026-11-02T23:00:00Z") },
+        { rating: 4, reviewedAt: new Date("2026-12-02T09:00:00Z") },
+      ]),
+    );
+    expect(streakDays).toEqual(["2026-12-01"]);
   });
 });

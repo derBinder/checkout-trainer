@@ -56,6 +56,12 @@
   --color-level-known: var(--level-known);
   --color-level-weak: var(--level-weak);
 
+  /* Ergebnisse im Verlauf der Statistik. */
+  --color-rating-again: var(--rating-again);
+  --color-rating-hard: var(--rating-hard);
+  --color-rating-good: var(--rating-good);
+  --color-rating-easy: var(--rating-easy);
+
   /* Stärke-Balken unter einem neuen Passwort, sonst nirgends. */
   --color-strength-weak: var(--strength-weak);
   --color-strength-fair: var(--strength-fair);
@@ -151,6 +157,12 @@
   --level-learning: var(--accent);
   --level-known: var(--foreground);
   --level-weak: var(--destructive);
+
+  /* Nochmal rot wie die schwierigsten Reste, Schwer grau, Gut gelb, Leicht in Schriftfarbe; dunkel folgen sie den Grundfarben. */
+  --rating-again: var(--destructive);
+  --rating-hard: var(--input);
+  --rating-good: var(--accent);
+  --rating-easy: var(--foreground);
 
   /* Mindestens 3 : 1 auf der Spur (--border): 4,7 / 4,3 / 4,0 / 4,5. */
   --strength-weak: #c62f22;

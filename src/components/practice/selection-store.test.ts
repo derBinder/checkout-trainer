@@ -15,7 +15,7 @@ function fakeBrowser({ storageThrows }: { storageThrows: boolean }) {
   return stored;
 }
 
-const MATH: PracticeSelection = { exercise: "math", ranges: ["2-40"], kind: "misses" };
+const MATH: PracticeSelection = { exercise: "math", ranges: ["2-40"], kind: "misses", hard: false };
 
 // Das Modul merkt sich die Wahl im Tab: je Test frisch laden.
 async function load() {
@@ -50,7 +50,7 @@ describe("selection-store", () => {
     const stored = fakeBrowser({ storageThrows: false });
     stored.set("practice", JSON.stringify({ exercise: "math", ranges: ["999", "61-80"], kind: "x" }));
     const { readPracticeSelection } = await load();
-    expect(readPracticeSelection()).toEqual({ exercise: "math", ranges: ["61-80"], kind: "all" });
+    expect(readPracticeSelection()).toEqual({ exercise: "math", ranges: ["61-80"], kind: "all", hard: false });
   });
 
   it("liefert bei unverändertem Speicher dieselbe Referenz", async () => {
@@ -77,7 +77,7 @@ describe("selection-store", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
 
     // Ein anderer Tab speichert: dessen Wert gilt, nicht mehr die Wahl dieses Tabs.
-    const other = { exercise: "routes", ranges: ["41-60"], kind: "ways" };
+    const other = { exercise: "routes", ranges: ["41-60"], kind: "ways", hard: true };
     stored.set("practice", JSON.stringify(other));
     const event = Object.assign(new Event("storage"), { key: "practice" });
     window.dispatchEvent(event);
