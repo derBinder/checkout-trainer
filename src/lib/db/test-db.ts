@@ -18,33 +18,47 @@ afterAll(async () => {
   await Promise.all([...perFile.splice(0), ...idle.splice(0)].map((client) => client.close()));
 });
 
-// Alle Objekte außerhalb der Systemschemata, mit Spaltenzahl. Weicht das von der frischen Vorlage ab, hat ein
-// Test Tabellen, Typen oder Funktionen angelegt oder geändert, und die Datenbank wird nicht wiederverwendet.
+// Das Schema außerhalb der Systemschemata: Objekte, Spalten mit Typ, NOT NULL und Vorgabe, Constraints,
+// Zeilenschutz, Typen, Funktionen, Trigger, Richtlinien und Einstellungen je Datenbank oder Rolle. Weicht es
+// von der frischen Vorlage ab, hat ein Test das Schema geändert, und die Datenbank wird nicht wiederverwendet.
 const SHAPE = `
+  with ns as (select oid from pg_namespace where nspname not in ('pg_catalog', 'information_schema', 'pg_toast'))
   select concat_ws(';',
-    (select string_agg(format('%s.%s/%s/%s', n.nspname, c.relname, c.relkind,
-        (select count(*) from pg_attribute a where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped)),
-      ',' order by n.nspname, c.relname)
-     from pg_class c join pg_namespace n on n.oid = c.relnamespace
-     where n.nspname not in ('pg_catalog', 'information_schema', 'pg_toast')),
-    (select count(*) from pg_type t join pg_namespace n on n.oid = t.typnamespace
-     where n.nspname not in ('pg_catalog', 'information_schema', 'pg_toast')),
-    (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-     where n.nspname not in ('pg_catalog', 'information_schema'))
+    (select string_agg(x, ',' order by x) from (
+      select format('%s/%s/%s', c.oid::regclass, c.relkind, c.relrowsecurity) as x
+      from pg_class c where c.relnamespace in (select oid from ns)) s),
+    (select string_agg(x, ',' order by x) from (
+      select format('%s/%s/%s/%s/%s', a.attrelid::regclass, a.attname, format_type(a.atttypid, a.atttypmod),
+        a.attnotnull, pg_get_expr(d.adbin, d.adrelid)) as x
+      from pg_attribute a
+      join pg_class c on c.oid = a.attrelid
+      left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+      where c.relnamespace in (select oid from ns) and a.attnum > 0 and not a.attisdropped) s),
+    (select string_agg(x, ',' order by x) from (
+      select format('%s/%s/%s', co.conrelid::regclass, co.conname, pg_get_constraintdef(co.oid)) as x
+      from pg_constraint co where co.connamespace in (select oid from ns)) s),
+    (select count(*) from pg_type where typnamespace in (select oid from ns)),
+    (select count(*) from pg_proc where pronamespace in (select oid from ns)),
+    (select count(*) from pg_trigger where not tgisinternal),
+    (select count(*) from pg_policy),
+    (select count(*) from pg_db_role_setting)
   ) as shape`;
 const shapeOf = async (client: PGlite) => (await client.query<{ shape: string }>(SHAPE)).rows[0].shape;
 let freshShape: Promise<string> | undefined;
 
 async function fresh(): Promise<PGlite> {
-  template ??= readFile(inject("pgliteTemplate")).then((bytes) => new Blob([bytes]));
+  const path = inject("pgliteTemplate");
+  if (!path) throw new Error("No PGlite template: vitest.config.ts must list vitest.global-setup.ts in globalSetup.");
+  template ??= readFile(path).then((bytes) => new Blob([bytes]));
   const client = new PGlite({ loadDataDir: await template });
   freshShape ??= shapeOf(client);
   await freshShape;
   return client;
 }
 
-// Der Test sieht die Datenbank nur über diesen Zugang. Nach dem Testende wartet end() auf laufende Abfragen
-// und sperrt den Zugang, damit eine verspätete Schreibung nicht in der Datenbank des nächsten Tests landet.
+// Der Test sieht die Datenbank nur über diesen Zugang. Nach dem Testende sperrt end() den Zugang, damit eine
+// verspätete Schreibung nicht in der Datenbank des nächsten Tests landet. Das Warten auf laufende Abfragen ist
+// eine Absicherung: Heute reiht PGlite sie ohnehin vor dem Leeren ein, kein Test kann den Unterschied sehen.
 function guard(client: PGlite) {
   const running = new Set<Promise<unknown>>();
   let ended = false;
