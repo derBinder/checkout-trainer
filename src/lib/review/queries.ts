@@ -4,6 +4,7 @@ import type { Db } from "@/lib/db";
 import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
 import { isCardOn, NO_EXTRA_CARDS, type ExtraCards } from "@/lib/extra-cards";
 import { EXTRA_SELECT, extraCardsOf } from "@/lib/extra-cards-db";
+import { historyStart } from "@/lib/history";
 import { rate, type Rating, type SrsState } from "@/lib/srs/fsrs";
 import { buildQueue, effectiveNewLimit, type NewCardAllowance } from "@/lib/srs/queue";
 import { dayEnd, dayKey, dayStart } from "@/lib/time";
@@ -180,6 +181,24 @@ export async function applyReview(
 export async function loadStreakDays(db: Db, userId: string): Promise<string[]> {
   const rows = await db.select({ day: streakDay.day }).from(streakDay).where(eq(streakDay.userId, userId));
   return rows.map((r) => r.day);
+}
+
+/** Rohdaten für den Verlauf: die Bewertungen der letzten 30 Berliner Tage und die Tage für die Serie. */
+export async function loadHistoryData(db: Db, userId: string, now: Date) {
+  const [logs, streakDays] = await Promise.all([
+    db
+      .select({ rating: reviewLog.rating, reviewedAt: reviewLog.reviewedAt })
+      .from(reviewLog)
+      .where(
+        and(
+          eq(reviewLog.userId, userId),
+          gte(reviewLog.reviewedAt, historyStart(now)),
+          lte(reviewLog.reviewedAt, dayEnd(now)),
+        ),
+      ),
+    loadStreakDays(db, userId),
+  ]);
+  return { logs, streakDays };
 }
 
 /**

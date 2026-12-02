@@ -26,6 +26,13 @@ vi.mock("@/lib/extra-cards-db", () => ({
     return extras.value;
   },
 }));
+const hardIds = vi.hoisted(() => ({ value: new Set<string>() }));
+vi.mock("@/lib/practice/hard-cards", () => ({
+  loadHardCardIds: async (_db: unknown, userId: string, now: Date) => {
+    calls.push(`hard ${userId} ${now instanceof Date}`);
+    return hardIds.value;
+  },
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ bfcacheId: "seite" }) }));
 const host = vi.hoisted(() => vi.fn<(props: unknown) => React.JSX.Element>(() => <p>Übungsseite</p>));
 vi.mock("./practice-host", () => ({ PracticeHost: host }));
@@ -33,7 +40,7 @@ vi.mock("./practice-host", () => ({ PracticeHost: host }));
 const { PracticeData } = await import("./practice-data");
 
 type HostProps = {
-  cards: { id: string; rest: number; groups: string[]; view: { question: { label: string } } }[];
+  cards: { id: string; rest: number; groups: string[]; hard: boolean; view: { question: { label: string } } }[];
   solutions: Record<number, unknown>;
   ranges: string[];
 };
@@ -42,6 +49,7 @@ beforeEach(() => {
   calls.length = 0;
   host.mockClear();
   extras.value = { singleDouble: false, neighbours: false, over170: false };
+  hardIds.value = new Set();
 });
 
 describe("PracticeData", () => {
@@ -56,7 +64,8 @@ describe("PracticeData", () => {
     expect(props.cards.find((c) => c.id === "t-125")).toMatchObject({ rest: 125, groups: ["setups"] });
     expect(props.cards[0].view.question.label).toBe("Rest");
     expect(Object.keys(props.solutions)).toHaveLength(169);
-    expect(calls).toEqual(["auth", "extras u1"]);
+    expect(calls[0]).toBe("auth");
+    expect(calls.slice(1).sort()).toEqual(["extras u1", "hard u1 true"]);
   });
 
   it("bietet ohne Zusatzkarten weder deren Karten noch den Bereich 171–230 an", async () => {
@@ -75,5 +84,12 @@ describe("PracticeData", () => {
     expect(props.cards.some((c) => c.id.startsWith("d-"))).toBe(false);
     expect(props.ranges).toContain("171-230");
     expect(Object.keys(props.solutions)).toHaveLength(169);
+  });
+
+  it("markiert die Karten mit „Nochmal“ in den letzten 30 Tagen als schwierig", async () => {
+    hardIds.value = new Set(["t-125", "r-70"]);
+    render(<I18nProvider locale="de">{await PracticeData()}</I18nProvider>);
+    const props = host.mock.calls[0][0] as HostProps;
+    expect(props.cards.filter((c) => c.hard).map((c) => c.id)).toEqual(["r-70", "t-125"]);
   });
 });

@@ -347,6 +347,12 @@ export const de = {
       total > round ? `${round} von ${total} Karten` : total === 1 ? "1 Karte" : `${total} Karten`,
     noRange: "Wähle mindestens einen Bereich.",
     noCards: "Zu dieser Auswahl gibt es keine Karten.",
+    noHardCards:
+      "Zu dieser Auswahl gibt es keine schwierigen Karten. Erweitere die Auswahl oder schalte „Nur schwierige Karten“ aus.",
+    noHardCardsAtAll: "Es gibt gerade keine schwierigen Karten. Schalte „Nur schwierige Karten“ aus.",
+    hardOnly: "Nur schwierige Karten",
+    hardHint: (n: number) =>
+      `${n === 0 ? "Keine Karte" : n === 1 ? "1 Karte" : `${n} Karten`} mit „Nochmal“ beim Lernen, letzte 30 Tage`,
     mathIntro: "Zehn kurze Rechnungen vor dem Checkout. Was bleibt nach drei Darts, und ist es eine Bogey-Zahl?",
     start: "Los",
     closeLabel: "Übung beenden",
@@ -387,6 +393,19 @@ export const de = {
       until: (date: string) => `Voraussichtlich alle Karten begonnen am ${date}`,
       done: "Alle Karten begonnen",
       none: "Keine neuen Karten eingestellt",
+    },
+    views: { label: "Ansicht", overview: "Stand", history: "Verlauf" },
+    history: {
+      metaTitle: "Verlauf",
+      reviews: "Bewertungen in 30 Tagen",
+      studyDays: "Lerntage",
+      chartLabel: "Bewertungen der letzten 30 Tage",
+      dayLine: (date: string, n: number) => `${date}: ${n === 1 ? "1 Bewertung" : `${n} Bewertungen`}`,
+      dayNone: (date: string) => `${date}: keine Bewertung`,
+      today: (date: string) => `Heute, ${date}`,
+      axisToday: "heute",
+      empty: "In den letzten 30 Tagen hast du nichts gelernt. Lerne unter „Heute“, dann füllt sich der Verlauf.",
+      practiceNote: "Üben zählt nicht mit.",
     },
   },
   settings: {

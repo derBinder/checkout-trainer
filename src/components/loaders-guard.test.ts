@@ -8,6 +8,7 @@ const queries = vi.hoisted(() => ({
   loadReviewedToday: vi.fn(),
   loadStatsData: vi.fn(),
   loadStreakDays: vi.fn(),
+  loadHistoryData: vi.fn(),
   listUsers: vi.fn(),
   cardView: vi.fn(),
   loadExtraCards: vi.fn(),
@@ -24,6 +25,7 @@ vi.mock("@/lib/review/queries", () => ({
   loadReviewedToday: queries.loadReviewedToday,
   loadStatsData: queries.loadStatsData,
   loadStreakDays: queries.loadStreakDays,
+  loadHistoryData: queries.loadHistoryData,
 }));
 vi.mock("@/app/[lang]/(app)/admin/admin-users", () => ({ listUsers: queries.listUsers }));
 vi.mock("@/lib/extra-cards-db", () => ({ loadExtraCards: queries.loadExtraCards }));
@@ -32,6 +34,7 @@ vi.mock("@/components/study/card-view", () => ({ cardView: queries.cardView }));
 
 const { TodayOverview, TodayStreak } = await import("./today/today-data");
 const { StatsOverview, StatsStreak } = await import("./stats/stats-data");
+const { StatsHistory, HistoryStreak } = await import("./stats/history-data");
 const { StudySessionData } = await import("./study/study-data");
 const { NewPerDayField, ExtraCardsField, DeleteAccountSection } = await import("./settings/settings-data");
 const { UserList } = await import("./admin/admin-data");
@@ -47,6 +50,7 @@ async function expectRedirectWithoutQueries(load: () => Promise<unknown>) {
   expect(queries.loadReviewedToday).not.toHaveBeenCalled();
   expect(queries.loadStatsData).not.toHaveBeenCalled();
   expect(queries.loadStreakDays).not.toHaveBeenCalled();
+  expect(queries.loadHistoryData).not.toHaveBeenCalled();
   expect(queries.listUsers).not.toHaveBeenCalled();
   expect(queries.cardView).not.toHaveBeenCalled();
   expect(queries.loadExtraCards).not.toHaveBeenCalled();
@@ -65,6 +69,11 @@ describe("Datenbausteine ohne Zugriff", () => {
   it("stats-data", async () => {
     await expectRedirectWithoutQueries(StatsOverview);
     await expectRedirectWithoutQueries(StatsStreak);
+  });
+
+  it("history-data", async () => {
+    await expectRedirectWithoutQueries(StatsHistory);
+    await expectRedirectWithoutQueries(HistoryStreak);
   });
 
   it("study-data", async () => {

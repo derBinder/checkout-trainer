@@ -32,11 +32,11 @@ function card(id: string): Card {
 
 /** Die Grundkarten, wie sie jeder Nutzer ohne Zusatzkarten übt. */
 const CORE = cardsFor(NO_EXTRA_CARDS);
-const META = CORE.map((c) => ({ id: c.id, rest: c.rest, groups: practiceGroups(c) }));
+const META = CORE.map((c) => ({ id: c.id, rest: c.rest, groups: practiceGroups(c), hard: false }));
 const ALL_RANGES = RANGES.map((r) => r.id);
 
 function count(ranges: RangeId[], kind: PracticeKind): number {
-  return META.filter((m) => matchesFilter(m, { ranges, kind })).length;
+  return META.filter((m) => matchesFilter(m, { ranges, kind, hard: false })).length;
 }
 
 describe("RANGES", () => {
@@ -108,25 +108,43 @@ describe("matchesFilter", () => {
 
   it("liefert mit allen Bereichen alle Karten", () => {
     expect(count(ALL_RANGES, "all")).toBe(CORE.length);
-    const all = CARDS.map((c) => ({ rest: c.rest, groups: practiceGroups(c) }));
-    expect(all.filter((m) => matchesFilter(m, { ranges: ALL_RANGES, kind: "all" }))).toHaveLength(CARDS.length);
+    const all = CARDS.map((c) => ({ rest: c.rest, groups: practiceGroups(c), hard: false }));
+    expect(all.filter((m) => matchesFilter(m, { ranges: ALL_RANGES, kind: "all", hard: false }))).toHaveLength(
+      CARDS.length,
+    );
   });
 
   it("findet die 60 Stellwürfe über 170 nur im Bereich 171–230", () => {
-    const all = CARDS.map((c) => ({ rest: c.rest, groups: practiceGroups(c) }));
-    expect(all.filter((m) => matchesFilter(m, { ranges: ["171-230"], kind: "setups" }))).toHaveLength(60);
-    expect(all.filter((m) => matchesFilter(m, { ranges: ["171-230"], kind: "all" }))).toHaveLength(60);
+    const all = CARDS.map((c) => ({ rest: c.rest, groups: practiceGroups(c), hard: false }));
+    expect(all.filter((m) => matchesFilter(m, { ranges: ["171-230"], kind: "setups", hard: false }))).toHaveLength(60);
+    expect(all.filter((m) => matchesFilter(m, { ranges: ["171-230"], kind: "all", hard: false }))).toHaveLength(60);
   });
 
   it("richtet den Bereich nach dem Rest, mit dem die Karte beginnt", () => {
     const miss = CARDS.find((c) => c.kind === "miss" && c.rest >= 121 && c.newRest <= 120)!;
-    const meta = { rest: miss.rest, groups: practiceGroups(miss) };
-    expect(matchesFilter(meta, { ranges: ["121-140"], kind: "misses" })).toBe(true);
-    expect(matchesFilter(meta, { ranges: ["101-120", "81-100"], kind: "misses" })).toBe(false);
+    const meta = { rest: miss.rest, groups: practiceGroups(miss), hard: false };
+    expect(matchesFilter(meta, { ranges: ["121-140"], kind: "misses", hard: false })).toBe(true);
+    expect(matchesFilter(meta, { ranges: ["101-120", "81-100"], kind: "misses", hard: false })).toBe(false);
   });
 
   it("lässt ohne Bereich keine Karte durch", () => {
     expect(count([], "all")).toBe(0);
+  });
+
+  it("lässt mit „Nur schwierige Karten“ nur schwierige Karten aus Bereich und Kartenart durch", () => {
+    const hardMiss = { rest: 70, groups: ["misses"] as const, hard: true };
+    const easyMiss = { ...hardMiss, hard: false };
+    const only = { ranges: ["61-80"] as RangeId[], kind: "misses" as const, hard: true };
+    expect(matchesFilter(hardMiss, only)).toBe(true);
+    expect(matchesFilter(easyMiss, only)).toBe(false);
+    expect(matchesFilter(hardMiss, { ...only, kind: "ways" })).toBe(false);
+    expect(matchesFilter(hardMiss, { ...only, ranges: ["41-60"] })).toBe(false);
+  });
+
+  it("lässt ohne den Schalter schwierige und andere Karten durch", () => {
+    const filter = { ranges: ["61-80"] as RangeId[], kind: "all" as const, hard: false };
+    expect(matchesFilter({ rest: 70, groups: ["ways"], hard: true }, filter)).toBe(true);
+    expect(matchesFilter({ rest: 70, groups: ["ways"], hard: false }, filter)).toBe(true);
   });
 });
 
