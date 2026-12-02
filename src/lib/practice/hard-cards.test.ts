@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { DICTIONARIES } from "@/i18n/dictionaries";
 import type { Db } from "@/lib/db";
 import { reviewLog, user } from "@/lib/db/schema";
 import { createTestDb } from "@/lib/db/test-db";
@@ -17,6 +18,11 @@ describe("hardSince", () => {
   it("nimmt kurz nach Mitternacht schon den neuen Tag", () => {
     // 00:30 am 2. Dezember in Berlin
     expect(hardSince(new Date("2026-12-01T23:30:00Z"))).toEqual(new Date("2026-11-03T00:00:00+01:00"));
+  });
+
+  it("nennt im Hinweis des Schalters dieselbe Zahl an Tagen", () => {
+    expect(DICTIONARIES.de.practice.hardHint(2)).toContain(`letzte ${HARD_DAYS} Tage`);
+    expect(DICTIONARIES.en.practice.hardHint(2)).toContain(`last ${HARD_DAYS} days`);
   });
 });
 

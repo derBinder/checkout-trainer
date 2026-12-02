@@ -203,7 +203,7 @@ describe("PracticeSelect", () => {
     it("spricht Englisch", () => {
       renderSelect({ cards: HARD_META }, "en");
       expect(screen.getByRole("switch", { name: "Only hard cards" })).toBeTruthy();
-      expect(screen.getByText("3 cards rated Again while studying, last 30 days")).toBeTruthy();
+      expect(screen.getByText("3 cards rated “Again” while studying, last 30 days")).toBeTruthy();
     });
 
     it("sagt auf Englisch, wenn keine schwierige Karte zur Auswahl passt", () => {
@@ -220,10 +220,10 @@ describe("PracticeSelect", () => {
 
     it("sagt auf Englisch, wenn es keine oder eine schwierige Karte gibt", () => {
       const { unmount } = renderSelect({}, "en");
-      expect(screen.getByText("No card rated Again while studying, last 30 days")).toBeTruthy();
+      expect(screen.getByText("No card rated “Again” while studying, last 30 days")).toBeTruthy();
       unmount();
       renderSelect({ cards: CARD_META.map((m, i) => ({ ...m, hard: i === 0 })) }, "en");
-      expect(screen.getByText("1 card rated Again while studying, last 30 days")).toBeTruthy();
+      expect(screen.getByText("1 card rated “Again” while studying, last 30 days")).toBeTruthy();
     });
   });
 
