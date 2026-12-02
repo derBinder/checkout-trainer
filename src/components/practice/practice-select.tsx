@@ -64,9 +64,11 @@ export function PracticeSelect({
     : selection.ranges.length === 0
       ? t.noRange
       : matching === 0
-        ? selection.hard
-          ? t.noHardCards
-          : t.noCards
+        ? !selection.hard
+          ? t.noCards
+          : hardCount === 0
+            ? t.noHardCardsAtAll
+            : t.noHardCards
         : t.roundSize(Math.min(matching, ROUND_SIZE), matching);
   const canStart = !routes || matching > 0;
 

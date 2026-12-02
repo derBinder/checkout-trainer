@@ -347,7 +347,9 @@ export const de = {
       total > round ? `${round} von ${total} Karten` : total === 1 ? "1 Karte" : `${total} Karten`,
     noRange: "Wähle mindestens einen Bereich.",
     noCards: "Zu dieser Auswahl gibt es keine Karten.",
-    noHardCards: "Zu dieser Auswahl gibt es keine schwierigen Karten.",
+    noHardCards:
+      "Zu dieser Auswahl gibt es keine schwierigen Karten. Erweitere die Auswahl oder schalte „Nur schwierige Karten“ aus.",
+    noHardCardsAtAll: "Es gibt gerade keine schwierigen Karten. Schalte „Nur schwierige Karten“ aus.",
     hardOnly: "Nur schwierige Karten",
     hardHint: (n: number) =>
       `${n === 0 ? "Keine Karte" : n === 1 ? "1 Karte" : `${n} Karten`} mit „Nochmal“ beim Lernen, letzte 30 Tage`,
