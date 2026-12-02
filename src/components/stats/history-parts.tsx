@@ -1,4 +1,5 @@
 import type { Dictionary } from "@/i18n/dictionaries";
+import { cn } from "@/lib/utils";
 
 /**
  * Bausteine des Verlaufs, die Inhalt und Skeleton gemeinsam nutzen, damit beide
@@ -28,5 +29,34 @@ export function HistoryTotals({
         </div>
       ))}
     </dl>
+  );
+}
+
+/** Legende mit Summen je Ergebnis und der Hinweis zum Üben; value rendert die Zahl. */
+export function HistoryLegend({
+  value,
+  ratings,
+  note,
+}: {
+  value: (rating: number) => React.ReactNode;
+  ratings: Dictionary["study"]["session"]["ratings"];
+  note: string;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      {/* Vier Spalten mit der Zahl unter dem Namen: In einer Zeile passen Namen und Zahlen am Handy nicht. */}
+      <ul className="grid grid-cols-4 gap-2 text-sm">
+        {RATING_FILL.map((fill, r) => (
+          <li key={fill} className="flex flex-col">
+            <span className="flex items-center gap-1.5 font-semibold">
+              <span aria-hidden className={cn("size-3 shrink-0", fill)} />
+              {ratings[(r + 1) as 1 | 2 | 3 | 4]}
+            </span>
+            <div className="pl-4.5 text-muted-foreground tabular-nums">{value(r)}</div>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm text-muted-foreground">{note}</p>
+    </div>
   );
 }

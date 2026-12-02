@@ -34,7 +34,7 @@ function studySkeleton(): ReactElement {
 const SKELETONS: [string, () => ReactElement][] = [
   ["Heute", () => <TodayOverviewSkeleton t={de} />],
   ["Statistik", () => <StatsOverviewSkeleton t={de.stats} />],
-  ["Verlauf", () => <StatsHistorySkeleton t={de.stats} />],
+  ["Verlauf", () => <StatsHistorySkeleton t={de} />],
   ["Serien-Schildchen", () => <StreakChipSkeleton t={de.streak} />],
   ["Lernen", studySkeleton],
   ["Neue Karten pro Tag", () => <NewPerDayFieldSkeleton />],
@@ -94,6 +94,13 @@ describe("Skeleton-Bausteine", () => {
     const html = renderToStaticMarkup(<StatsOverviewSkeleton t={de.stats} />);
     // Drei Zähler und die Prognosezeile.
     expect(skeletonTags(html)).toHaveLength(4);
+  });
+
+  it("Verlauf: Legende und Hinweis stehen schon da, nur die Zahlen fehlen", () => {
+    const html = renderToStaticMarkup(<StatsHistorySkeleton t={de} />);
+    for (const label of ["Nochmal", "Schwer", "Gut", "Leicht", "Üben zählt nicht mit."]) expect(html).toContain(label);
+    // Zwei Kennzahlen, Tageszeile, Diagramm, vier Zahlen der Legende.
+    expect(skeletonTags(html)).toHaveLength(2 + 1 + 1 + 4);
   });
 
   it("Statistik: das neutrale Raster ist für Screenreader versteckt", () => {

@@ -7,9 +7,8 @@ import { dailyRatings } from "@/lib/history";
 import { loadHistoryData } from "@/lib/review/queries";
 import { streakOf } from "@/lib/stats";
 import { formatDay, formatWeekdayDay } from "@/lib/time";
-import { cn } from "@/lib/utils";
 import { HistoryChart } from "./history-chart";
-import { HISTORY_BODY, HistoryTotals, RATING_FILL } from "./history-parts";
+import { HISTORY_BODY, HistoryLegend, HistoryTotals } from "./history-parts";
 
 /**
  * Prüft zuerst den Zugriff, dann lädt sie die Bewertungen der letzten 30 Tage und die Serie.
@@ -42,27 +41,12 @@ export async function StatsHistory() {
     const date = formatWeekdayDay(d.day, locale);
     return { ...d, label: i === last ? h.today(date) : date };
   });
-  const ratings = t.study.session.ratings;
 
   return (
     <div className={HISTORY_BODY}>
       <HistoryTotals value={(key) => (key === "reviews" ? history.total : history.studyDays)} t={h} />
       <HistoryChart days={days} start={formatDay(history.days[0].day, locale, now)} />
-      <div className="flex flex-col gap-2">
-        {/* Vier Spalten mit der Zahl unter dem Namen: In einer Zeile passen Namen und Zahlen am Handy nicht. */}
-        <ul className="grid grid-cols-4 gap-2 text-sm">
-          {history.totals.map((n, r) => (
-            <li key={r} className="flex flex-col">
-              <span className="flex items-center gap-1.5 font-semibold">
-                <span aria-hidden className={cn("size-3 shrink-0", RATING_FILL[r])} />
-                {ratings[(r + 1) as 1 | 2 | 3 | 4]}
-              </span>
-              <span className="pl-4.5 text-muted-foreground tabular-nums">{n}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="text-sm text-muted-foreground">{h.practiceNote}</p>
-      </div>
+      <HistoryLegend value={(r) => history.totals[r]} ratings={t.study.session.ratings} note={h.practiceNote} />
     </div>
   );
 }
