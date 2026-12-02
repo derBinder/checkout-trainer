@@ -170,14 +170,20 @@ describe("PracticeSelect", () => {
       await user.click(kind("Fehlwürfe"));
       expect(screen.getByText("1 Karte")).toBeTruthy();
       await user.click(range("61–80"));
-      expect(screen.getByText("Zu dieser Auswahl gibt es keine schwierigen Karten.")).toBeTruthy();
+      expect(
+        screen.getByText(
+          "Zu dieser Auswahl gibt es keine schwierigen Karten. Erweitere die Auswahl oder schalte „Nur schwierige Karten“ aus.",
+        ),
+      ).toBeTruthy();
       expect(start().hasAttribute("disabled")).toBe(true);
     });
 
     it("sagt, wenn es keine schwierigen Karten gibt, und sperrt dann „Los“", () => {
       renderSelect({ initial: { ...DEFAULT_SELECTION, ranges: CORE_RANGES, hard: true } });
       expect(screen.getByText("Keine Karte mit „Nochmal“ beim Lernen, letzte 30 Tage")).toBeTruthy();
-      expect(screen.getByText("Zu dieser Auswahl gibt es keine schwierigen Karten.")).toBeTruthy();
+      expect(
+        screen.getByText("Es gibt gerade keine schwierigen Karten. Schalte „Nur schwierige Karten“ aus."),
+      ).toBeTruthy();
       expect(start().hasAttribute("disabled")).toBe(true);
     });
 
@@ -202,7 +208,14 @@ describe("PracticeSelect", () => {
 
     it("sagt auf Englisch, wenn keine schwierige Karte zur Auswahl passt", () => {
       renderSelect({ initial: { ...DEFAULT_SELECTION, ranges: CORE_RANGES, hard: true } }, "en");
-      expect(screen.getByText("No hard cards match this selection.")).toBeTruthy();
+      expect(screen.getByText("There are no hard cards right now. Turn off Only hard cards.")).toBeTruthy();
+    });
+
+    it("rät auf Englisch zu mehr Auswahl, wenn es schwierige Karten nur anderswo gibt", () => {
+      renderSelect({ cards: HARD_META, initial: { ...DEFAULT_SELECTION, ranges: ["41-60"], hard: true } }, "en");
+      expect(
+        screen.getByText("No hard cards match this selection. Widen the selection or turn off Only hard cards."),
+      ).toBeTruthy();
     });
 
     it("sagt auf Englisch, wenn es keine oder eine schwierige Karte gibt", () => {
