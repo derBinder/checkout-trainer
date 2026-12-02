@@ -2,7 +2,9 @@
 
 import { useId } from "react";
 import { SEGMENT_BAR, SEGMENT_HEIGHT } from "@/components/segment-style";
+import { SWITCH_HINT, SWITCH_LABEL, SWITCH_ROW, SWITCH_TEXT } from "@/components/switch-row";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { useDictionary } from "@/i18n/client";
 import {
   matchesFilter,
@@ -31,7 +33,7 @@ const CHIP_OFF = "bg-muted text-muted-foreground hover:bg-secondary-hover hover:
 const FOCUS = "outline-ring transition select-none focus-visible:outline-2";
 
 /**
- * Auswahlseite: Übung, bei „Wege“ Bereiche und Kartenart, darunter wie viele
+ * Auswahlseite: Übung, bei „Wege“ Bereiche, Kartenart und „Nur schwierige Karten“, darunter wie viele
  * Karten die Runde hat und „Los“. Gesteuert von außen (PracticeHost speichert die Wahl).
  */
 export function PracticeSelect({
@@ -41,7 +43,7 @@ export function PracticeSelect({
   onChange,
   onStart,
 }: {
-  cards: readonly { rest: number; groups: readonly PracticeGroup[] }[];
+  cards: readonly { rest: number; groups: readonly PracticeGroup[]; hard: boolean }[];
   /** Die wählbaren Bereiche, in der Reihenfolge von RANGES. */
   ranges: readonly RangeId[];
   selection: PracticeSelection;
@@ -52,12 +54,17 @@ export function PracticeSelect({
   const id = useId();
   const routes = selection.exercise === "routes";
   const matching = cards.filter((card) => matchesFilter(card, selection)).length;
+  const hardCount = cards.filter((card) => card.hard).length;
   const status = !routes
     ? null
     : selection.ranges.length === 0
       ? t.noRange
       : matching === 0
-        ? t.noCards
+        ? !selection.hard
+          ? t.noCards
+          : hardCount === 0
+            ? t.noHardCardsAtAll
+            : t.noHardCards
         : t.roundSize(Math.min(matching, ROUND_SIZE), matching);
   const canStart = !routes || matching > 0;
 
@@ -139,6 +146,23 @@ export function PracticeSelect({
               ))}
             </div>
           </div>
+
+          <label className={SWITCH_ROW}>
+            <span className={SWITCH_TEXT}>
+              <span id={`${id}-hard`} className={SWITCH_LABEL}>
+                {t.hardOnly}
+              </span>
+              <span id={`${id}-hard-hint`} className={SWITCH_HINT}>
+                {t.hardHint(hardCount)}
+              </span>
+            </span>
+            <Switch
+              checked={selection.hard}
+              onCheckedChange={(hard) => onChange({ ...selection, hard })}
+              aria-labelledby={`${id}-hard`}
+              aria-describedby={`${id}-hard-hint`}
+            />
+          </label>
         </>
       ) : (
         <p className="text-base font-medium text-muted-foreground">{t.mathIntro}</p>

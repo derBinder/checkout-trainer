@@ -169,12 +169,13 @@ describe("Skeleton-Bausteine", () => {
     expect(buttons).toHaveLength(2);
   });
 
-  it("Üben: Umschalter, sieben Bereiche, vier Kartenarten, Statuszeile und Knopf als Platzhalter, ohne Kartenzahlen", () => {
+  it("Üben: Umschalter, sieben Bereiche, vier Kartenarten, Schalter mit Hinweis, Statuszeile und Knopf als Platzhalter, ohne Kartenzahlen", () => {
     const html = renderToStaticMarkup(inGerman(createElement(PracticeSkeleton)));
     expect(html).toMatch(/^<div aria-busy="true"/);
     expect(html).toContain("Bereich");
     expect(html).toContain("Kartenart");
-    expect(skeletonTags(html)).toHaveLength(1 + 7 + 4 + 1 + 1);
+    expect(html).toContain("Nur schwierige Karten");
+    expect(skeletonTags(html)).toHaveLength(1 + 7 + 4 + 2 + 1 + 1);
     expect(html).not.toMatch(/\d+ Karten/);
   });
 
