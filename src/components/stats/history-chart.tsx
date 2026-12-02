@@ -16,13 +16,14 @@ const total = (c: RatingCounts) => c[0] + c[1] + c[2] + c[3];
  */
 export function HistoryChart({ days, start }: { days: ChartDay[]; start: string }) {
   const t = useDictionary();
-  const [picked, setPicked] = useState<number | null>(null);
+  // Der Tag selbst statt seiner Position: Activity behält den Zustand, auch wenn das Fenster weiterrückt.
+  const [picked, setPicked] = useState<string | null>(null);
   const max = Math.max(1, ...days.map((d) => total(d.counts)));
   const ratings = t.study.session.ratings;
   const countsText = (c: RatingCounts) => c.map((n, i) => `${n} ${ratings[(i + 1) as 1 | 2 | 3 | 4]}`).join(", ");
   const dayText = (d: ChartDay) =>
     total(d.counts) ? t.stats.history.dayLine(d.label, total(d.counts)) : t.stats.history.dayNone(d.label);
-  const shown = days[picked ?? days.length - 1];
+  const shown = days.find((d) => d.day === picked) ?? days[days.length - 1];
 
   return (
     <figure aria-label={t.stats.history.chartLabel} className="flex flex-col gap-4">
@@ -32,16 +33,16 @@ export function HistoryChart({ days, start }: { days: ChartDay[]; start: string 
       </p>
       <div>
         <div className="flex h-40 items-end gap-0.5 border-b">
-          {days.map((d, i) => {
+          {days.map((d) => {
             const n = total(d.counts);
-            const selected = picked === i;
+            const selected = picked === d.day;
             return (
               <button
                 key={d.day}
                 type="button"
                 aria-label={n ? `${dayText(d)}, ${countsText(d.counts)}` : dayText(d)}
                 aria-pressed={selected}
-                onClick={() => setPicked(i)}
+                onClick={() => setPicked(d.day)}
                 className="flex h-full min-w-0 flex-1 items-end outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <span
