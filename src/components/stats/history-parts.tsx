@@ -32,7 +32,7 @@ export function HistoryTotals({
   );
 }
 
-/** Legende mit Summen je Ergebnis und der Hinweis zum Üben; value rendert die Zahl zum Index 0 (Nochmal) bis 3 (Leicht). */
+/** Legende mit Summen je Ergebnis und der Hinweis, woher die Bewertungen stammen; value rendert die Zahl zum Index 0 (Nochmal) bis 3 (Leicht). */
 export function HistoryLegend({
   value,
   ratings,
