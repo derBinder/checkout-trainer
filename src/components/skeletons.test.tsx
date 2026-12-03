@@ -98,7 +98,8 @@ describe("Skeleton-Bausteine", () => {
 
   it("Verlauf: Legende und Hinweis stehen schon da, nur die Zahlen fehlen", () => {
     const html = renderToStaticMarkup(<StatsHistorySkeleton t={de} />);
-    for (const label of ["Nochmal", "Schwer", "Gut", "Leicht", "Üben zählt nicht mit."]) expect(html).toContain(label);
+    for (const label of ["Nochmal", "Schwer", "Gut", "Leicht", "Die Bewertungen stammen nur aus „Lernen“."])
+      expect(html).toContain(label);
     // Zwei Kennzahlen, Tageszeile, Diagramm, vier Zahlen der Legende.
     expect(skeletonTags(html)).toHaveLength(2 + 1 + 1 + 4);
   });

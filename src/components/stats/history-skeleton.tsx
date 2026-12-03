@@ -18,7 +18,7 @@ export function StatsHistorySkeleton({ t }: { t: Dictionary }) {
       <HistoryLegend
         value={() => <Skeleton className="w-fit rounded-cell text-transparent">00</Skeleton>}
         ratings={t.study.session.ratings}
-        note={t.stats.history.practiceNote}
+        note={t.stats.history.reviewsNote}
       />
     </LoadingRegion>
   );
