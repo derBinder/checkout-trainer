@@ -405,7 +405,7 @@ export const de = {
       today: (date: string) => `Heute, ${date}`,
       axisToday: "heute",
       empty: "In den letzten 30 Tagen hast du nichts gelernt. Lerne unter „Heute“, dann füllt sich der Verlauf.",
-      practiceNote: "Üben zählt nicht mit.",
+      reviewsNote: "Die Bewertungen stammen nur aus „Lernen“.",
     },
   },
   settings: {
