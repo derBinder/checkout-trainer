@@ -49,7 +49,7 @@ describe("StatsHistory", () => {
     expect(screen.getByText("3. November")).toBeTruthy();
     const legend = screen.getByRole("list");
     expect(legend.textContent).toBe("Nochmal1Schwer0Gut2Leicht0");
-    expect(screen.getByText("Üben zählt nicht mit.")).toBeTruthy();
+    expect(screen.getByText("Die Bewertungen stammen nur aus „Lernen“.")).toBeTruthy();
   });
 
   it("zeigt heute ohne Bewertung, wenn nur frühere Tage welche haben", async () => {
