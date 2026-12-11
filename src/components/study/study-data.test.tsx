@@ -19,7 +19,6 @@ const user = vi.hoisted(() => ({
   newPerDay: 5,
 }));
 const loadQueue = vi.hoisted(() => vi.fn());
-const loadReviewedToday = vi.hoisted(() => vi.fn());
 // Sprache der Adresse; ein Test hält sie an, um die Reihenfolge der Abfragen zu sehen.
 const language = vi.hoisted(() => ({ hold: null as Promise<void> | null }));
 vi.mock("next/root-params", () => ({
@@ -29,7 +28,7 @@ vi.mock("next/root-params", () => ({
   },
 }));
 vi.mock("@/lib/auth/guard", () => ({ requireActiveUser: async () => user }));
-vi.mock("@/lib/review/queries", () => ({ loadQueue, loadReviewedToday }));
+vi.mock("@/lib/review/queries", () => ({ loadQueue }));
 vi.mock("@/lib/review/actions", () => ({ submitReview: vi.fn() }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
@@ -41,8 +40,6 @@ const { StudySessionData } = await import("./study-data");
 beforeEach(() => {
   language.hold = null;
   loadQueue.mockReset();
-  loadReviewedToday.mockReset();
-  loadReviewedToday.mockResolvedValue([]);
 });
 
 describe("StudySessionData", () => {
@@ -51,6 +48,7 @@ describe("StudySessionData", () => {
     loadQueue.mockResolvedValue({
       cardIds: ["r-5", "gibt-es-nicht", "r-7"],
       states: { "r-5": rate(null, 3, now) },
+      reviewedToday: [],
     });
     render(await StudySessionData(), { wrapper });
 
@@ -68,11 +66,9 @@ describe("StudySessionData", () => {
   });
 
   it("zählt heute schon erledigte Karten mit, aber keine, die noch ansteht", async () => {
-    loadQueue.mockResolvedValue({ cardIds: ["r-5", "r-7"], states: {} });
-    loadReviewedToday.mockResolvedValue(["r-2", "r-3", "r-5"]);
+    loadQueue.mockResolvedValue({ cardIds: ["r-5", "r-7"], states: {}, reviewedToday: ["r-2", "r-3", "r-5"] });
     render(await StudySessionData(), { wrapper });
 
-    expect(loadReviewedToday).toHaveBeenCalledWith(db, "u1", expect.any(Date));
     expect(screen.getByText("3 / 4")).toBeTruthy();
   });
 
@@ -81,7 +77,7 @@ describe("StudySessionData", () => {
     language.hold = new Promise((resolve) => {
       release = resolve;
     });
-    loadQueue.mockResolvedValue({ cardIds: ["r-5"], states: {} });
+    loadQueue.mockResolvedValue({ cardIds: ["r-5"], states: {}, reviewedToday: [] });
     const pending = StudySessionData();
     await vi.waitFor(() => expect(loadQueue).toHaveBeenCalled());
     release();
@@ -90,7 +86,7 @@ describe("StudySessionData", () => {
   });
 
   it("leitet zur Übersicht um, wenn heute nichts zu lernen ist", async () => {
-    loadQueue.mockResolvedValue({ cardIds: [], states: {} });
+    loadQueue.mockResolvedValue({ cardIds: [], states: {}, reviewedToday: [] });
     await expect(StudySessionData()).rejects.toHaveProperty(
       "digest",
       expect.stringMatching(/^NEXT_REDIRECT;.*;\/de\/today;/),

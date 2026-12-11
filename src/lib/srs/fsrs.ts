@@ -84,8 +84,12 @@ export function rate(prev: SrsState | null, rating: Rating, now: Date): SrsState
   return next;
 }
 
-/** Wahrscheinlichkeit (0 bis 1), dass die Karte jetzt noch sitzt, mit den Berliner Tagen wie bei rate(). */
+/**
+ * Wahrscheinlichkeit (0 bis 1), dass die Karte jetzt noch sitzt, mit den Berliner Tagen wie bei rate().
+ * Ohne letzte Wiederholung ist sie unbekannt und gilt als 0: Die Karte kommt dann zuerst.
+ */
 export function retrievability(prev: SrsState, now: Date): number {
+  if (!prev.lastReview) return 0;
   return scheduler.retrievability(toCard(prev, now), now);
 }
 

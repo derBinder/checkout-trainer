@@ -120,6 +120,11 @@ describe("retrievability", () => {
     expect(soon).toBeLessThanOrEqual(1);
   });
 
+  it("is 0 for a state without a last review, so it comes first", () => {
+    const s = { ...rate(null, 3, new Date("2026-11-01T10:00:00Z")), lastReview: null };
+    expect(retrievability(s, new Date("2026-11-03T10:00:00Z"))).toBe(0);
+  });
+
   it("is lower for a less stable card after the same days", () => {
     const t0 = new Date("2026-11-01T10:00:00Z");
     const later = new Date("2026-11-10T10:00:00Z");

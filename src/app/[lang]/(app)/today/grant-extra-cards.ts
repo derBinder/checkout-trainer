@@ -27,6 +27,8 @@ export async function grantExtraNewCards(db: Db, userId: unknown, now: Date): Pr
         newPerDay: user.newPerDay,
         extraNewDay: user.extraNewDay,
         extraNewCount: user.extraNewCount,
+        extraReviewDay: user.extraReviewDay,
+        extraReviewCount: user.extraReviewCount,
         ...EXTRA_SELECT,
       })
       .from(user)
@@ -34,10 +36,7 @@ export async function grantExtraNewCards(db: Db, userId: unknown, now: Date): Pr
       .for("update");
     if (!u || u.status !== "active") return { ok: false, reason: "inactive" };
 
-    const rows = await tx
-      .select({ cardId: cardState.cardId, due: cardState.due, introducedAt: cardState.introducedAt })
-      .from(cardState)
-      .where(eq(cardState.userId, userId));
+    const rows = await tx.select().from(cardState).where(eq(cardState.userId, userId));
     const { due, fresh, introducedToday, unseenCount } = queueFromRows(rows, u, now, extraCardsOf(u));
     if (due.length + fresh.length > 0) return { ok: false, reason: "not-done" };
     if (unseenCount === 0) return { ok: false, reason: "all-introduced" };

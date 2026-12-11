@@ -257,6 +257,46 @@ describe("applyReview", () => {
   });
 });
 
+describe("loadQueue with the review limit", () => {
+  const later = new Date(now.getTime() + 30 * 24 * 3600_000);
+
+  /** 25 Karten, heute eingeführt, in 30 Tagen alle fällig. */
+  async function backlog() {
+    const u = await addUser("u1", 25);
+    await introduce(u, CARD_ORDER.slice(0, 25), now);
+    return u;
+  }
+
+  it("caps due reviews at 20 and reports the rest as waiting", async () => {
+    const u = await backlog();
+    const q = await loadQueue(db, u, later);
+    expect(q.dueCount).toBe(20);
+    expect(q.waitingCount).toBe(5);
+    expect(q.freshCount).toBe(0);
+  });
+
+  it("reviews done today use up the limit after a reload", async () => {
+    const u = await backlog();
+    const first = await loadQueue(db, u, later);
+    for (const cardId of first.cardIds) {
+      const reps = first.states[cardId].reps;
+      expect(await applyReview(db, u, { cardId, rating: 3, reps }, later)).toEqual({ ok: true });
+    }
+    const q = await loadQueue(db, u, later);
+    expect(q.dueCount).toBe(0);
+    expect(q.waitingCount).toBe(5);
+    expect(q.reviewedToday).toHaveLength(20);
+  });
+
+  it("an extra review allowance for today raises the limit", async () => {
+    const u = await backlog();
+    await db.update(user).set({ extraReviewDay: "2026-12-11", extraReviewCount: 10 }).where(eq(user.id, "u1"));
+    const q = await loadQueue(db, u, later);
+    expect(q.dueCount).toBe(25);
+    expect(q.waitingCount).toBe(0);
+  });
+});
+
 describe("loadQueue with an extra allowance", () => {
   it("offers the allowance of today only", async () => {
     const u = await addUser("u1", 2);
