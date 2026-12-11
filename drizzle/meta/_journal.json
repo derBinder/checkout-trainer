@@ -50,6 +50,13 @@
       "when": 1795990314818,
       "tag": "0006_backfill_streak_days",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796983073338,
+      "tag": "0007_fancy_lilandra",
+      "breakpoints": true
     }
   ]
 }
