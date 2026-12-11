@@ -27,6 +27,8 @@ type QueueRow = typeof cardState.$inferSelect;
  * Zusatzkarten: Ausgeschaltete Karten werden weder neu eingeführt noch als fällig gezeigt,
  * ihr Lernstand bleibt. Heute eingeführt zählt jede Karte, wie beim Tageslimit in applyReview.
  * `reviewedToday`: heute bewertete Karten, sie verbrauchen das Limit für Wiederholungen.
+ * Neue Karten pausieren, solange Karten warten, und an einem Tag mit freigeschalteten
+ * Wiederholungen bis zum Tagesende: Der Knopf verspricht nur Wiederholungen.
  */
 export function queueFromRows(
   rows: QueueRow[],
@@ -38,19 +40,21 @@ export function queueFromRows(
   const order = cardOrderFor(extras);
   const start = dayStart(now);
   const end = dayEnd(now);
-  const introducedToday = rows.filter((r) => r.introducedAt >= start && r.introducedAt <= end).length;
-  const limit = effectiveNewLimit(allowance, now);
   const isToday = (r: QueueRow) => r.introducedAt >= start && r.introducedAt <= end;
+  const introducedToday = rows.filter(isToday).length;
+  const limit = effectiveNewLimit(allowance, now);
+  const reviewsGrantedToday = allowance.extraReviewDay === dayKey(now);
   const { due, fresh, waiting } = buildQueue({
     order,
     states: rows.map((r) => ({
       cardId: r.cardId,
       due: r.due,
-      retrievability: retrievability(r, now),
-      introducedToday: isToday(r),
+      // Nur heute fällige Karten werden sortiert; die übrigen brauchen den Wert nicht.
+      retrievability: r.due <= end ? retrievability(r, now) : 1,
+      newToday: isToday(r),
     })),
     now,
-    newPerDay: limit,
+    newPerDay: reviewsGrantedToday ? 0 : limit,
     introducedToday,
     reviewLimit: effectiveReviewLimit(allowance, now),
     reviewedToday: new Set(reviewedToday),
@@ -61,6 +65,7 @@ export function queueFromRows(
     fresh,
     /** Fällig, aber über dem heutigen Limit: wartet auf morgen oder auf weitere Wiederholungen. */
     waiting,
+    newPaused: waiting > 0 || reviewsGrantedToday,
     introducedToday,
     /** Heute noch offene neue Karten, auch wenn keine ungesehene mehr übrig ist. */
     newLeftToday: Math.max(0, limit - introducedToday),
@@ -98,7 +103,7 @@ export async function loadQueue(db: Db, u: QueueUser, now: Date) {
     loadQueueSettings(db, u),
     loadReviewedToday(db, u.id, now),
   ]);
-  const { due, fresh, waiting, unseenCount, newLeftToday } = queueFromRows(
+  const { due, fresh, waiting, newPaused, unseenCount, newLeftToday } = queueFromRows(
     rows,
     settings.allowance,
     now,
@@ -110,6 +115,7 @@ export async function loadQueue(db: Db, u: QueueUser, now: Date) {
     dueCount: due.length,
     freshCount: fresh.length,
     waitingCount: waiting,
+    newPaused,
     reviewedToday,
     unseenCount,
     newLeftToday,

@@ -6,6 +6,7 @@ import { cardState, user, type UserStatus } from "@/lib/db/schema";
 import { createTestDb } from "@/lib/db/test-db";
 import { NO_EXTRA_CARDS } from "@/lib/extra-cards";
 import { applyReview, loadQueue } from "@/lib/review/queries";
+import { grantExtraNewCards } from "./grant-extra-cards";
 import { EXTRA_REVIEW_STEP, grantExtraReviews } from "./grant-extra-reviews";
 
 const CARD_ORDER = cardOrderFor(NO_EXTRA_CARDS);
@@ -13,9 +14,9 @@ const now = new Date("2026-11-11T10:00:00Z");
 const past = new Date("2026-10-01T10:00:00Z");
 let db: Db;
 
-async function addUser(status: UserStatus = "active") {
-  await db.insert(user).values({ id: "u1", name: "u1", email: "u1@x.test", status, newPerDay: 0 });
-  return { id: "u1", newPerDay: 0 };
+async function addUser(status: UserStatus = "active", newPerDay = 0) {
+  await db.insert(user).values({ id: "u1", name: "u1", email: "u1@x.test", status, newPerDay });
+  return { id: "u1", newPerDay };
 }
 
 /** `n` Karten, lange vor heute eingeführt und seit Wochen fällig. */
@@ -111,5 +112,28 @@ describe("grantExtraReviews", () => {
     await addUser("pending");
     expect(await grantExtraReviews(db, "u1", now)).toEqual({ ok: false, reason: "inactive" });
     expect(await grantExtraReviews(db, "", now)).toEqual({ ok: false, reason: "inactive" });
+  });
+
+  it("keeps new cards paused for the rest of a day with a grant, so the session brings only the reviews", async () => {
+    const u = await addUser("active", 10);
+    await seedDue(25);
+    await finishQueue(u);
+    expect(await grantExtraReviews(db, "u1", now)).toEqual({ ok: true });
+
+    const q = await loadQueue(db, u, now);
+    expect(q.dueCount).toBe(5);
+    expect(q.freshCount).toBe(0);
+    expect(q.newPaused).toBe(true);
+
+    await finishQueue(u);
+    const after = await loadQueue(db, u, now);
+    expect(after.cardIds).toEqual([]);
+    expect(after.newPaused).toBe(true);
+    expect(await grantExtraNewCards(db, "u1", now)).toEqual({ ok: false, reason: "not-done" });
+
+    const tomorrow = new Date(now.getTime() + 24 * 3600_000);
+    const next = await loadQueue(db, u, tomorrow);
+    expect(next.newPaused).toBe(false);
+    expect(next.freshCount).toBe(10);
   });
 });
