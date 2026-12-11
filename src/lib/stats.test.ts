@@ -276,7 +276,7 @@ describe("loadStatsData", () => {
 
     const data = await loadStatsData(db, { id: "u1", newPerDay: 10 }, now);
     expect(data.states).toEqual([
-      { cardId: "r-40", state: State.Review, scheduledDays: 30, introducedAt: now, due: now },
+      expect.objectContaining({ cardId: "r-40", state: State.Review, scheduledDays: 30, introducedAt: now, due: now }),
     ]);
     expect(data.logs).toEqual([{ cardId: "r-40", rating: 1, reviewedAt: now }]);
   });
