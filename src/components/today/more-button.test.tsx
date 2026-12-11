@@ -15,7 +15,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale="de">{children}</I18nProvider>;
 }
 
-const { MoreCardsButton } = await import("./more-cards-button");
+const { MoreButton } = await import("./more-button");
 
 class Boundary extends Component<{ children: ReactNode }, { error: unknown }> {
   state = { error: null as unknown };
@@ -32,7 +32,7 @@ async function clickButton(locale: Locale = "de", name = "Weitere 5 Karten lerne
   render(
     <I18nProvider locale={locale}>
       <Boundary>
-        <MoreCardsButton />
+        <MoreButton />
       </Boundary>
     </I18nProvider>,
   );
@@ -49,9 +49,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("MoreCardsButton", () => {
+describe("MoreButton", () => {
   it("zeigt zunächst nur den Knopf ohne Hinweis", () => {
-    render(<MoreCardsButton />, { wrapper });
+    render(<MoreButton />, { wrapper });
     expect(screen.getByRole("button", { name: "Weitere 5 Karten lernen" })).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
@@ -107,12 +107,12 @@ describe("MoreCardsButton", () => {
   });
 });
 
-describe("MoreCardsButton für Wiederholungen", () => {
+describe("MoreButton für Wiederholungen", () => {
   it("gibt weitere Wiederholungen frei, nicht weitere neue Karten", async () => {
     learnMoreReviews.mockResolvedValue({ ok: false, reason: "none-waiting" });
     const user = userEvent.setup();
-    render(<MoreCardsButton kind="reviews" />, { wrapper });
-    await user.click(screen.getByRole("button", { name: "Weitere 10 Wiederholungen" }));
+    render(<MoreButton kind="reviews" />, { wrapper });
+    await user.click(screen.getByRole("button", { name: "Weitere 10 Karten wiederholen" }));
 
     expect(learnMoreReviews).toHaveBeenCalledTimes(1);
     expect(learnMoreCards).not.toHaveBeenCalled();

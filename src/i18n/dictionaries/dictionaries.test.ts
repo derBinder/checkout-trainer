@@ -161,7 +161,7 @@ describe("Lernen", () => {
       "All cards start again from the beginning. Your account and settings stay.",
     );
     expect(en.stats.forecast.none).toBe("New cards per day set to 0");
-    expect(en.today.moreCardsErrors.inactive).toBe("Your account has not been approved yet.");
+    expect(en.today.moreErrors.inactive).toBe("Your account has not been approved yet.");
     expect(en.home.intro).toContain("at increasing intervals");
     expect(en.practice.mathIntro).toBe(
       "Ten quick sums before the checkout. What is left after three darts, and is it a bogey number?",

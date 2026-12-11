@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cache } from "react";
 import { StreakChip } from "@/components/streak-chip";
-import { MoreCardsButton } from "@/components/today/more-cards-button";
+import { MoreButton } from "@/components/today/more-button";
 import { buttonVariants } from "@/components/ui/button";
 import { localePath, ROUTES } from "@/i18n/paths";
 import { getDictionary, getLocale } from "@/i18n/server";
@@ -54,7 +54,7 @@ export async function TodayOverview() {
       {nothingToDo && waitingCount > 0 ? (
         <div className="flex flex-col gap-6">
           <p className="text-lg font-medium text-muted-foreground">{t.today.doneWaiting(waitingCount)}</p>
-          <MoreCardsButton kind="reviews" />
+          <MoreButton kind="reviews" />
         </div>
       ) : nothingToDo ? (
         <div className="flex flex-col gap-6">
@@ -62,7 +62,7 @@ export async function TodayOverview() {
             <p className="text-lg font-medium text-muted-foreground">{t.today.done}</p>
             {unseenCount === 0 ? <p className="text-sm text-muted-foreground">{t.today.allStarted}</p> : null}
           </div>
-          {unseenCount > 0 && !newPaused ? <MoreCardsButton /> : null}
+          {unseenCount > 0 && !newPaused ? <MoreButton /> : null}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
