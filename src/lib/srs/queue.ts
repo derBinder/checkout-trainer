@@ -56,7 +56,8 @@ export function buildQueue(input: {
   // Heute schon bewertete Karten („Nochmal“) bleiben und haben ihren Platz bereits verbraucht.
   const again = candidates.filter((s) => reviewedToday.has(s.cardId));
   const others = candidates.filter((s) => !reviewedToday.has(s.cardId)).sort(weakestFirst);
-  const used = states.filter((s) => reviewedToday.has(s.cardId) && !s.newToday).length;
+  // Nur Karten, die gerade an sind: Eine danach ausgeschaltete Zusatzkarte gibt ihren Platz frei.
+  const used = states.filter((s) => position.has(s.cardId) && reviewedToday.has(s.cardId) && !s.newToday).length;
   const slots = Math.max(0, reviewLimit - used);
   const due = [...again, ...others.slice(0, slots)].sort(weakestFirst).map((s) => s.cardId);
   const waiting = Math.max(0, others.length - slots);

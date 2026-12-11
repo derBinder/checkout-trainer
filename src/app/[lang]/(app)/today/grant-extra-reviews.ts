@@ -12,8 +12,9 @@ export type GrantReviewsResult = { ok: true } | { ok: false; reason: "inactive" 
 
 /**
  * Hebt das heutige Limit für Wiederholungen um EXTRA_REVIEW_STEP, wenn die heutigen Karten
- * erledigt sind und noch Karten warten. Ohne Obergrenze: Mehr als die wartenden Karten
- * kann es nicht bringen. Unter derselben Zeilensperre wie applyReview und grantExtraNewCards.
+ * erledigt sind und noch Karten warten. Eine Obergrenze braucht es nicht: Solange die letzte
+ * Freigabe nicht abgearbeitet ist, lehnt die Prüfung auf offene Karten (`not-done`) ab.
+ * Unter derselben Zeilensperre wie applyReview und grantExtraNewCards.
  */
 export async function grantExtraReviews(db: Db, userId: unknown, now: Date): Promise<GrantReviewsResult> {
   if (typeof userId !== "string" || userId === "") return { ok: false, reason: "inactive" };

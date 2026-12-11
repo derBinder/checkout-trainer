@@ -80,6 +80,16 @@ describe("buildQueue with a review limit", () => {
     expect(q).toEqual({ due: ["r-3"], fresh: [], waiting: 1 });
   });
 
+  it("does not count today's review of a card that is switched off now", () => {
+    const q = buildQueue({
+      ...base,
+      states: [st("n-170-0-S1", 0.9, false, new Date("2026-11-20T08:00:00Z")), st("r-3", 0.5), st("r-4", 0.6)],
+      reviewLimit: 2,
+      reviewedToday: new Set(["n-170-0-S1"]),
+    });
+    expect(q).toEqual({ due: ["r-3", "r-4"], fresh: [], waiting: 0 });
+  });
+
   it("keeps a card rated again today without using a second slot", () => {
     const q = buildQueue({
       ...base,
