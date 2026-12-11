@@ -22,12 +22,19 @@ import { Count, Counts, LEARN_ACTIONS, LEARN_BUTTON_LAYOUT, ProgressLine, TODAY_
 const loadToday = cache(async () => {
   const user = await requireActiveUser();
   const now = new Date();
-  const [{ dueCount, freshCount, unseenCount, states }, days] = await Promise.all([
+  const [{ dueCount, freshCount, unseenCount, waitingCount, states }, days] = await Promise.all([
     loadQueue(db, user, now),
     loadStreakDays(db, user.id),
   ]);
   const { counts } = levelsOf(Object.values(states));
-  return { dueCount, freshCount, unseenCount, streak: streakOf(new Set(days), now), progress: progressView(counts) };
+  return {
+    dueCount,
+    freshCount,
+    unseenCount,
+    waitingCount,
+    streak: streakOf(new Set(days), now),
+    progress: progressView(counts),
+  };
 });
 
 export async function TodayStreak() {
@@ -36,14 +43,19 @@ export async function TodayStreak() {
 }
 
 export async function TodayOverview() {
-  const { dueCount, freshCount, unseenCount, streak, progress } = await loadToday();
+  const { dueCount, freshCount, unseenCount, waitingCount, streak, progress } = await loadToday();
   const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   const nothingToDo = dueCount + freshCount === 0;
 
   return (
     <div className={TODAY_BODY}>
       {streak.paused ? <p className="text-sm text-muted-foreground">{t.today.streakPaused}</p> : null}
-      {nothingToDo ? (
+      {nothingToDo && waitingCount > 0 ? (
+        <div className="flex flex-col gap-6">
+          <p className="text-lg font-medium text-muted-foreground">{t.today.doneWaiting(waitingCount)}</p>
+          <MoreCardsButton kind="reviews" />
+        </div>
+      ) : nothingToDo ? (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <p className="text-lg font-medium text-muted-foreground">{t.today.done}</p>
@@ -52,10 +64,13 @@ export async function TodayOverview() {
           {unseenCount > 0 ? <MoreCardsButton /> : null}
         </div>
       ) : (
-        <Counts>
-          <Count label={t.today.due}>{dueCount}</Count>
-          <Count label={t.today.new}>{freshCount}</Count>
-        </Counts>
+        <div className="flex flex-col gap-3">
+          <Counts>
+            <Count label={t.today.due}>{dueCount}</Count>
+            <Count label={t.today.new}>{freshCount}</Count>
+          </Counts>
+          {waitingCount > 0 ? <p className="text-sm text-muted-foreground">{t.today.waiting(waitingCount)}</p> : null}
+        </div>
       )}
 
       <ProgressLine
