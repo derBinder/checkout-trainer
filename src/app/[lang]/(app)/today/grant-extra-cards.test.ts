@@ -173,4 +173,17 @@ describe("grantExtraNewCards", () => {
     const [other] = await db.select({ count: user.extraNewCount }).from(user).where(eq(user.id, "u2"));
     expect(other.count).toBe(0);
   });
+
+  it("refuses while reviews wait beyond today's limit, so new cards stay paused", async () => {
+    const u = await addUser();
+    const past = new Date("2026-10-01T10:00:00Z");
+    await seedStates(CARD_ORDER.slice(0, 25), past);
+    await db.update(cardState).set({ due: past });
+    const q = await loadQueue(db, u, now);
+    for (const cardId of q.cardIds) {
+      expect(await applyReview(db, u, { cardId, rating: 3, reps: q.states[cardId].reps }, now)).toEqual({ ok: true });
+    }
+    expect((await loadQueue(db, u, now)).waitingCount).toBe(5);
+    expect(await grantExtraNewCards(db, "u1", now)).toEqual({ ok: false, reason: "not-done" });
+  });
 });
