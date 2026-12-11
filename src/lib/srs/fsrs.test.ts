@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dayEnd } from "../time";
-import { describeInterval, intervalLabelChain, previewIntervals, rate } from "./fsrs";
+import { describeInterval, intervalLabelChain, previewIntervals, rate, retrievability } from "./fsrs";
 
 const now = new Date("2026-11-11T10:00:00Z");
 
@@ -107,5 +107,22 @@ describe("intervalLabelChain", () => {
     expect(chain[1]).not.toEqual(chain[0]);
     expect(chain.length).toBeLessThanOrEqual(5);
     for (let i = 1; i < chain.length; i++) expect(chain[i]).not.toEqual(chain[i - 1]);
+  });
+});
+
+describe("retrievability", () => {
+  it("falls as days pass since the last review", () => {
+    const s = rate(null, 3, new Date("2026-11-01T10:00:00Z"));
+    const soon = retrievability(s, new Date("2026-11-03T10:00:00Z"));
+    const later = retrievability(s, new Date("2026-11-20T10:00:00Z"));
+    expect(soon).toBeGreaterThan(later);
+    expect(later).toBeGreaterThan(0);
+    expect(soon).toBeLessThanOrEqual(1);
+  });
+
+  it("is lower for a less stable card after the same days", () => {
+    const t0 = new Date("2026-11-01T10:00:00Z");
+    const later = new Date("2026-11-10T10:00:00Z");
+    expect(retrievability(rate(null, 2, t0), later)).toBeLessThan(retrievability(rate(null, 4, t0), later));
   });
 });
