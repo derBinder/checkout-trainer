@@ -35,6 +35,10 @@ export const user = pgTable("user", {
   // gepflegt und kein Better-Auth-Feld: über dessen Endpunkte nicht setzbar.
   extraNewDay: text("extra_new_day"),
   extraNewCount: integer("extra_new_count").default(0).notNull(),
+  // Weitere Wiederholungen für einen Tag (dayKey, Europe/Berlin), wie extraNew* von Hand
+  // gepflegt und kein Better-Auth-Feld: nur über die eigene Server Action setzbar.
+  extraReviewDay: text("extra_review_day"),
+  extraReviewCount: integer("extra_review_count").default(0).notNull(),
   // Schalter für Zusatzkarten, anfangs aus. Wie extraNew* von Hand gepflegt und
   // kein Better-Auth-Feld: nur über die eigene Server Action setzbar.
   extraSingleDouble: boolean("extra_single_double").default(false).notNull(),

@@ -8,13 +8,14 @@ import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n/locales";
 
 const learnMoreCards = vi.hoisted(() => vi.fn());
-vi.mock("@/app/[lang]/(app)/today/actions", () => ({ learnMoreCards }));
+const learnMoreReviews = vi.hoisted(() => vi.fn());
+vi.mock("@/app/[lang]/(app)/today/actions", () => ({ learnMoreCards, learnMoreReviews }));
 
 function wrapper({ children }: { children: React.ReactNode }) {
   return <I18nProvider locale="de">{children}</I18nProvider>;
 }
 
-const { MoreCardsButton } = await import("./more-cards-button");
+const { MoreButton } = await import("./more-button");
 
 class Boundary extends Component<{ children: ReactNode }, { error: unknown }> {
   state = { error: null as unknown };
@@ -31,7 +32,7 @@ async function clickButton(locale: Locale = "de", name = "Weitere 5 Karten lerne
   render(
     <I18nProvider locale={locale}>
       <Boundary>
-        <MoreCardsButton />
+        <MoreButton />
       </Boundary>
     </I18nProvider>,
   );
@@ -40,6 +41,7 @@ async function clickButton(locale: Locale = "de", name = "Weitere 5 Karten lerne
 
 beforeEach(() => {
   learnMoreCards.mockReset();
+  learnMoreReviews.mockReset();
 });
 
 // Stummgeschaltetes console.error auch nach einem fehlgeschlagenen Test zurücksetzen.
@@ -47,9 +49,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("MoreCardsButton", () => {
+describe("MoreButton", () => {
   it("zeigt zunächst nur den Knopf ohne Hinweis", () => {
-    render(<MoreCardsButton />, { wrapper });
+    render(<MoreButton />, { wrapper });
     expect(screen.getByRole("button", { name: "Weitere 5 Karten lernen" })).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
@@ -102,5 +104,18 @@ describe("MoreCardsButton", () => {
     learnMoreCards.mockRejectedValue(new Error("offline"));
     await clickButton("en", "Study 5 more cards");
     expect((await screen.findByRole("alert")).textContent).toBe("No connection. Please try again.");
+  });
+});
+
+describe("MoreButton für Wiederholungen", () => {
+  it("gibt weitere Wiederholungen frei, nicht weitere neue Karten", async () => {
+    learnMoreReviews.mockResolvedValue({ ok: false, reason: "none-waiting" });
+    const user = userEvent.setup();
+    render(<MoreButton kind="reviews" />, { wrapper });
+    await user.click(screen.getByRole("button", { name: "Weitere 10 Karten wiederholen" }));
+
+    expect(learnMoreReviews).toHaveBeenCalledTimes(1);
+    expect(learnMoreCards).not.toHaveBeenCalled();
+    expect((await screen.findByRole("alert")).textContent).toBe("Es warten keine Karten mehr. Lade die Seite neu.");
   });
 });

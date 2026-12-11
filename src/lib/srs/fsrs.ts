@@ -85,6 +85,15 @@ export function rate(prev: SrsState | null, rating: Rating, now: Date): SrsState
 }
 
 /**
+ * Wahrscheinlichkeit (0 bis 1), dass die Karte jetzt noch sitzt, mit den Berliner Tagen wie bei rate().
+ * Ohne letzte Wiederholung ist sie unbekannt und gilt als 0: Die Karte kommt dann zuerst.
+ */
+export function retrievability(prev: SrsState, now: Date): number {
+  if (!prev.lastReview) return 0;
+  return scheduler.retrievability(toCard(prev, now), now);
+}
+
+/**
  * Abstand bis zur nächsten Wiederholung als Daten; den Text („3 Tage“, „3 days“)
  * liefert das Wörterbuch (`study.interval`). `value` ist bei „now“ und „underMinute“ 0.
  */
