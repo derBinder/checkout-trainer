@@ -5,38 +5,62 @@ import { cardState, reviewLog, streakDay, user } from "@/lib/db/schema";
 import { isCardOn, NO_EXTRA_CARDS, type ExtraCards } from "@/lib/extra-cards";
 import { EXTRA_SELECT, extraCardsOf } from "@/lib/extra-cards-db";
 import { historyStart } from "@/lib/history";
-import { rate, type Rating, type SrsState } from "@/lib/srs/fsrs";
-import { buildQueue, effectiveNewLimit, type NewCardAllowance } from "@/lib/srs/queue";
+import { rate, retrievability, type Rating, type SrsState } from "@/lib/srs/fsrs";
+import {
+  buildQueue,
+  effectiveNewLimit,
+  effectiveReviewLimit,
+  type NewCardAllowance,
+  type ReviewAllowance,
+} from "@/lib/srs/queue";
 import { dayEnd, dayKey, dayStart } from "@/lib/time";
 
 type QueueUser = { id: string; newPerDay: number };
 
 export type ReviewResult = { ok: true } | { ok: false; reason: "unknown-card" | "off" | "stale" | "limit" | "invalid" };
 
-type QueueRow = Pick<typeof cardState.$inferSelect, "cardId" | "due" | "introducedAt">;
+/** Die ganze Zeile: Die Reihenfolge braucht die Abrufwahrscheinlichkeit, und die rechnet mit dem ganzen Lernstand. */
+type QueueRow = typeof cardState.$inferSelect;
 
 /**
- * Heutige Warteschlange aus den Lernständen eines Nutzers, seinem Tageslimit und seinen
+ * Heutige Warteschlange aus den Lernständen eines Nutzers, seinen Tageslimits und seinen
  * Zusatzkarten: Ausgeschaltete Karten werden weder neu eingeführt noch als fällig gezeigt,
  * ihr Lernstand bleibt. Heute eingeführt zählt jede Karte, wie beim Tageslimit in applyReview.
+ * `reviewedToday`: heute bewertete Karten, sie verbrauchen das Limit für Wiederholungen.
  */
-export function queueFromRows(rows: QueueRow[], allowance: NewCardAllowance, now: Date, extras: ExtraCards) {
+export function queueFromRows(
+  rows: QueueRow[],
+  allowance: NewCardAllowance & ReviewAllowance,
+  now: Date,
+  extras: ExtraCards,
+  reviewedToday: readonly string[] = [],
+) {
   const order = cardOrderFor(extras);
   const start = dayStart(now);
   const end = dayEnd(now);
   const introducedToday = rows.filter((r) => r.introducedAt >= start && r.introducedAt <= end).length;
   const limit = effectiveNewLimit(allowance, now);
-  const { due, fresh } = buildQueue({
+  const isToday = (r: QueueRow) => r.introducedAt >= start && r.introducedAt <= end;
+  const { due, fresh, waiting } = buildQueue({
     order,
-    states: rows.map((r) => ({ cardId: r.cardId, due: r.due })),
+    states: rows.map((r) => ({
+      cardId: r.cardId,
+      due: r.due,
+      retrievability: retrievability(r, now),
+      introducedToday: isToday(r),
+    })),
     now,
     newPerDay: limit,
     introducedToday,
+    reviewLimit: effectiveReviewLimit(allowance, now),
+    reviewedToday: new Set(reviewedToday),
   });
   const seen = new Set(rows.map((r) => r.cardId));
   return {
     due,
     fresh,
+    /** Fällig, aber über dem heutigen Limit: wartet auf morgen oder auf weitere Wiederholungen. */
+    waiting,
     introducedToday,
     /** Heute noch offene neue Karten, auch wenn keine ungesehene mehr übrig ist. */
     newLeftToday: Math.max(0, limit - introducedToday),
@@ -47,7 +71,13 @@ export function queueFromRows(rows: QueueRow[], allowance: NewCardAllowance, now
 /** Tageslimit und Zusatzkarten für queueFromRows: Extrakarten und Schalter stehen nicht in der Sitzung, nur in der Datenbank. */
 async function loadQueueSettings(db: Db, u: QueueUser) {
   const [extra] = await db
-    .select({ extraNewDay: user.extraNewDay, extraNewCount: user.extraNewCount, ...EXTRA_SELECT })
+    .select({
+      extraNewDay: user.extraNewDay,
+      extraNewCount: user.extraNewCount,
+      extraReviewDay: user.extraReviewDay,
+      extraReviewCount: user.extraReviewCount,
+      ...EXTRA_SELECT,
+    })
     .from(user)
     .where(eq(user.id, u.id));
   return {
@@ -55,21 +85,32 @@ async function loadQueueSettings(db: Db, u: QueueUser) {
       newPerDay: u.newPerDay,
       extraNewDay: extra?.extraNewDay ?? null,
       extraNewCount: extra?.extraNewCount ?? 0,
+      extraReviewDay: extra?.extraReviewDay ?? null,
+      extraReviewCount: extra?.extraReviewCount ?? 0,
     },
     extras: extra ? extraCardsOf(extra) : NO_EXTRA_CARDS,
   };
 }
 
 export async function loadQueue(db: Db, u: QueueUser, now: Date) {
-  const [rows, settings] = await Promise.all([
+  const [rows, settings, reviewedToday] = await Promise.all([
     db.select().from(cardState).where(eq(cardState.userId, u.id)),
     loadQueueSettings(db, u),
+    loadReviewedToday(db, u.id, now),
   ]);
-  const { due, fresh, unseenCount, newLeftToday } = queueFromRows(rows, settings.allowance, now, settings.extras);
+  const { due, fresh, waiting, unseenCount, newLeftToday } = queueFromRows(
+    rows,
+    settings.allowance,
+    now,
+    settings.extras,
+    reviewedToday,
+  );
   return {
     cardIds: [...due, ...fresh],
     dueCount: due.length,
     freshCount: fresh.length,
+    waitingCount: waiting,
+    reviewedToday,
     unseenCount,
     newLeftToday,
     states: Object.fromEntries(rows.map((r) => [r.cardId, r])),
@@ -207,16 +248,7 @@ export async function loadHistoryData(db: Db, userId: string, now: Date) {
  */
 export async function loadStatsData(db: Db, u: QueueUser, now: Date) {
   const [states, logs, streakDays, settings] = await Promise.all([
-    db
-      .select({
-        cardId: cardState.cardId,
-        state: cardState.state,
-        scheduledDays: cardState.scheduledDays,
-        introducedAt: cardState.introducedAt,
-        due: cardState.due,
-      })
-      .from(cardState)
-      .where(eq(cardState.userId, u.id)),
+    db.select().from(cardState).where(eq(cardState.userId, u.id)),
     db
       .select({ cardId: reviewLog.cardId, rating: reviewLog.rating, reviewedAt: reviewLog.reviewedAt })
       .from(reviewLog)
