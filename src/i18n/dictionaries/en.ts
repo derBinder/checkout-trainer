@@ -306,15 +306,20 @@ export const en: Dictionary = {
     learn: "Study",
     practice: "Practice",
     moreCards: "Study 5 more cards",
+    moreReviews: "Review 10 more cards",
+    waiting: (n: number) =>
+      `${n === 1 ? "1 more card is waiting" : `${n} more cards are waiting`}. New cards are paused until you have reviewed the waiting cards.`,
+    doneWaiting: (n: number) => `You are done for today. ${n === 1 ? "1 card is waiting" : `${n} cards are waiting`}.`,
     preparing: "Preparing cards…",
     progress: (started: number, total: number, known: number) => `${started} of ${total} started, ${known} known`,
     progressSample: "00 of 169 started, 00 known",
-    moreCardsErrors: {
+    moreErrors: {
       auth: "Please sign in again.",
       inactive: "Your account has not been approved yet.",
       notDone: "There are still cards waiting for you. Reload the page.",
       allIntroduced: "You have started every card.",
       cap: "No more cards are possible today. Carry on tomorrow.",
+      noneWaiting: "No cards are waiting anymore. Reload the page.",
     },
   },
   practice: {

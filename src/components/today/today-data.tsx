@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cache } from "react";
 import { StreakChip } from "@/components/streak-chip";
-import { MoreCardsButton } from "@/components/today/more-cards-button";
+import { MoreButton } from "@/components/today/more-button";
 import { buttonVariants } from "@/components/ui/button";
 import { localePath, ROUTES } from "@/i18n/paths";
 import { getDictionary, getLocale } from "@/i18n/server";
@@ -22,12 +22,20 @@ import { Count, Counts, LEARN_ACTIONS, LEARN_BUTTON_LAYOUT, ProgressLine, TODAY_
 const loadToday = cache(async () => {
   const user = await requireActiveUser();
   const now = new Date();
-  const [{ dueCount, freshCount, unseenCount, states }, days] = await Promise.all([
+  const [{ dueCount, freshCount, unseenCount, waitingCount, newPaused, states }, days] = await Promise.all([
     loadQueue(db, user, now),
     loadStreakDays(db, user.id),
   ]);
   const { counts } = levelsOf(Object.values(states));
-  return { dueCount, freshCount, unseenCount, streak: streakOf(new Set(days), now), progress: progressView(counts) };
+  return {
+    dueCount,
+    freshCount,
+    unseenCount,
+    waitingCount,
+    newPaused,
+    streak: streakOf(new Set(days), now),
+    progress: progressView(counts),
+  };
 });
 
 export async function TodayStreak() {
@@ -36,26 +44,34 @@ export async function TodayStreak() {
 }
 
 export async function TodayOverview() {
-  const { dueCount, freshCount, unseenCount, streak, progress } = await loadToday();
+  const { dueCount, freshCount, unseenCount, waitingCount, newPaused, streak, progress } = await loadToday();
   const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   const nothingToDo = dueCount + freshCount === 0;
 
   return (
     <div className={TODAY_BODY}>
       {streak.paused ? <p className="text-sm text-muted-foreground">{t.today.streakPaused}</p> : null}
-      {nothingToDo ? (
+      {nothingToDo && waitingCount > 0 ? (
+        <div className="flex flex-col gap-6">
+          <p className="text-lg font-medium text-muted-foreground">{t.today.doneWaiting(waitingCount)}</p>
+          <MoreButton kind="reviews" />
+        </div>
+      ) : nothingToDo ? (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <p className="text-lg font-medium text-muted-foreground">{t.today.done}</p>
             {unseenCount === 0 ? <p className="text-sm text-muted-foreground">{t.today.allStarted}</p> : null}
           </div>
-          {unseenCount > 0 ? <MoreCardsButton /> : null}
+          {unseenCount > 0 && !newPaused ? <MoreButton /> : null}
         </div>
       ) : (
-        <Counts>
-          <Count label={t.today.due}>{dueCount}</Count>
-          <Count label={t.today.new}>{freshCount}</Count>
-        </Counts>
+        <div className="flex flex-col gap-3">
+          <Counts>
+            <Count label={t.today.due}>{dueCount}</Count>
+            <Count label={t.today.new}>{freshCount}</Count>
+          </Counts>
+          {waitingCount > 0 ? <p className="text-sm text-muted-foreground">{t.today.waiting(waitingCount)}</p> : null}
+        </div>
       )}
 
       <ProgressLine
