@@ -5,7 +5,7 @@ import { EXTRA_SELECT, extraCardsOf } from "@/lib/extra-cards-db";
 import { loadReviewedToday, queueFromRows } from "@/lib/review/queries";
 import { dayKey } from "@/lib/time";
 
-/** Weitere Wiederholungen pro Tippen auf „Weitere 10 Wiederholungen“. */
+/** Weitere Wiederholungen pro Tippen auf „Weitere 10 Karten wiederholen“. */
 export const EXTRA_REVIEW_STEP = 10;
 
 export type GrantReviewsResult = { ok: true } | { ok: false; reason: "inactive" | "not-done" | "none-waiting" };

@@ -21,10 +21,10 @@ Ziel: Eine Sitzung bleibt kurz, auch nach einer Pause. Der Rückstau baut sich �
 - **Tagesgedächtnis:** Heute schon wiederholte Karten verbrauchen das Limit. Wer die App neu öffnet, bekommt nicht wieder 20 Karten, sondern nur den Rest. Gezählt werden die verschiedenen Karten, die heute bewertet wurden und vor heute eingeführt sind.
 - **„Nochmal“-Karten:** Eine heute schon bewertete Karte, die noch fällig ist, bleibt immer in der Warteschlange und verbraucht keinen zweiten Platz.
 - **Reihenfolge:** Die fälligen Karten werden nach Abrufwahrscheinlichkeit sortiert, die niedrigste zuerst. Sie kommt aus der Vergessenskurve von FSRS, berechnet aus `stability` und den Berliner Tagen seit `lastReview`, so wie `rate()` die Tage zählt. Bei Gleichstand entscheidet zuerst `due`, dann die Kartenreihenfolge. So zeigen „Heute“ und die Lernseite immer dieselben Karten.
-- **Pause:** Neue Karten gibt es nur, wenn heute keine fällige Karte über das Limit hinaus wartet.
-- **Weitere Wiederholungen:** Ist das Limit erreicht und warten noch Karten, zeigt „Heute“ den Text „Für heute geschafft. N Karten warten.“ und einen Knopf „Weitere 10 Wiederholungen“. Er erhöht das heutige Limit um 10. Gespeichert wird das wie bei den Extrakarten: Die neuen Spalten `extra_review_day` und `extra_review_count` kommen in `user`, mit einer additiven Migration. *(meine Entscheidung)*
+- **Pause:** Neue Karten gibt es nur, wenn heute keine fällige Karte über das Limit hinaus wartet. An einem Tag, an dem weitere Wiederholungen freigeschaltet wurden, bleiben neue Karten bis zum Tagesende pausiert, auch wenn danach nichts mehr wartet. Der Knopf verspricht nur Wiederholungen. *(nach dem Review ergänzt, PR #147)*
+- **Weitere Wiederholungen:** Ist das Limit erreicht und warten noch Karten, zeigt „Heute“ den Text „Für heute bist du fertig. N Karten warten.“ und einen Knopf „Weitere 10 Karten wiederholen“. Er erhöht das heutige Limit um 10. Gespeichert wird das wie bei den Extrakarten: Die neuen Spalten `extra_review_day` und `extra_review_count` kommen in `user`, mit einer additiven Migration. *(meine Entscheidung)*
 - **„Mehr Karten“** erscheint nur ohne wartende Karten. `grantExtraNewCards` lehnt mit `not-done` ab, solange Karten warten. Sonst würde die Pause umgangen.
-- **Anzeige „Heute“:** „Fällig“ zeigt die Zahl für heute, also höchstens das Limit. Warten darüber hinaus Karten, steht darunter „N weitere warten. Neue Karten pausieren, bis der Rückstau abgebaut ist.“
+- **Anzeige „Heute“:** „Fällig“ zeigt die Zahl für heute, also höchstens das Limit. Warten darüber hinaus Karten, steht darunter „N weitere Karten warten. Neue Karten pausieren, bis du die wartenden Karten wiederholt hast.“
 
 ## Nicht-Ziele
 

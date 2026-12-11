@@ -104,7 +104,7 @@ describe("TodayOverview mit wartenden Wiederholungen", () => {
 
     expect(screen.getByText("fällig").nextElementSibling?.textContent).toBe("20");
     expect(
-      screen.getByText("5 weitere Karten warten. Neue Karten pausieren, bis der Rückstau abgebaut ist."),
+      screen.getByText("5 weitere Karten warten. Neue Karten pausieren, bis du die wartenden Karten wiederholt hast."),
     ).toBeTruthy();
     expect(screen.getByRole("link", { name: "Lernen" })).toBeTruthy();
   });
@@ -113,8 +113,8 @@ describe("TodayOverview mit wartenden Wiederholungen", () => {
     queue(0, 0, 150, 5);
     render(await TodayOverview(), { wrapper });
 
-    expect(screen.getByText("Für heute geschafft. 5 Karten warten.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Weitere 10 Wiederholungen" })).toBeTruthy();
+    expect(screen.getByText("Für heute bist du fertig. 5 Karten warten.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Weitere 10 Karten wiederholen" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Weitere 5 Karten lernen" })).toBeNull();
     expect(screen.queryByText("Für heute bist du fertig.")).toBeNull();
   });
@@ -134,8 +134,8 @@ describe("TodayOverview mit wartenden Wiederholungen", () => {
       render(await TodayOverview(), {
         wrapper: ({ children }) => <I18nProvider locale="en">{children}</I18nProvider>,
       });
-      expect(screen.getByText("Done for today. 1 card is waiting.")).toBeTruthy();
-      expect(screen.getByRole("button", { name: "10 more reviews" })).toBeTruthy();
+      expect(screen.getByText("You are done for today. 1 card is waiting.")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Review 10 more cards" })).toBeTruthy();
     } finally {
       rootParams.lang = "de";
     }

@@ -15,7 +15,7 @@ type Reason = NonNullable<MoreCardsState | MoreReviewsState>["reason"] | "offlin
 type ButtonState = { ok: false; reason: Reason } | null;
 
 /** `kind`: weitere neue Karten oder, solange Karten warten, weitere Wiederholungen für heute. */
-export function MoreCardsButton({ kind = "cards" }: { kind?: "cards" | "reviews" }) {
+export function MoreButton({ kind = "cards" }: { kind?: "cards" | "reviews" }) {
   const t = useDictionary();
   const [state, formAction, pending] = useActionState(async (): Promise<ButtonState> => {
     try {
@@ -29,12 +29,12 @@ export function MoreCardsButton({ kind = "cards" }: { kind?: "cards" | "reviews"
 
   const messages: Record<Reason, string> = {
     offline: t.auth.noConnection,
-    auth: t.today.moreCardsErrors.auth,
-    inactive: t.today.moreCardsErrors.inactive,
-    "not-done": t.today.moreCardsErrors.notDone,
-    "all-introduced": t.today.moreCardsErrors.allIntroduced,
-    cap: t.today.moreCardsErrors.cap,
-    "none-waiting": t.today.moreCardsErrors.noneWaiting,
+    auth: t.today.moreErrors.auth,
+    inactive: t.today.moreErrors.inactive,
+    "not-done": t.today.moreErrors.notDone,
+    "all-introduced": t.today.moreErrors.allIntroduced,
+    cap: t.today.moreErrors.cap,
+    "none-waiting": t.today.moreErrors.noneWaiting,
   };
   const message = state ? messages[state.reason] : null;
 
