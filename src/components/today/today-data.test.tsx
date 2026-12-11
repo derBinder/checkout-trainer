@@ -22,7 +22,7 @@ const user = vi.hoisted(() => ({
 const queries = vi.hoisted(() => ({ loadQueue: vi.fn(), loadStreakDays: vi.fn() }));
 vi.mock("@/lib/auth/guard", () => ({ requireActiveUser: async () => user }));
 vi.mock("@/lib/review/queries", () => queries);
-vi.mock("@/app/[lang]/(app)/today/actions", () => ({ learnMoreCards: vi.fn() }));
+vi.mock("@/app/[lang]/(app)/today/actions", () => ({ learnMoreCards: vi.fn(), learnMoreReviews: vi.fn() }));
 const rootParams = vi.hoisted(() => ({ lang: "de" }));
 vi.mock("next/root-params", () => ({ lang: async () => rootParams.lang }));
 
@@ -36,8 +36,8 @@ const STATES = {
   "r-7": { cardId: "r-7", state: State.Learning, scheduledDays: 0 },
 };
 
-function queue(dueCount: number, freshCount: number, unseenCount: number) {
-  queries.loadQueue.mockResolvedValue({ cardIds: [], dueCount, freshCount, unseenCount, states: STATES });
+function queue(dueCount: number, freshCount: number, unseenCount: number, waitingCount = 0) {
+  queries.loadQueue.mockResolvedValue({ cardIds: [], dueCount, freshCount, unseenCount, waitingCount, states: STATES });
 }
 
 afterEach(() => {
@@ -80,6 +80,43 @@ describe("TodayOverview", () => {
     expect(screen.getByText("Für heute bist du fertig.")).toBeTruthy();
     expect(screen.getByText("Du hast alle Karten begonnen.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Weitere 5 Karten lernen" })).toBeNull();
+  });
+});
+
+describe("TodayOverview mit wartenden Wiederholungen", () => {
+  it("sagt, wie viele Karten über das heutige Limit hinaus warten", async () => {
+    queue(20, 0, 150, 5);
+    render(await TodayOverview(), { wrapper });
+
+    expect(screen.getByText("fällig").nextElementSibling?.textContent).toBe("20");
+    expect(
+      screen.getByText("5 weitere Karten warten. Neue Karten pausieren, bis der Rückstau abgebaut ist."),
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Lernen" })).toBeTruthy();
+  });
+
+  it("bietet nach dem Limit weitere 10 Wiederholungen an, aber keine neuen Karten", async () => {
+    queue(0, 0, 150, 5);
+    render(await TodayOverview(), { wrapper });
+
+    expect(screen.getByText("Für heute geschafft. 5 Karten warten.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Weitere 10 Wiederholungen" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Weitere 5 Karten lernen" })).toBeNull();
+    expect(screen.queryByText("Für heute bist du fertig.")).toBeNull();
+  });
+
+  it("spricht Englisch und zählt eine einzelne Karte richtig", async () => {
+    queue(0, 0, 150, 1);
+    rootParams.lang = "en";
+    try {
+      render(await TodayOverview(), {
+        wrapper: ({ children }) => <I18nProvider locale="en">{children}</I18nProvider>,
+      });
+      expect(screen.getByText("Done for today. 1 card is waiting.")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "10 more reviews" })).toBeTruthy();
+    } finally {
+      rootParams.lang = "de";
+    }
   });
 });
 

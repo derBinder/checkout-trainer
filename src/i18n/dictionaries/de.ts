@@ -324,6 +324,10 @@ export const de = {
     learn: "Lernen",
     practice: "Üben",
     moreCards: "Weitere 5 Karten lernen",
+    moreReviews: "Weitere 10 Wiederholungen",
+    waiting: (n: number) =>
+      `${n === 1 ? "1 weitere Karte wartet" : `${n} weitere Karten warten`}. Neue Karten pausieren, bis der Rückstau abgebaut ist.`,
+    doneWaiting: (n: number) => `Für heute geschafft. ${n === 1 ? "1 Karte wartet" : `${n} Karten warten`}.`,
     preparing: "Karten werden vorbereitet …",
     progress: (started: number, total: number, known: number) => `${started} von ${total} begonnen, ${known} sicher`,
     progressSample: "00 von 169 begonnen, 00 sicher",
@@ -333,6 +337,7 @@ export const de = {
       notDone: "Es warten noch Karten auf dich. Lade die Seite neu.",
       allIntroduced: "Du hast alle Karten begonnen.",
       cap: "Für heute sind keine weiteren Karten möglich. Morgen geht es weiter.",
+      noneWaiting: "Es warten keine Karten mehr. Lade die Seite neu.",
     },
   },
   practice: {
