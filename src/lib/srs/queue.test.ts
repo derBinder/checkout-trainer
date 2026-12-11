@@ -5,11 +5,11 @@ const now = new Date("2026-11-11T10:00:00Z");
 const order = ["r-2", "r-3", "r-4", "r-5"];
 const yesterday = new Date("2026-11-10T08:00:00Z");
 const NO_CAP = { reviewLimit: REVIEW_LIMIT, reviewedToday: new Set<string>() };
-const st = (cardId: string, retrievability: number, introducedToday = false, due = yesterday) => ({
+const st = (cardId: string, retrievability: number, newToday = false, due = yesterday) => ({
   cardId,
   due,
   retrievability,
-  introducedToday,
+  newToday,
 });
 
 describe("buildQueue", () => {
@@ -17,9 +17,9 @@ describe("buildQueue", () => {
     const q = buildQueue({
       order,
       states: [
-        { cardId: "r-3", due: new Date("2026-11-10T08:00:00Z"), retrievability: 0.9, introducedToday: false },
-        { cardId: "r-2", due: new Date("2026-11-11T20:00:00Z"), retrievability: 0.9, introducedToday: false },
-        { cardId: "r-9999", due: new Date("2026-11-01T00:00:00Z"), retrievability: 0.9, introducedToday: false },
+        { cardId: "r-3", due: new Date("2026-11-10T08:00:00Z"), retrievability: 0.9, newToday: false },
+        { cardId: "r-2", due: new Date("2026-11-11T20:00:00Z"), retrievability: 0.9, newToday: false },
+        { cardId: "r-9999", due: new Date("2026-11-01T00:00:00Z"), retrievability: 0.9, newToday: false },
       ],
       now,
       newPerDay: 2,
@@ -36,7 +36,7 @@ describe("buildQueue", () => {
   it("excludes cards due after the end of the Berlin day", () => {
     const q = buildQueue({
       order,
-      states: [{ cardId: "r-2", due: new Date("2026-11-11T23:00:00Z"), retrievability: 0.9, introducedToday: false }],
+      states: [{ cardId: "r-2", due: new Date("2026-11-11T23:00:00Z"), retrievability: 0.9, newToday: false }],
       now,
       newPerDay: 0,
       introducedToday: 0,

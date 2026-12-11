@@ -22,7 +22,7 @@ import { Count, Counts, LEARN_ACTIONS, LEARN_BUTTON_LAYOUT, ProgressLine, TODAY_
 const loadToday = cache(async () => {
   const user = await requireActiveUser();
   const now = new Date();
-  const [{ dueCount, freshCount, unseenCount, waitingCount, states }, days] = await Promise.all([
+  const [{ dueCount, freshCount, unseenCount, waitingCount, newPaused, states }, days] = await Promise.all([
     loadQueue(db, user, now),
     loadStreakDays(db, user.id),
   ]);
@@ -32,6 +32,7 @@ const loadToday = cache(async () => {
     freshCount,
     unseenCount,
     waitingCount,
+    newPaused,
     streak: streakOf(new Set(days), now),
     progress: progressView(counts),
   };
@@ -43,7 +44,7 @@ export async function TodayStreak() {
 }
 
 export async function TodayOverview() {
-  const { dueCount, freshCount, unseenCount, waitingCount, streak, progress } = await loadToday();
+  const { dueCount, freshCount, unseenCount, waitingCount, newPaused, streak, progress } = await loadToday();
   const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   const nothingToDo = dueCount + freshCount === 0;
 
@@ -61,7 +62,7 @@ export async function TodayOverview() {
             <p className="text-lg font-medium text-muted-foreground">{t.today.done}</p>
             {unseenCount === 0 ? <p className="text-sm text-muted-foreground">{t.today.allStarted}</p> : null}
           </div>
-          {unseenCount > 0 ? <MoreCardsButton /> : null}
+          {unseenCount > 0 && !newPaused ? <MoreCardsButton /> : null}
         </div>
       ) : (
         <div className="flex flex-col gap-3">

@@ -36,8 +36,22 @@ const STATES = {
   "r-7": { cardId: "r-7", state: State.Learning, scheduledDays: 0 },
 };
 
-function queue(dueCount: number, freshCount: number, unseenCount: number, waitingCount = 0) {
-  queries.loadQueue.mockResolvedValue({ cardIds: [], dueCount, freshCount, unseenCount, waitingCount, states: STATES });
+function queue(
+  dueCount: number,
+  freshCount: number,
+  unseenCount: number,
+  waitingCount = 0,
+  newPaused = waitingCount > 0,
+) {
+  queries.loadQueue.mockResolvedValue({
+    cardIds: [],
+    dueCount,
+    freshCount,
+    unseenCount,
+    waitingCount,
+    newPaused,
+    states: STATES,
+  });
 }
 
 afterEach(() => {
@@ -103,6 +117,14 @@ describe("TodayOverview mit wartenden Wiederholungen", () => {
     expect(screen.getByRole("button", { name: "Weitere 10 Wiederholungen" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Weitere 5 Karten lernen" })).toBeNull();
     expect(screen.queryByText("Für heute bist du fertig.")).toBeNull();
+  });
+
+  it("bietet keine neuen Karten an, wenn heute schon weitere Wiederholungen freigeschaltet wurden", async () => {
+    queue(0, 0, 150, 0, true);
+    render(await TodayOverview(), { wrapper });
+
+    expect(screen.getByText("Für heute bist du fertig.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Weitere 5 Karten lernen" })).toBeNull();
   });
 
   it("spricht Englisch und zählt eine einzelne Karte richtig", async () => {

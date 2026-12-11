@@ -27,7 +27,7 @@ export function effectiveReviewLimit(a: ReviewAllowance, now: Date): number {
   return REVIEW_LIMIT + (a.extraReviewDay === dayKey(now) ? a.extraReviewCount : 0);
 }
 
-type QueueState = { cardId: string; due: Date; retrievability: number; introducedToday: boolean };
+type QueueState = { cardId: string; due: Date; retrievability: number; newToday: boolean };
 
 /**
  * Heutige Warteschlange. Fällige Karten kommen die wackligsten zuerst, höchstens
@@ -56,7 +56,7 @@ export function buildQueue(input: {
   // Heute schon bewertete Karten („Nochmal“) bleiben und haben ihren Platz bereits verbraucht.
   const again = candidates.filter((s) => reviewedToday.has(s.cardId));
   const others = candidates.filter((s) => !reviewedToday.has(s.cardId)).sort(weakestFirst);
-  const used = states.filter((s) => reviewedToday.has(s.cardId) && !s.introducedToday).length;
+  const used = states.filter((s) => reviewedToday.has(s.cardId) && !s.newToday).length;
   const slots = Math.max(0, reviewLimit - used);
   const due = [...again, ...others.slice(0, slots)].sort(weakestFirst).map((s) => s.cardId);
   const waiting = Math.max(0, others.length - slots);
