@@ -102,6 +102,14 @@ describe("loadStatsData queue numbers", () => {
     expect(stats.newLeftToday).toBe(4);
     expect(stats.unseenCount).toBeGreaterThan(CARD_ORDER.length - 3);
   });
+
+  it("count no new cards left today on a day with extra reviews, because new cards stay paused", async () => {
+    const u = await addUser("u1", 10);
+    await db.update(user).set({ extraReviewDay: "2026-11-11", extraReviewCount: 10 }).where(eq(user.id, "u1"));
+    expect((await loadStatsData(db, u, now)).newLeftToday).toBe(0);
+    const tomorrow = new Date(now.getTime() + 24 * 3600_000);
+    expect((await loadStatsData(db, u, tomorrow)).newLeftToday).toBe(10);
+  });
 });
 
 describe("applyReview", () => {

@@ -30,7 +30,7 @@ Ziel: Eine Sitzung bleibt kurz, auch nach einer Pause. Der R체ckstau baut sich �
 
 - Gespeicherte F채lligkeiten und die Scheduler-Parameter bleiben unver채ndert. `rest-dates.ts` spielt `review_log` mit denselben Parametern ab.
 - `applyReview` lehnt keine Bewertung 체ber dem Limit ab. Eine offene Sitzung bricht so nicht ab, und mehr zu wiederholen schadet nicht.
-- Die Statistik und ihre Prognose bleiben, wie sie sind. Die Prognose rechnet weiter ohne Pause.
+- Die Statistik und ihre Prognose bleiben, wie sie sind. Die Prognose kennt nur die Pause an einem Tag mit freigeschalteten Wiederholungen: Dann z채hlt sie f체r heute keine neuen Karten mehr. Wartende Karten ber체cksichtigt sie nicht. *(nach dem Review erg채nzt)*
 - Kein Schalter, mit dem man das Limit oder die Pause abschaltet.
 
 ## Umsetzung (Rahmen f체r den Plan)
