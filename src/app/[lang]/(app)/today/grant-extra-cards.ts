@@ -40,15 +40,16 @@ export async function grantExtraNewCards(db: Db, userId: unknown, now: Date): Pr
       tx.select().from(cardState).where(eq(cardState.userId, userId)),
       loadReviewedToday(tx, userId, now),
     ]);
-    const { due, fresh, newPaused, introducedToday, unseenCount } = queueFromRows(
+    const { due, fresh, waiting, newPaused, introducedToday, unseenCount } = queueFromRows(
       rows,
       u,
       now,
       extraCardsOf(u),
       reviewedToday,
     );
-    // Pausierte neue Karten (wartende oder heute freigeschaltete Wiederholungen) bleiben pausiert.
-    if (due.length + fresh.length > 0 || newPaused) return { ok: false, reason: "not-done" };
+    if (due.length + fresh.length + waiting > 0) return { ok: false, reason: "not-done" };
+    // Nach heute freigeschalteten Wiederholungen bleiben neue Karten bis Tagesende pausiert.
+    if (newPaused) return { ok: false, reason: "cap" };
     if (unseenCount === 0) return { ok: false, reason: "all-introduced" };
 
     const today = dayKey(now);

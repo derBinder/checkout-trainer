@@ -129,7 +129,8 @@ describe("grantExtraReviews", () => {
     const after = await loadQueue(db, u, now);
     expect(after.cardIds).toEqual([]);
     expect(after.newPaused).toBe(true);
-    expect(await grantExtraNewCards(db, "u1", now)).toEqual({ ok: false, reason: "not-done" });
+    // Nichts wartet mehr: kein „Es warten noch Karten“, sondern „morgen geht es weiter“.
+    expect(await grantExtraNewCards(db, "u1", now)).toEqual({ ok: false, reason: "cap" });
 
     const tomorrow = new Date(now.getTime() + 24 * 3600_000);
     const next = await loadQueue(db, u, tomorrow);
