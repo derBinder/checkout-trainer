@@ -67,8 +67,11 @@ export function queueFromRows(
     waiting,
     newPaused: waiting > 0 || reviewsGrantedToday,
     introducedToday,
-    /** Heute noch offene neue Karten, auch wenn keine ungesehene mehr übrig ist. */
-    newLeftToday: Math.max(0, limit - introducedToday),
+    /**
+     * Heute noch offene neue Karten, auch wenn keine ungesehene mehr übrig ist. Nach freigeschalteten
+     * Wiederholungen 0, weil neue Karten bis Tagesende pausieren; wartende Karten zählen nicht, die Pause endet mit ihnen.
+     */
+    newLeftToday: reviewsGrantedToday ? 0 : Math.max(0, limit - introducedToday),
     unseenCount: order.filter((id) => !seen.has(id)).length,
   };
 }
