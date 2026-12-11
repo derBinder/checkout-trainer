@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { cardState, user } from "@/lib/db/schema";
 import { EXTRA_SELECT, extraCardsOf } from "@/lib/extra-cards-db";
-import { queueFromRows } from "@/lib/review/queries";
+import { loadReviewedToday, queueFromRows } from "@/lib/review/queries";
 import { dayKey } from "@/lib/time";
 
 /** Neue Karten pro Tippen auf „Weitere 5 Karten lernen". */
@@ -36,9 +36,19 @@ export async function grantExtraNewCards(db: Db, userId: unknown, now: Date): Pr
       .for("update");
     if (!u || u.status !== "active") return { ok: false, reason: "inactive" };
 
-    const rows = await tx.select().from(cardState).where(eq(cardState.userId, userId));
-    const { due, fresh, introducedToday, unseenCount } = queueFromRows(rows, u, now, extraCardsOf(u));
-    if (due.length + fresh.length > 0) return { ok: false, reason: "not-done" };
+    const [rows, reviewedToday] = await Promise.all([
+      tx.select().from(cardState).where(eq(cardState.userId, userId)),
+      loadReviewedToday(tx, userId, now),
+    ]);
+    const { due, fresh, waiting, introducedToday, unseenCount } = queueFromRows(
+      rows,
+      u,
+      now,
+      extraCardsOf(u),
+      reviewedToday,
+    );
+    // Wartende Wiederholungen pausieren neue Karten; die Freigabe darf das nicht umgehen.
+    if (due.length + fresh.length + waiting > 0) return { ok: false, reason: "not-done" };
     if (unseenCount === 0) return { ok: false, reason: "all-introduced" };
 
     const today = dayKey(now);
