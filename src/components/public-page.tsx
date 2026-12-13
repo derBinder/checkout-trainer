@@ -1,20 +1,14 @@
 import { PublicFooter } from "@/components/public-footer";
-import type { Dictionary } from "@/i18n/dictionaries";
-import type { Locale } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
 
 /** Gerüst der schmalen öffentlichen Seiten (Anmelden, Registrieren, Warten): Überschrift, Inhalt, Fußzeile. */
 export function PublicPage({
   title,
   titleClassName = "text-3xl",
-  legal,
-  locale,
   children,
 }: {
   title: React.ReactNode;
   titleClassName?: string;
-  legal: Dictionary["legal"];
-  locale: Locale;
   children: React.ReactNode;
 }) {
   return (
@@ -23,7 +17,7 @@ export function PublicPage({
         <h1 className={cn("type-display", titleClassName)}>{title}</h1>
         {children}
       </main>
-      <PublicFooter t={legal} locale={locale} />
+      <PublicFooter />
     </div>
   );
 }

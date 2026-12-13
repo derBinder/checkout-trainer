@@ -21,7 +21,7 @@ export default async function WaitingPage() {
 
   const heading = user.status === "blocked" ? t.pending.blocked : t.pending.waiting;
   return (
-    <PublicPage title={heading} titleClassName="text-2xl leading-tight" legal={t.legal} locale={locale}>
+    <PublicPage title={heading} titleClassName="text-2xl leading-tight">
       <div className="flex flex-col">
         <SignOutButton />
       </div>
