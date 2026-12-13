@@ -290,12 +290,6 @@ export const en: Dictionary = {
     signUp: "Sign up",
     signIn: "Sign in",
   },
-  legal: {
-    imprint: "Imprint",
-    privacy: "Privacy",
-    placeholder: "The administrator will add this text.",
-    toHome: "Back to the home page",
-  },
   errors: enErrorTexts.errors,
   today: {
     due: "due",

@@ -30,8 +30,6 @@ vi.mock("../globals.css", () => ({}));
 const { default: Home } = await import("./page");
 const { default: LoginPage, generateMetadata: loginMetadata } = await import("./sign-in/page");
 const { default: RegisterPage, generateMetadata: registerMetadata } = await import("./sign-up/page");
-const { default: Imprint, generateMetadata: imprintMetadata } = await import("./imprint/page");
-const { default: Privacy, generateMetadata: privacyMetadata } = await import("./privacy/page");
 const { default: RootLayout, generateStaticParams, generateMetadata, viewport } = await import("./layout");
 const { themeInitScript } = await import("@/lib/theme");
 
@@ -46,21 +44,19 @@ afterEach(() => {
 });
 
 describe("Startseite", () => {
-  it("stellt die App vor und führt zu Registrierung, Anmeldung und den Pflichtseiten", async () => {
+  it("stellt die App vor und führt zu Registrierung und Anmeldung", async () => {
     render(await Home(), { wrapper });
     expect(screen.getByRole("heading", { level: 1, name: "Checkout-Trainer" })).toBeTruthy();
     expect(screen.getByText(/Checkout-Wege von 170 abwärts/)).toBeTruthy();
     expect(href("Registrieren")).toBe("/de/sign-up");
     expect(href("Anmelden")).toBe("/de/sign-in");
-    expect(href("Impressum")).toBe("/de/imprint");
-    expect(href("Datenschutz")).toBe("/de/privacy");
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Registrieren", "Anmelden"]);
   });
 
   it("verlinkt in der Sprache der Seite", async () => {
     rootParams.lang = "en";
     render(await Home(), { wrapper });
     expect(href("Sign up")).toBe("/en/sign-up");
-    expect(href("Privacy")).toBe("/en/privacy");
   });
 });
 
@@ -102,27 +98,13 @@ describe("Anmelden und Registrieren auf Englisch", () => {
   });
 });
 
-describe("Startseite und Pflichtseiten auf Englisch", () => {
+describe("Startseite auf Englisch", () => {
   it("zeigt Text, Links und Titel auf Englisch", async () => {
     rootParams.lang = "en";
     render(await Home(), { wrapper });
     expect(screen.getByText(/checkout routes from 170 downwards/)).toBeTruthy();
     expect(href("Sign up")).toBe("/en/sign-up");
     expect(href("Sign in")).toBe("/en/sign-in");
-    expect(href("Imprint")).toBe("/en/imprint");
-    expect(href("Privacy")).toBe("/en/privacy");
-    cleanup();
-
-    render(await Imprint());
-    expect(screen.getByRole("heading", { level: 1, name: "Imprint" })).toBeTruthy();
-    expect(screen.getByText("The administrator will add this text.")).toBeTruthy();
-    expect(href("Back to the home page")).toBe("/en");
-    expect((await imprintMetadata()).title).toBe("Imprint");
-    cleanup();
-
-    render(await Privacy());
-    expect(screen.getByRole("heading", { level: 1, name: "Privacy" })).toBeTruthy();
-    expect((await privacyMetadata()).title).toBe("Privacy");
   });
 
   it("beschreibt die App im Seitenkopf auf Englisch", async () => {
@@ -130,20 +112,8 @@ describe("Startseite und Pflichtseiten auf Englisch", () => {
     expect(await generateMetadata()).toEqual({
       title: { default: "Checkout-Trainer", template: "%s · Checkout-Trainer" },
       description: "Learn darts checkout routes with flashcards.",
+      robots: { index: false, follow: false },
     });
-  });
-});
-
-describe.each([
-  ["Impressum", Imprint, imprintMetadata],
-  ["Datenschutz", Privacy, privacyMetadata],
-])("%s", (title, Page, pageMetadata) => {
-  it("zeigt Überschrift, Platzhaltertext und den Weg zur Startseite", async () => {
-    render(await Page());
-    expect(screen.getByRole("heading", { level: 1, name: title })).toBeTruthy();
-    expect(screen.getByText("Dieser Text wird vom Administrator ergänzt.")).toBeTruthy();
-    expect(href("Zur Startseite")).toBe("/de");
-    expect((await pageMetadata()).title).toBe(title);
   });
 });
 
@@ -164,6 +134,7 @@ describe("Root-Layout", () => {
     expect(await generateMetadata()).toEqual({
       title: { default: "Checkout-Trainer", template: "%s · Checkout-Trainer" },
       description: "Checkout-Wege im Darts mit Karteikarten lernen.",
+      robots: { index: false, follow: false },
     });
     expect(viewport.viewportFit).toBe("cover");
   });

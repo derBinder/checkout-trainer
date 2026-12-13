@@ -17,8 +17,6 @@ export const ROUTES = {
   statsHistory: "/stats/history",
   settings: "/settings",
   admin: "/admin",
-  imprint: "/imprint",
-  privacy: "/privacy",
 } as const;
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];
 

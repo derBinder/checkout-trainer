@@ -23,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: t.common.appName, template: `%s${t.common.titleSuffix}` },
     description: t.common.description,
+    // Private App für freigeschaltete Konten: keine Seite gehört in Suchmaschinen.
+    robots: { index: false, follow: false },
   };
 }
 
