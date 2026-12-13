@@ -146,13 +146,13 @@ Das Root-Layout bindet `@vercel/analytics` und `@vercel/speed-insights` ein. Dat
 
 Beide Funktionen haben im Tarif Hobby ein monatliches Freikontingent. Ist es aufgebraucht, erfasst Vercel nichts mehr, es entstehen keine Kosten. Die Größe des Kontingents steht im Dashboard.
 
-Web Analytics setzt keine Cookies. Es zählt Seitenaufrufe anonymisiert mit Seite, Herkunft, Land, Gerät und Browser. Speed Insights misst Ladezeiten im Browser der Besucher. Vercel verarbeitet diese Daten, deshalb gehören beide Funktionen in die Datenschutzerklärung.
+Web Analytics setzt keine Cookies. Es zählt Seitenaufrufe anonymisiert mit Seite, Herkunft, Land, Gerät und Browser. Speed Insights misst Ladezeiten im Browser der Besucher.
 
 ## Prüfungen nach der Einrichtung
 
 Diese Prüfungen gehören zu einer neuen Einrichtung oder zu einer Änderung an Datenbank, Region oder Better Auth. Sie legen keine Daten echter Nutzer an.
 
-1. Startseite, `/de/sign-in`, `/de/sign-up`, `/de/imprint` und `/de/privacy` laden.
+1. Startseite, `/de/sign-in` und `/de/sign-up` laden. Im Quelltext steht `<meta name="robots" content="noindex, nofollow">`.
 2. Mit der Administratoradresse anmelden. `/de/admin` öffnet sich.
 3. Ein Testkonto registrieren. Es landet unter `/de/pending` und erscheint in `/de/admin`. Nach dem Freischalten öffnen sich `/de/today` und `/de/study`, und eine Karte lässt sich bewerten.
 4. Gleichzeitigkeit prüfen, siehe unten.
@@ -184,7 +184,7 @@ Meldet das Skript `FEHLER` und endet mit Exit-Code 1, schützt die Sperre auf Ne
 
 ## Vor dem Weitergeben der Adresse
 
-`/de/imprint` und `/de/privacy` zeigen noch den Platzhalter "Dieser Text wird vom Administrator ergänzt." Der Administrator füllt beide Seiten mit seinen echten Angaben, bevor er die Adresse öffentlich weitergibt. In den Datenschutztext gehören:
+Die App hat kein Impressum und keine Datenschutzerklärung. Jede Seite trägt `noindex, nofollow`, Suchmaschinen nehmen sie also nicht auf. Die Adresse geht nur an einen kleinen Kreis. Soll die App öffentlich werden, braucht sie beide Seiten wieder. In den Datenschutztext gehören dann:
 
 - Better Auth speichert zu jeder Sitzung die IP-Adresse und den User-Agent des Nutzers.
 - Das Rate-Limit speichert Einträge je IP-Adresse.

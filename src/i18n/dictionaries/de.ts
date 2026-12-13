@@ -308,12 +308,6 @@ export const de = {
     signUp: "Registrieren",
     signIn: "Anmelden",
   },
-  legal: {
-    imprint: "Impressum",
-    privacy: "Datenschutz",
-    placeholder: "Dieser Text wird vom Administrator ergänzt.",
-    toHome: "Zur Startseite",
-  },
   errors: deErrorTexts.errors,
   today: {
     due: "fällig",
