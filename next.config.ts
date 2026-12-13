@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   // PGlite lädt seine WASM-Dateien zur Laufzeit von der Platte; gebündelt
   // durch webpack findet es sie nicht mehr.
   serverExternalPackages: ["@electric-sql/pglite"],
+  // Private App: Der Header deckt auch API, Icons und die globale Fehlerseite ab,
+  // die das robots-Meta-Tag des Sprach-Layouts nicht erreicht.
+  async headers() {
+    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+  },
 };
 
 export default nextConfig;

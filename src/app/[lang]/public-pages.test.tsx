@@ -50,7 +50,7 @@ describe("Startseite", () => {
     expect(screen.getByText(/Checkout-Wege von 170 abwärts/)).toBeTruthy();
     expect(href("Registrieren")).toBe("/de/sign-up");
     expect(href("Anmelden")).toBe("/de/sign-in");
-    expect(screen.queryByRole("link", { name: "Impressum" })).toBeNull();
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Registrieren", "Anmelden"]);
   });
 
   it("verlinkt in der Sprache der Seite", async () => {
