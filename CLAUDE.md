@@ -56,7 +56,7 @@ Lokal bleibt `DATABASE_URL` leer. Die App nutzt dann PGlite unter `.data/pglite`
 - `src/lib/auth/` enthält die Better-Auth-Konfiguration, den Client und den Zugriffsschutz.
 - `src/lib/srs/` und `src/lib/review/` enthalten die Wiederholungslogik mit FSRS, die Warteschlange und das Speichern der Bewertungen.
 - `src/app/[lang]/` enthält alle Seiten unter dem Sprachsegment `/de/…` oder `/en/…`. Die Seitennamen sind englisch: `/today`, `/study`, `/stats`, `/settings`, `/admin`, `/pending`, `/sign-in`, `/sign-up`. Die Startseite ist `/de` oder `/en`. Es gibt kein Impressum und keine Datenschutzerklärung.
-- Das Sprach-Layout setzt in `generateMetadata` `robots: { index: false, follow: false }`. Keine Seite ist in Suchmaschinen sichtbar, auch nicht in der Produktion.
+- Das Sprach-Layout setzt in `generateMetadata` `robots: { index: false, follow: false }`. Zusätzlich setzt `headers()` in `next.config.ts` für jede Antwort `X-Robots-Tag: noindex, nofollow`, auch für API, Icons und die globale Fehlerseite. Keine Seite ist in Suchmaschinen sichtbar, auch nicht in der Produktion.
 - `src/i18n/` enthält die Mehrsprachigkeit:
   - `locales.ts` mit den Sprachen und `paths.ts` mit den Sprachpfaden
   - `dictionaries/` mit `de.ts` und `en.ts`. `de.ts` ist die Quelle des Typs `Dictionary`.

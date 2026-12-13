@@ -152,7 +152,7 @@ Web Analytics setzt keine Cookies. Es zählt Seitenaufrufe anonymisiert mit Seit
 
 Diese Prüfungen gehören zu einer neuen Einrichtung oder zu einer Änderung an Datenbank, Region oder Better Auth. Sie legen keine Daten echter Nutzer an.
 
-1. Startseite, `/de/sign-in` und `/de/sign-up` laden. Im Quelltext steht `<meta name="robots" content="noindex, nofollow">`.
+1. Startseite, `/de/sign-in` und `/de/sign-up` laden. Jede Antwort trägt den Header `X-Robots-Tag: noindex, nofollow`, jede Seite zusätzlich `<meta name="robots" content="noindex, nofollow">`.
 2. Mit der Administratoradresse anmelden. `/de/admin` öffnet sich.
 3. Ein Testkonto registrieren. Es landet unter `/de/pending` und erscheint in `/de/admin`. Nach dem Freischalten öffnen sich `/de/today` und `/de/study`, und eine Karte lässt sich bewerten.
 4. Gleichzeitigkeit prüfen, siehe unten.
