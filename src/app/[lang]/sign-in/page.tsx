@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage() {
   const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   return (
-    <PublicPage title={t.signIn.title} legal={t.legal} locale={locale}>
+    <PublicPage title={t.signIn.title}>
       <LoginForm />
       <div className="flex flex-col gap-4 text-sm text-muted-foreground">
         <p>{t.signIn.forgotPassword}</p>
