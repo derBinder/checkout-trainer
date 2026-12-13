@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RegisterPage() {
   const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   return (
-    <PublicPage title={t.signUp.title} legal={t.legal} locale={locale}>
+    <PublicPage title={t.signUp.title}>
       <RegisterForm />
       <p className="text-sm text-muted-foreground">
         {t.signUp.haveAccount}{" "}
